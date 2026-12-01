@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Environment & Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Python (Modul AI)
+venv/
+.venv/
+env/
+__pycache__/
+*.py[cod]
+
+# Build & OS
+dist/
+build/
+*.log
+.DS_Store
+Thumbs.db
