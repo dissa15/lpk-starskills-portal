@@ -12,7 +12,7 @@ VALUES (
     @admin_id,
     'Admin LPK Star Skills',
     'admin@lpkstarskills.id',
-    '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
+    '$2b$10$a2sdazLPr8k8Ovv569SnV.MHpB91Uy3D50oxyuRbGLypFcUYoUqhK',
     'super_admin',
     TRUE
 );
