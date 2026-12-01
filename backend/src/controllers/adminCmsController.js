@@ -559,6 +559,178 @@ async function getChatSessionDetailAdmin(req, res) {
   }
 }
 
+const bcrypt = require('bcryptjs');
+
+// Update Instruktur
+async function updateInstructor(req, res) {
+  try {
+    const { id } = req.params;
+    const [rows] = await pool.query('SELECT * FROM instructors WHERE id = ? LIMIT 1', [id]);
+    if (rows.length === 0) {
+      return res.status(404).json({ status: 'error', message: 'Instruktur tidak ditemukan.' });
+    }
+    const cur = rows[0];
+    const { full_name, position, expertise, bio, photo_url, metric_percentage, is_active, display_order } = req.body;
+
+    await pool.query(
+      `UPDATE instructors
+       SET full_name = ?, position = ?, expertise = ?, bio = ?, photo_url = ?,
+           metric_percentage = ?, is_active = ?, display_order = ?
+       WHERE id = ?`,
+      [
+        full_name ? full_name.trim() : cur.full_name,
+        position ? position.trim() : cur.position,
+        expertise !== undefined ? expertise : cur.expertise,
+        bio !== undefined ? bio : cur.bio,
+        photo_url !== undefined ? photo_url : cur.photo_url,
+        metric_percentage !== undefined ? metric_percentage : cur.metric_percentage,
+        is_active !== undefined ? Boolean(is_active) : cur.is_active,
+        display_order !== undefined ? Number(display_order) : cur.display_order,
+        id,
+      ]
+    );
+    return res.json({ status: 'success', message: 'Data instruktur berhasil diperbarui.' });
+  } catch (error) {
+    return res.status(500).json({ status: 'error', message: 'Gagal memperbarui data instruktur.' });
+  }
+}
+
+// Update Galeri Dokumentasi
+async function updateDocumentation(req, res) {
+  try {
+    const { id } = req.params;
+    const [rows] = await pool.query('SELECT * FROM documentations WHERE id = ? LIMIT 1', [id]);
+    if (rows.length === 0) {
+      return res.status(404).json({ status: 'error', message: 'Dokumentasi tidak ditemukan.' });
+    }
+    const cur = rows[0];
+    const { title, description, activity_date, thumbnail_url, drive_url, display_order } = req.body;
+
+    await pool.query(
+      `UPDATE documentations
+       SET title = ?, description = ?, activity_date = ?, thumbnail_url = ?, drive_url = ?, display_order = ?
+       WHERE id = ?`,
+      [
+        title ? title.trim() : cur.title,
+        description !== undefined ? description : cur.description,
+        activity_date !== undefined ? activity_date : cur.activity_date,
+        thumbnail_url ? thumbnail_url.trim() : cur.thumbnail_url,
+        drive_url !== undefined ? drive_url : cur.drive_url,
+        display_order !== undefined ? Number(display_order) : cur.display_order,
+        id,
+      ]
+    );
+    return res.json({ status: 'success', message: 'Dokumentasi berhasil diperbarui.' });
+  } catch (error) {
+    return res.status(500).json({ status: 'error', message: 'Gagal memperbarui dokumentasi.' });
+  }
+}
+
+// Update Mitra Kerja Sama
+async function updatePartner(req, res) {
+  try {
+    const { id } = req.params;
+    const [rows] = await pool.query('SELECT * FROM partners WHERE id = ? LIMIT 1', [id]);
+    if (rows.length === 0) {
+      return res.status(404).json({ status: 'error', message: 'Mitra tidak ditemukan.' });
+    }
+    const cur = rows[0];
+    const { name, description, logo_url, website_url, is_active, display_order } = req.body;
+
+    await pool.query(
+      `UPDATE partners
+       SET name = ?, description = ?, logo_url = ?, website_url = ?, is_active = ?, display_order = ?
+       WHERE id = ?`,
+      [
+        name ? name.trim() : cur.name,
+        description !== undefined ? description : cur.description,
+        logo_url ? logo_url.trim() : cur.logo_url,
+        website_url !== undefined ? website_url : cur.website_url,
+        is_active !== undefined ? Boolean(is_active) : cur.is_active,
+        display_order !== undefined ? Number(display_order) : cur.display_order,
+        id,
+      ]
+    );
+    return res.json({ status: 'success', message: 'Data mitra berhasil diperbarui.' });
+  } catch (error) {
+    return res.status(500).json({ status: 'error', message: 'Gagal memperbarui data mitra.' });
+  }
+}
+
+// Ambil & Hapus Statistik Tahunan
+async function getAllStatisticsAdmin(req, res) {
+  try {
+    const [rows] = await pool.query('SELECT * FROM yearly_statistics ORDER BY year DESC');
+    return res.json({ status: 'success', data: rows });
+  } catch (error) {
+    return res.status(500).json({ status: 'error', message: 'Gagal memuat statistik tahunan.' });
+  }
+}
+
+async function deleteYearlyStatistic(req, res) {
+  try {
+    const [result] = await pool.query('DELETE FROM yearly_statistics WHERE id = ?', [req.params.id]);
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ status: 'error', message: 'Data statistik tidak ditemukan.' });
+    }
+    return res.json({ status: 'success', message: 'Statistik tahunan berhasil dihapus.' });
+  } catch (error) {
+    return res.status(500).json({ status: 'error', message: 'Gagal menghapus statistik tahunan.' });
+  }
+}
+
+// Manajemen Akun Admin (Khusus super_admin)
+async function getAllUsersAdmin(req, res) {
+  try {
+    const [rows] = await pool.query(
+      'SELECT id, name, email, role, is_active, created_at FROM users ORDER BY created_at DESC'
+    );
+    return res.json({ status: 'success', data: rows });
+  } catch (error) {
+    return res.status(500).json({ status: 'error', message: 'Gagal memuat daftar akun admin.' });
+  }
+}
+
+async function createUserAdmin(req, res) {
+  try {
+    if (req.user.role !== 'super_admin') {
+      return res.status(403).json({ status: 'error', message: 'Hanya super admin yang dapat menambah akun.' });
+    }
+    const { name, email, password, role } = req.body;
+    if (!name || !email || !password) {
+      return res.status(400).json({ status: 'error', message: 'Nama, email, dan kata sandi wajib diisi.' });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    await pool.query(
+      'INSERT INTO users (id, name, email, password_hash, role, is_active) VALUES (UUID(), ?, ?, ?, ?, TRUE)',
+      [name.trim(), email.trim(), passwordHash, role === 'super_admin' ? 'super_admin' : 'admin']
+    );
+    return res.status(201).json({ status: 'success', message: 'Akun admin baru berhasil dibuat.' });
+  } catch (error) {
+    if (error.code === 'ER_DUP_ENTRY') {
+      return res.status(409).json({ status: 'error', message: 'Email sudah terdaftar.' });
+    }
+    return res.status(500).json({ status: 'error', message: 'Gagal membuat akun admin.' });
+  }
+}
+
+async function toggleUserActiveAdmin(req, res) {
+  try {
+    if (req.user.role !== 'super_admin') {
+      return res.status(403).json({ status: 'error', message: 'Akses ditolak.' });
+    }
+    const { id } = req.params;
+    if (id === req.user.id) {
+      return res.status(400).json({ status: 'error', message: 'Tidak dapat menonaktifkan akun sendiri.' });
+    }
+    await pool.query('UPDATE users SET is_active = NOT is_active WHERE id = ?', [id]);
+    return res.json({ status: 'success', message: 'Status aktif akun admin berhasil diubah.' });
+  } catch (error) {
+    return res.status(500).json({ status: 'error', message: 'Gagal mengubah status akun admin.' });
+  }
+}
+
 module.exports = {
   getAllRegistrations,
   updateRegistrationStatus,
