@@ -239,12 +239,81 @@ async function submitRegistration(req, res) {
   }
 }
 
+// Mengambil detail artikel/berita berdasarkan slug
+async function getNewsBySlug(req, res) {
+  try {
+    const [rows] = await pool.query(
+      `SELECT id, content_type, title, slug, category, excerpt, content,
+              external_url, source_name, cover_image_url, published_at
+       FROM news_articles
+       WHERE slug = ? AND status = 'published'
+       LIMIT 1`,
+      [req.params.slug]
+    );
+    if (rows.length === 0) {
+      return res.status(404).json({ status: 'error', message: 'Artikel tidak ditemukan.' });
+    }
+    return res.json({ status: 'success', data: rows[0] });
+  } catch (error) {
+    return res.status(500).json({ status: 'error', message: 'Gagal memuat detail artikel.' });
+  }
+}
+
+// Mengambil daftar instruktur aktif
+async function getPublishedInstructors(req, res) {
+  try {
+    const [rows] = await pool.query(
+      `SELECT id, full_name, position, expertise, bio, photo_url, metric_percentage
+       FROM instructors
+       WHERE is_active = TRUE
+       ORDER BY display_order ASC, created_at DESC`
+    );
+    return res.json({ status: 'success', data: rows });
+  } catch (error) {
+    return res.status(500).json({ status: 'error', message: 'Gagal memuat data instruktur.' });
+  }
+}
+
+// Mengambil daftar galeri dokumentasi
+async function getPublishedDocumentations(req, res) {
+  try {
+    const [rows] = await pool.query(
+      `SELECT id, title, description, activity_date, thumbnail_url, drive_url
+       FROM documentations
+       ORDER BY display_order ASC, activity_date DESC`
+    );
+    return res.json({ status: 'success', data: rows });
+  } catch (error) {
+    return res.status(500).json({ status: 'error', message: 'Gagal memuat galeri dokumentasi.' });
+  }
+}
+
+// Mengambil daftar mitra aktif
+async function getPublishedPartners(req, res) {
+  try {
+    const [rows] = await pool.query(
+      `SELECT id, name, description, logo_url, website_url
+       FROM partners
+       WHERE is_active = TRUE
+       ORDER BY display_order ASC, created_at DESC`
+    );
+    return res.json({ status: 'success', data: rows });
+  } catch (error) {
+    return res.status(500).json({ status: 'error', message: 'Gagal memuat data mitra.' });
+  }
+}
+
 module.exports = {
   getSiteSettings,
   getPublishedPrograms,
   getProgramBySlug,
   getPublishedTestimonials,
   getPublishedNews,
+  getNewsBySlug,
   getYearlyStatistics,
+  getPublishedInstructors,
+  getPublishedDocumentations,
+  getPublishedPartners,
   submitRegistration,
 };
+
