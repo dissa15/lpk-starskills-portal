@@ -23,4 +23,5 @@ Thumbs.db
 
 # Model ML/AI terlatih (dilatih lokal per perangkat)
 *.joblib
-*.pkl
+*.pklbackend/uploads/* 
+!backend/uploads/.gitkeep 

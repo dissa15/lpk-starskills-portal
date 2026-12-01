@@ -1,4 +1,5 @@
 require('dotenv').config();
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const { testConnection } = require('./src/config/db');
@@ -13,6 +14,7 @@ const PORT = process.env.PORT || 5000;
 // Middleware global
 app.use(cors());
 app.use(express.json());
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Rute API v1
 app.use('/api/v1/auth', authRoutes);
@@ -32,6 +34,29 @@ app.get('/api/v1/status', (req, res) => {
   res.json({
     status: 'success',
     message: 'API LPK Star Skills Portal aktif.',
+  });
+});
+
+// Handler 404 untuk endpoint yang tidak terdaftar
+app.use((req, res) => {
+  res.status(404).json({
+    status: 'error',
+    message: `Endpoint ${req.method} ${req.originalUrl} tidak ditemukan.`,
+  });
+});
+
+// Handler error global (termasuk error upload Multer & JSON tidak valid)
+app.use((err, req, res, next) => {
+  console.error('Server Error:', err.message);
+  if (err.code === 'LIMIT_FILE_SIZE') {
+    return res.status(400).json({
+      status: 'error',
+      message: 'Ukuran gambar maksimal 5MB.',
+    });
+  }
+  return res.status(err.status || 500).json({
+    status: 'error',
+    message: err.message || 'Terjadi kesalahan internal pada server.',
   });
 });
 
