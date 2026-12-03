@@ -1,11 +1,20 @@
-function App() {
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import PublicLayout from './components/PublicLayout';
+import HomePage from './pages/public/HomePage';
+import ProgramsPage from './pages/public/ProgramsPage';
+import ProgramDetailPage from './pages/public/ProgramDetailPage';
+
+export default function App() {
   return (
-    <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-      <h1 className="text-4xl font-bold text-primary">
-        Portal Publik LPK Star Skills
-      </h1>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/programs" element={<ProgramsPage />} />
+          <Route path="/programs/:slug" element={<ProgramDetailPage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
-
-export default App;
