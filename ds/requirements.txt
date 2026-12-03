@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+joblib
+scikit-learn==1.9.1
+pandas
+numpy
+pypdf
+python-multipart
+openai
