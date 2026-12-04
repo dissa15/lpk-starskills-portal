@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException, UploadFile, File, Form
+from fastapi.responses import RedirectResponse
 from fastapi.middleware.cors import CORSMiddleware
 from typing import Literal
 from pypdf import PdfReader
@@ -10,7 +11,10 @@ import re
 
 from rekomendasi_pelatihan_llm import JURUSAN, rekomendasikan, rekomendasi_keyword
 
-app = FastAPI(title="API Rekomendasi Program LPK Starts Inovation")
+app = FastAPI(title="API Sistem Rekomendasi Program LPK Starts Inovation")
+@app.get("/", include_in_schema=False)
+def root():
+    return RedirectResponse(url="/docs")
 
 app.add_middleware(
     CORSMiddleware,
