@@ -1,7 +1,9 @@
 Endpoint URL
 
 Base URL: https://lpk-rekomendasi-api-production.up.railway.app
+
 Dokumentasi Swagger UI: https://lpk-rekomendasi-api-production.up.railway.app/docs
+
 Endpoint Prediksi: POST https://lpk-rekomendasi-api-production.up.railway.app/predict-rekomendasi
 
 Spesifikasi Request
