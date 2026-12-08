@@ -90,12 +90,6 @@ export default function ProgramDetailPage() {
                   <Clock className="h-3.5 w-3.5" /> Durasi: {program.duration}
                 </span>
               )}
-              <span className="rounded-full bg-stone-100 px-3 py-1 font-semibold text-stone-700">
-                Biaya:{' '}
-                {Number(program.price) === 0
-                  ? 'Gratis / Subsidi'
-                  : `Rp ${Number(program.price).toLocaleString('id-ID')}`}
-              </span>
             </div>
 
             <h1 className="mt-4 text-2xl font-extrabold text-stone-900 sm:text-3xl">

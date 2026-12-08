@@ -1,6 +1,49 @@
 import { useState, useEffect, useRef } from 'react';
-import { MessageCircle, X, Send, ExternalLink, Bot, ArrowUp } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { X, Send, ExternalLink, Sparkles } from 'lucide-react';
 import { chatApi } from '../api/portalApi';
+import logoSika from '../assets/lpk/logo-sika.png';
+import logoWa from '../assets/lpk/logo-wa.png';
+
+const LINK_OR_ROUTE_REGEX = /(https?:\/\/[^\s<]+|\/rekomendasi(?:-jurusan)?\b)/g;
+
+function renderMessageWithLinks(text, isUser, onNavigate) {
+  if (!text) return null;
+  const parts = String(text).split(LINK_OR_ROUTE_REGEX);
+  return parts.map((part, idx) => {
+    if (!part) return null;
+    if (/^https?:\/\//i.test(part)) {
+      return (
+        <a
+          key={`${idx}-${part}`}
+          href={part}
+          target="_blank"
+          rel="noreferrer"
+          className={`underline break-all ${
+            isUser ? 'text-amber-100 hover:text-white' : 'text-primary hover:text-primary-dark'
+          }`}
+        >
+          {part}
+        </a>
+      );
+    }
+    if (/^\/rekomendasi(?:-jurusan)?$/i.test(part)) {
+      return (
+        <Link
+          key={`${idx}-${part}`}
+          to={part}
+          onClick={onNavigate}
+          className={`font-semibold underline ${
+            isUser ? 'text-amber-100 hover:text-white' : 'text-primary hover:text-primary-dark'
+          }`}
+        >
+          {part}
+        </Link>
+      );
+    }
+    return part;
+  });
+}
 
 const QUICK_PROMPTS = [
   'Program pelatihan apa saja yang buka?',
@@ -8,22 +51,42 @@ const QUICK_PROMPTS = [
   'Di mana alamat LPK Star Skills?',
 ];
 
-export default function SikaChatWidget() {
+function getOrCreateVisitorKey() {
+  const existing = localStorage.getItem('sika_visitor_key');
+  if (existing) return existing;
+  const generated =
+    typeof crypto !== 'undefined' && crypto.randomUUID
+      ? `visitor-${crypto.randomUUID().slice(0, 8)}`
+      : `visitor-${Date.now()}`;
+  localStorage.setItem('sika_visitor_key', generated);
+  return generated;
+}
+
+export default function SikaChatWidget({ whatsappNumber = '6281907035915' }) {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [sessionId, setSessionId] = useState(() => localStorage.getItem('sika_session_id') || null);
+  const [sessionId, setSessionId] = useState(
+    () => localStorage.getItem('sika_session_id') || null
+  );
+  const [visitorKey] = useState(() => getOrCreateVisitorKey());
   const [messages, setMessages] = useState([
     {
       id: 'welcome',
       sender_type: 'bot',
       message_text:
         'Halo! Saya SIKA, asisten virtual LPK Star Skills Innovations. Ada informasi program pelatihan atau pendaftaran yang bisa saya bantu?',
+      action: null,
       whatsapp_url: null,
     },
   ]);
 
   const messagesEndRef = useRef(null);
+
+  const cleanWa = String(whatsappNumber || '6281907035915').replace(/[^\d]/g, '');
+  const defaultWaUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent(
+    'Halo Admin LPK Star Skills Innovations, saya ingin bertanya lebih lanjut.'
+  )}`;
 
   useEffect(() => {
     if (sessionId) {
@@ -46,7 +109,7 @@ export default function SikaChatWidget() {
   }, [messages, isOpen]);
 
   async function handleSend(textToSend) {
-    const cleanText = (textToSend ?? input).trim();
+    const cleanText = (textToSend ?? input).trim().slice(0, 500);
     if (!cleanText || isLoading) return;
 
     setMessages((prev) => [
@@ -57,24 +120,38 @@ export default function SikaChatWidget() {
     setIsLoading(true);
 
     try {
-      const response = await chatApi.sendMessage({
-        session_id: sessionId,
-        message: cleanText,
-      });
+      const response = await chatApi.sendMessage(
+        {
+          session_id: sessionId,
+          visitor_key: visitorKey,
+          message: cleanText,
+        },
+        { timeout: 16000 }
+      );
 
-      const data = response.data?.data;
-      if (data?.session_id && data.session_id !== sessionId) {
+      const data = response.data?.data || {};
+      if (data.session_id && data.session_id !== sessionId) {
         setSessionId(data.session_id);
         localStorage.setItem('sika_session_id', data.session_id);
       }
+
+      const action = data.action || null;
+      const needsWa =
+        Boolean(data.whatsapp_url) ||
+        action === 'handoff_whatsapp' ||
+        action === 'handoff_admin' ||
+        action === 'show_contact_whatsapp';
 
       setMessages((prev) => [
         ...prev,
         {
           id: `bot-${Date.now()}`,
           sender_type: 'bot',
-          message_text: data.reply,
-          whatsapp_url: data.whatsapp_url || null,
+          message_text:
+            data.reply ||
+            'Terima kasih telah menghubungi SIKA. Ada yang bisa saya bantu?',
+          action,
+          whatsapp_url: needsWa ? data.whatsapp_url || defaultWaUrl : null,
         },
       ]);
     } catch {
@@ -83,8 +160,10 @@ export default function SikaChatWidget() {
         {
           id: `err-${Date.now()}`,
           sender_type: 'bot',
-          message_text: 'Maaf, server sedang sibuk. Silakan coba beberapa saat lagi.',
-          whatsapp_url: null,
+          message_text:
+            'Maaf, layanan chatbot AI sedang sibuk. Anda dapat langsung bertanya ke admin kami melalui WhatsApp.',
+          action: 'handoff_whatsapp',
+          whatsapp_url: defaultWaUrl,
         },
       ]);
     } finally {
@@ -93,22 +172,25 @@ export default function SikaChatWidget() {
   }
 
   return (
-    <div className="fixed right-5 bottom-5 z-50 flex flex-col items-end gap-2.5">
+    <div className="fixed right-5 bottom-5 z-50 flex flex-col items-end gap-3">
       {isOpen && (
         <div className="mb-1 flex h-[470px] w-[340px] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl sm:w-[380px]">
-          <div className="flex items-center justify-between bg-primary px-4 py-3 text-white">
+          <div className="flex items-center justify-between bg-espresso px-4 py-3 text-white">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
-                <Bot className="h-5 w-5" />
-              </div>
+              <img
+                src={logoSika}
+                alt="Logo SIKA"
+                className="h-9 w-9 shrink-0 rounded-full object-cover shadow-xs"
+              />
               <div>
                 <h3 className="text-sm font-bold leading-tight">SIKA Virtual Assistant</h3>
-                <p className="text-xs text-amber-100">LPK Star Skills Innovations</p>
+                <p className="text-xs text-[#BF8E63]">LPK Star Skills Innovations</p>
               </div>
             </div>
             <button
+              type="button"
               onClick={() => setIsOpen(false)}
-              className="rounded-lg p-1 text-amber-100 hover:bg-white/10 hover:text-white"
+              className="rounded-lg p-1 text-stone-300 hover:bg-white/10 hover:text-white"
               aria-label="Tutup chat"
             >
               <X className="h-5 w-5" />
@@ -116,36 +198,53 @@ export default function SikaChatWidget() {
           </div>
 
           <div className="flex-1 space-y-3 overflow-y-auto bg-cream p-4 text-sm">
-            {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`flex flex-col ${
-                  msg.sender_type === 'user' ? 'items-end' : 'items-start'
-                }`}
-              >
+            {messages.map((msg) => {
+              const showQuizCta =
+                msg.action === 'open_recommendation' || msg.action === 'redirect_quiz';
+              return (
                 <div
-                  className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 leading-relaxed ${
-                    msg.sender_type === 'user'
-                      ? 'rounded-br-sm bg-primary text-white'
-                      : 'rounded-bl-sm border border-stone-200 bg-white text-stone-700 shadow-xs'
+                  key={msg.id}
+                  className={`flex flex-col ${
+                    msg.sender_type === 'user' ? 'items-end' : 'items-start'
                   }`}
                 >
-                  {msg.message_text}
-                </div>
-
-                {msg.whatsapp_url && (
-                  <a
-                    href={msg.whatsapp_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700"
+                  <div
+                    className={`max-w-[82%] whitespace-pre-line break-words rounded-2xl px-3.5 py-2.5 leading-relaxed ${
+                      msg.sender_type === 'user'
+                        ? 'rounded-br-sm bg-primary text-white'
+                        : 'rounded-bl-sm border border-stone-200 bg-white text-stone-700 shadow-xs'
+                    }`}
                   >
-                    Lanjut ke WhatsApp Admin
-                    <ExternalLink className="h-3.5 w-3.5" />
-                  </a>
-                )}
-              </div>
-            ))}
+                    {renderMessageWithLinks(msg.message_text, msg.sender_type === 'user', () =>
+                      setIsOpen(false)
+                    )}
+                  </div>
+
+                  {showQuizCta && (
+                    <Link
+                      to="/rekomendasi"
+                      onClick={() => setIsOpen(false)}
+                      className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-primary px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-primary-dark"
+                    >
+                      <Sparkles className="h-3.5 w-3.5" />
+                      Buka Kuis Rekomendasi
+                    </Link>
+                  )}
+
+                  {msg.whatsapp_url && (
+                    <a
+                      href={msg.whatsapp_url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700"
+                    >
+                      Tanya Admin via WhatsApp
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </a>
+                  )}
+                </div>
+              );
+            })}
 
             {isLoading && (
               <div className="inline-block rounded-2xl border border-stone-200 bg-white px-3.5 py-2 text-xs text-stone-500">
@@ -179,6 +278,7 @@ export default function SikaChatWidget() {
           >
             <input
               type="text"
+              maxLength={500}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Tanya seputar LPK Star Skills..."
@@ -196,25 +296,28 @@ export default function SikaChatWidget() {
         </div>
       )}
 
-      {/* Tombol Scroll to Top (sesuai desain lingkaran oranye-perunggu) */}
-      <button
-        type="button"
-        onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-        className="flex h-10 w-10 items-center justify-center rounded-full bg-gold text-white shadow-md transition hover:bg-primary"
-        aria-label="Kembali ke atas"
-      >
-        <ArrowUp className="h-4 w-4" />
-      </button>
-
-      {/* Tombol Chat SIKA */}
+      {/* 1. Tombol Tanya Chatbot SIKA */}
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-emerald-700"
+        title="Tanya Chatbot SIKA"
+        aria-label="Tanya Chatbot SIKA"
+        className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full shadow-lg transition hover:scale-105"
       >
-        <MessageCircle className="h-5 w-5" />
-        <span>Tanya SIKA</span>
+        <img src={logoSika} alt="Chatbot SIKA" className="h-full w-full object-cover" />
       </button>
+
+      {/* 2. Tombol Tanya Admin ke WhatsApp */}
+      <a
+        href={defaultWaUrl}
+        target="_blank"
+        rel="noreferrer"
+        title="Tanya Admin via WhatsApp"
+        aria-label="Tanya Admin via WhatsApp"
+        className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full shadow-lg transition hover:scale-105"
+      >
+        <img src={logoWa} alt="WhatsApp" className="h-full w-full object-cover" />
+      </a>
     </div>
   );
 }

@@ -17,6 +17,6 @@ export const publicApi = {
 };
 
 export const chatApi = {
-  sendMessage: (payload) => api.post('/chat', payload),
+  sendMessage: (payload, config = {}) => api.post('/chat', payload, config),
   getHistory: (sessionId) => api.get(`/chat/history/${sessionId}`),
 };

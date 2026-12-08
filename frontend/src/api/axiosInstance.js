@@ -18,4 +18,27 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const url = String(error?.config?.url || '');
+    const isAdminRequest = url.includes('/admin') || url.includes('/auth/me');
+
+    if (status === 401 && isAdminRequest) {
+      localStorage.removeItem('lpk_admin_token');
+      localStorage.removeItem('lpk_admin_user');
+      localStorage.setItem('lpk_admin_mode', 'logged_out');
+      if (
+        typeof window !== 'undefined' &&
+        !window.location.pathname.startsWith('/admin/login')
+      ) {
+        window.location.replace('/admin/login?expired=1');
+      }
+    }
+
+    return Promise.reject(error);
+  }
+);
+
 export default api;
