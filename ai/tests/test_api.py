@@ -206,3 +206,52 @@ def test_swagger_dan_openapi(client):
 def test_rute_tidak_ada_memakai_format_error_yang_sama(client):
     r = client.get('/tidak-ada')
     assert r.status_code == 404 and r.json()['status'] == 'error'
+
+
+# ---------- Kunci rahasia antar-layanan (X-Internal-Key) ----------
+KUNCI = 'kunci-uji-123'
+
+
+def test_tanpa_kunci_di_lingkungan_semua_rute_terbuka(client, monkeypatch):
+    monkeypatch.delenv('INTERNAL_API_KEY', raising=False)
+    assert client.post('/api/v1/chat', json={'message': 'Halo'}).status_code == 200
+
+
+def test_kunci_aktif_tanpa_header_ditolak_401(client, monkeypatch):
+    monkeypatch.setenv('INTERNAL_API_KEY', KUNCI)
+    for rute, isi in [('/api/v1/chat', {'message': 'Halo'}),
+                      ('/api/v1/intent/classify', {'text': 'Halo'}),
+                      ('/chat', {'message': 'Halo'})]:          # alias tanpa awalan juga dijaga
+        r = client.post(rute, json=isi)
+        assert r.status_code == 401, rute
+        assert r.json()['status'] == 'error' and r.json()['code'] == 'UNAUTHORIZED'
+        assert 'data' not in r.json()
+
+
+def test_kunci_salah_ditolak_dan_tidak_dibocorkan(client, monkeypatch):
+    monkeypatch.setenv('INTERNAL_API_KEY', KUNCI)
+    r = client.post('/api/v1/chat', json={'message': 'Halo'}, headers={'X-Internal-Key': 'salah'})
+    assert r.status_code == 401
+    assert KUNCI not in r.text
+
+
+def test_kunci_benar_lolos(client, monkeypatch):
+    monkeypatch.setenv('INTERNAL_API_KEY', KUNCI)
+    r = client.post('/api/v1/chat', json={'message': 'Halo'}, headers={'X-Internal-Key': KUNCI})
+    assert r.status_code == 200 and r.json()['status'] == 'success'
+    r = client.post('/api/v1/intent/classify', json={'text': 'Halo'}, headers={'X-Internal-Key': KUNCI})
+    assert r.status_code == 200
+
+
+def test_kunci_diperiksa_sebelum_validasi_input(client, monkeypatch):
+    monkeypatch.setenv('INTERNAL_API_KEY', KUNCI)
+    # tanpa kunci + isi tidak valid: tetap 401, bukan 400 (tidak memberi petunjuk ke orang luar)
+    assert client.post('/api/v1/chat', json={}).status_code == 401
+    # dengan kunci + isi tidak valid: 400 seperti biasa
+    r = client.post('/api/v1/chat', json={}, headers={'X-Internal-Key': KUNCI})
+    assert r.status_code == 400 and r.json()['code'] == 'INVALID_INPUT'
+
+
+def test_health_tetap_terbuka_saat_kunci_aktif(client, monkeypatch):
+    monkeypatch.setenv('INTERNAL_API_KEY', KUNCI)
+    assert client.get('/api/v1/health').status_code == 200

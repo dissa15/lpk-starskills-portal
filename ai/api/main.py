@@ -9,11 +9,13 @@ ASUMSI yang perlu dikonfirmasi tim ada di api/API_CONTRACT.md.
 """
 from __future__ import annotations
 
+import hmac
 import logging
+import os
 from contextlib import asynccontextmanager
 from typing import List, Optional
 
-from fastapi import APIRouter, FastAPI, Request
+from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
@@ -88,9 +90,22 @@ def _ambil_service(request: Request) -> ChatService:
     return service
 
 
+def periksa_kunci(request: Request) -> None:
+    """Kunci rahasia antar-layanan. Hanya berlaku bila INTERNAL_API_KEY diisi di lingkungan
+    (.env atau pengaturan hosting). Kosong = tidak ada pemeriksaan, jadi uji lokal tetap mudah.
+    Express mengirimnya lewat header X-Internal-Key. /health tidak memeriksa kunci."""
+    kunci = os.getenv("INTERNAL_API_KEY", "").strip()
+    if not kunci:
+        return
+    dikirim = request.headers.get("X-Internal-Key", "")
+    if not hmac.compare_digest(dikirim.encode(), kunci.encode()):
+        raise ApiError(401, "UNAUTHORIZED", "Kunci layanan tidak valid atau tidak dikirim.")
+
+
 # ---------- Rute ----------
+ERR_401 = {401: {"model": ErrorResponse, "description": "Header X-Internal-Key salah atau tidak ada"}}
 ERR_400 = {400: {"model": ErrorResponse, "description": "Input tidak valid"}}
-ERR_AI = {**ERR_400,
+ERR_AI = {**ERR_400, **ERR_401,
           503: {"model": ErrorResponse, "description": "Layanan AI gagal, kuota habis, atau model belum siap"},
           504: {"model": ErrorResponse, "description": "Timeout"}}
 
@@ -105,6 +120,7 @@ def health(request: Request):
 
 
 @router.post("/intent/classify", response_model=ClassifyResponse, responses=ERR_AI, tags=["Intent"],
+             dependencies=[Depends(periksa_kunci)],
              summary="Klasifikasi intent satu kalimat (tanpa RAG dan tanpa Gemini)")
 def intent_classify(body: ClassifyRequest, request: Request):
     hasil = _ambil_service(request).router.route(body.text)
@@ -114,6 +130,7 @@ def intent_classify(body: ClassifyRequest, request: Request):
 
 
 @router.post("/chat", response_model=ChatResponse, responses=ERR_AI, tags=["Chat"],
+             dependencies=[Depends(periksa_kunci)],
              summary="Satu giliran chat SIKA")
 def chat(body: ChatRequest, request: Request):
     # Fungsi biasa (bukan async) karena ChatService memanggil Gemini secara blocking.

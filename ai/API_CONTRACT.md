@@ -11,7 +11,7 @@ Front-End tidak pernah memanggil AI Service. Riwayat chat disimpan Back-End di d
 - Alamat lokal: `http://127.0.0.1:8000` (sama dengan nilai bawaan `AI_SERVICE_URL` di Back-End)
 - Awalan rute: `/api/v1` (sama dengan yang dipanggil `chatController.js`). Alias tanpa awalan (`/health`, `/chat`, `/intent/classify`) juga aktif tetapi tidak tampil di Swagger.
 - Swagger: `/docs`, skema OpenAPI: `/openapi.json`
-- Format: JSON, UTF-8. Tanpa autentikasi (lihat pertanyaan nomor 5).
+- Format: JSON, UTF-8. Autentikasi: header `X-Internal-Key` (opsional, lihat bagian *Keamanan*).
 
 ## Format respons
 Mengikuti Back-End Express:
@@ -134,6 +134,7 @@ Response 200:
 ## Error
 | HTTP | code | Penyebab | Saran penanganan Back-End |
 |---|---|---|---|
+| 401 | UNAUTHORIZED | `INTERNAL_API_KEY` diaktifkan di AI Service, tetapi header `X-Internal-Key` salah atau tidak ada | periksa nilai kunci di `.env` Back-End, jangan diulang |
 | 400 | INVALID_INPUT | field hilang, tipe salah, kosong, hanya tanda baca, lebih dari 500 karakter, JSON rusak | jangan diulang |
 | 503 | AI_UNAVAILABLE | Gemini gagal atau kuota habis | boleh coba ulang satu kali, lalu tampilkan balasan cadangan |
 | 503 | SERVICE_NOT_READY | model intent belum dilatih di server AI | hubungi tim AI |
@@ -158,19 +159,55 @@ Pesan `message` sudah berbahasa Indonesia tetapi masih bersifat teknis, jadi seb
 
 Saat ini AI Service tidak membedakan "kuota habis" dari "layanan gagal" pada `code`. Keduanya `AI_UNAVAILABLE`. Pembedaan butuh perubahan kecil di `sika/chat.py` (usulan untuk Belinda).
 
+## Keamanan: header X-Internal-Key
+Tanpa pengaman, siapa pun yang tahu alamat AI Service bisa memanggilnya langsung dan menghabiskan kuota Gemini. Pengamannya sederhana:
+
+- Di AI Service (`.env` atau pengaturan hosting) isi `INTERNAL_API_KEY=<teks acak panjang>`. **Jangan masuk Git.** Kosong berarti tidak ada pemeriksaan, jadi pengembangan lokal tetap mudah.
+- Express mengirim header yang sama di setiap panggilan: `X-Internal-Key: <nilai yang sama>`. Nilainya disimpan di `.env` Back-End, misalnya `AI_INTERNAL_KEY`.
+- `POST /chat` dan `POST /intent/classify` (dan alias tanpa awalan) wajib membawa header itu jika kunci aktif. Tanpa header atau salah nilai: **401** `UNAUTHORIZED`. Pemeriksaan dilakukan sebelum validasi isi, jadi orang luar tidak mendapat petunjuk apa pun.
+- `GET /health` tetap terbuka tanpa kunci (dipakai hosting untuk cek hidup dan untuk pemanasan).
+
+Contoh di Back-End (axios):
+```js
+await axios.post(`${process.env.AI_SERVICE_URL}/api/v1/chat`, payload, {
+  timeout: 15000,
+  headers: { 'X-Internal-Key': process.env.AI_INTERNAL_KEY },
+});
+```
+Buat nilai acak, misalnya: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`.
+
+## Deploy
+File `.joblib` model **tidak ada di Git**, jadi model harus dilatih saat build. Tanpa itu layanan menyala tetapi setiap `/chat` menjawab 503 `SERVICE_NOT_READY`.
+
+| Pengaturan | Nilai |
+|---|---|
+| Folder kerja | `ai/` (atau akar repo jika isinya hanya folder `ai`) |
+| Build command | `pip install -r requirements.txt && python -m sika.train` |
+| Start command | `uvicorn api.main:app --host 0.0.0.0 --port $PORT` |
+| Variabel lingkungan | `GEMINI_API_KEY`, `GEMINI_MODEL`, `INTERNAL_API_KEY`, `SIKA_WHATSAPP_NUMBER`, `SIKA_QUIZ_URL` |
+
+Catatan nilai: `SIKA_QUIZ_URL` disesuaikan dengan rute kuis di Front-End (per pembaruan Full Stack: `/rekomendasi`). Nilai bawaan di kode masih `/rekomendasi-jurusan`, jadi **harus diisi** di lingkungan deploy. Setelah deploy, cek `GET /api/v1/health`: `model_loaded` harus `true`, dan `llm_configured` `true` jika kunci Gemini sudah terisi.
+
+## Cold start di hosting gratis
+Layanan di paket gratis biasanya **tidur** setelah beberapa menit tanpa lalu lintas, dan bangun lagi butuh puluhan detik (bisa lebih dari 15 detik, batas tunggu Back-End). Akibatnya, pesan pertama setelah lama sepi bisa jatuh ke balasan cadangan Back-End. Itu bukan kerusakan. Saran:
+
+- Back-End memanggil `GET /api/v1/health` (tanpa kunci) sebagai **pemanasan**, misalnya saat server Express menyala, atau satu kali sebelum demo.
+- Jika pesan pertama gagal karena timeout, boleh coba ulang satu kali.
+- Untuk demo atau penilaian, pemanasan dilakukan beberapa menit sebelumnya.
+
 ## Temuan pada `chatController.js` (usulan, kode Back-End tidak diubah)
 1. **Tombol WhatsApp tidak akan muncul.** Back-End hanya mengisi `whatsapp_url` jika `action === 'handoff_whatsapp'`, padahal AI Service tidak pernah mengirim nama itu (adanya `handoff_admin` dan `show_contact_whatsapp`). Usulan: pakai `aiData.whatsapp_url` dari AI Service, atau samakan nama action. Tautan WhatsApp tetap ada di dalam teks `reply`, jadi pengunjung tidak buntu.
 2. **Dua sumber nomor WhatsApp.** Back-End memakai `site_settings.whatsapp_number` (di `seed.sql` bernilai `6281234567890`, tampak seperti placeholder), sedangkan AI Service memakai `6281907035915` dari profil LPK. Usulan: satu sumber saja.
 3. **Kode 503 dan 504 belum dimanfaatkan.** Back-End menangkap semua kegagalan AI dan membuat balasan cadangan sendiri. Itu aman. Jika mau memakai balasan dari AI Service, datanya ada di `error.response.data.data`.
 4. **Batas waktu:** Back-End menunggu 15 detik, Gemini dibatasi 10 detik. Selisih ini sengaja disisakan.
-5. **Rute kuis.** Balasan `redirect_quiz` berisi alamat `/rekomendasi-jurusan` sebagai teks. Alamat ini asumsi dan perlu dicocokkan dengan rute Front-End. Bisa diubah lewat `SIKA_QUIZ_URL` di `ai/.env`.
+5. **Rute kuis.** Balasan `redirect_quiz` berisi alamat kuis sebagai teks. Nilai bawaan di kode `/rekomendasi-jurusan`, sedangkan rute Front-End menurut Full Stack `/rekomendasi`. Sesuaikan lewat `SIKA_QUIZ_URL` di `ai/.env` atau pengaturan hosting.
 
 ## Pertanyaan untuk tim Full Stack
 1. Setuju nama field `intent_category` dan `ai_model` tetap disediakan AI Service?
 2. Tombol WhatsApp ditentukan oleh `whatsapp_url != null` (usulan), `handoff`, atau nama action tertentu?
 3. Nomor WhatsApp: diambil dari database atau dari AI Service?
 4. Alamat rute kuis rekomendasi jurusan yang benar apa? Mau berupa tautan penuh atau hanya teks?
-5. Bagaimana mengamankan Back-End ke AI Service (jaringan privat atau header API key)? Draft ini belum punya autentikasi.
+5. Header `X-Internal-Key` (lihat bagian *Keamanan*): setuju? Express perlu mengirimnya, dan nilainya disimpan di `.env`, bukan di Git.
 6. Batas 500 karakter per pesan dan 20 item riwayat: cukup? Perlu divalidasi juga di Front-End atau Back-End?
 7. Alamat dan port AI Service saat deploy (nilai `AI_SERVICE_URL`)?
 8. `reply` berisi baris baru, emoji, dan alamat polos. Apakah Front-End mengubah alamat menjadi tautan yang bisa diklik?
