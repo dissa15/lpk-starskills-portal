@@ -41,14 +41,7 @@ async function sendMessage(req, res) {
       );
     }
 
-    // 2. Simpan pesan dari pengunjung ke chat_messages
-    await pool.query(
-      `INSERT INTO chat_messages (id, chat_session_id, sender_type, message_text)
-       VALUES (?, ?, 'user', ?)`,
-      [crypto.randomUUID(), activeSessionId, cleanMessage]
-    );
-
-    // 3. Ambil 6 riwayat pesan terakhir untuk konteks percakapan AI
+    // 2. Ambil riwayat pesan sebelumnya SEBELUM menyimpan pesan baru (maks. 6 pesan)
     const [historyRows] = await pool.query(
       `SELECT sender_type, message_text
        FROM chat_messages
@@ -57,33 +50,48 @@ async function sendMessage(req, res) {
        LIMIT 6`,
       [activeSessionId]
     );
-    const recentHistory = historyRows.reverse();
+
+    const formattedHistory = historyRows.reverse().map((row) => ({
+      role: row.sender_type === 'user' ? 'user' : 'assistant',
+      content: row.message_text,
+    }));
+
+    // 3. Simpan pesan dari pengunjung ke chat_messages
+    await pool.query(
+      `INSERT INTO chat_messages (id, chat_session_id, sender_type, message_text)
+       VALUES (?, ?, 'user', ?)`,
+      [crypto.randomUUID(), activeSessionId, cleanMessage]
+    );
 
     // 4. Ambil nomor WhatsApp resmi LPK untuk kebutuhan handoff
     const [waRows] = await pool.query(
       `SELECT setting_value FROM site_settings WHERE setting_key = 'whatsapp_number' LIMIT 1`
     );
     const whatsappNumber = waRows.length > 0 ? waRows[0].setting_value : '6281234567890';
-    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+    const fallbackWaUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
       'Halo Admin LPK Star Skills Innovations, saya ingin bertanya lebih lanjut.'
     )}`;
 
     // 5. Teruskan pesan ke layanan FastAPI SIKA
-    const aiBaseUrl = process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000';
+    const aiBaseUrl = (process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
+    const rawChatPath = process.env.AI_CHAT_PATH || '/chat';
+    const aiChatPath = rawChatPath.startsWith('/') ? rawChatPath : `/${rawChatPath}`;
+    const timeoutMs = Number(process.env.AI_SERVICE_TIMEOUT_MS || 25000);
+
     let botReply = '';
     let action = 'none';
     let intentCategory = null;
     let aiModel = null;
+    let aiWhatsappUrl = null;
 
     try {
       const aiResponse = await axios.post(
-        `${aiBaseUrl}/api/v1/chat`,
+        `${aiBaseUrl}${aiChatPath}`,
         {
-          session_id: activeSessionId,
           message: cleanMessage,
-          history: recentHistory,
+          history: formattedHistory,
         },
-        { timeout: 15000 }
+        { timeout: timeoutMs }
       );
 
       const aiData = aiResponse.data?.data || aiResponse.data || {};
@@ -92,10 +100,11 @@ async function sendMessage(req, res) {
         aiData.response ||
         'Terima kasih telah menghubungi SIKA. Ada yang bisa saya bantu terkait program pelatihan?';
       action = aiData.action || 'none';
-      intentCategory = aiData.intent_category || null;
+      intentCategory = aiData.intent || aiData.intent_category || null;
       aiModel = aiData.ai_model || 'sika-fastapi';
+      aiWhatsappUrl = aiData.whatsapp_url || null;
     } catch (aiError) {
-      // Fallback aman apabila layanan Python FastAPI belum dinyalakan saat pengujian lokal
+      // Fallback aman apabila layanan Python FastAPI belum dinyalakan, error, atau timeout
       console.warn('Layanan AI FastAPI belum merespons:', aiError.message);
       botReply =
         'Halo! Saya SIKA, asisten virtual LPK Star Skills Innovations. Saat ini layanan AI sedang dalam mode siaga. Untuk informasi cepat atau pendaftaran langsung, silakan hubungi admin kami melalui WhatsApp.';
@@ -103,6 +112,10 @@ async function sendMessage(req, res) {
       intentCategory = 'system_fallback';
       aiModel = 'fallback-gateway';
     }
+
+    const isWhatsappAction =
+      Boolean(aiWhatsappUrl) ||
+      ['handoff_whatsapp', 'handoff_admin', 'show_contact_whatsapp'].includes(action);
 
     // 6. Simpan balasan bot ke chat_messages
     await pool.query(
@@ -120,7 +133,7 @@ async function sendMessage(req, res) {
         reply: botReply,
         action,
         intent_category: intentCategory,
-        whatsapp_url: action === 'handoff_whatsapp' ? whatsappUrl : null,
+        whatsapp_url: isWhatsappAction ? aiWhatsappUrl || fallbackWaUrl : null,
       },
     });
   } catch (error) {
