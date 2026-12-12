@@ -1,0 +1,145 @@
+id,text,intent,source
+N001,Mohon informasi mengenai bidang keahlian yang dilatihkan di lembaga ini.,tanya_program,dummy-manual-2
+N002,"Dengan hormat, apa sajakah pilihan kejuruan yang diselenggarakan?",tanya_program,dummy-manual-2
+N003,Apakah lembaga Anda menyelenggarakan kelas teknik kelistrikan?,tanya_program,dummy-manual-2
+N004,spill dong ada pelatihan apaan aja,tanya_program,dummy-manual-2
+N005,min disini bisa belajar benerin AC ga,tanya_program,dummy-manual-2
+N006,ada kelas ngedit video buat konten gak nih,tanya_program,dummy-manual-2
+N007,kalo mau belajar excel sama word ada kelasnya?,tanya_program,dummy-manual-2
+N008,pilihan jurusannya apa sj ya,tanya_program,dummy-manual-2
+N009,plthn yg tersedia apa aj kak,tanya_program,dummy-manual-2
+N010,ada pelatian digital marketng ga?,tanya_program,dummy-manual-2
+N011,progam apa aja yg di buka,tanya_program,dummy-manual-2
+N012,jurusn otomotif ada gk,tanya_program,dummy-manual-2
+N013,Di kelas AC nanti diajarin bongkar pasang juga?,tanya_program,dummy-manual-2
+N014,materi digital marketing nya ttg apa aja,tanya_program,dummy-manual-2
+N015,bengkel motor injeksi ada kelasnya ngga,tanya_program,dummy-manual-2
+N016,brp lama sih kursus listriknya,tanya_program,dummy-manual-2
+N017,Saya ingin mengetahui isi pembelajaran pada kejuruan administrasi perkantoran.,tanya_program,dummy-manual-2
+N018,di lpk star bisa blajar jadi teknisi apa aja,tanya_program,dummy-manual-2
+N019,Mohon dijelaskan ketentuan bagi calon peserta pelatihan.,tanya_syarat_pendaftaran,dummy-manual-2
+N020,Berkas apa yang wajib saya lampirkan saat pendaftaran?,tanya_syarat_pendaftaran,dummy-manual-2
+N021,Apakah ijazah paket C dapat digunakan untuk mendaftar?,tanya_syarat_pendaftaran,dummy-manual-2
+N022,syaratnya ribet ga kak,tanya_syarat_pendaftaran,dummy-manual-2
+N023,umur 18 udh bisa ikutan blm?,tanya_syarat_pendaftaran,dummy-manual-2
+N024,"aku baru lulus smk nih, bisa lgsg daftar?",tanya_syarat_pendaftaran,dummy-manual-2
+N025,ktp gresik boleh join ga,tanya_syarat_pendaftaran,dummy-manual-2
+N026,msh kuliah bisa ikut ga ya,tanya_syarat_pendaftaran,dummy-manual-2
+N027,syrat pndftrn apa aj,tanya_syarat_pendaftaran,dummy-manual-2
+N028,persyaratn buat ikut pelatihan dong,tanya_syarat_pendaftaran,dummy-manual-2
+N029,bsa daftar klo blm pny ak1?,tanya_syarat_pendaftaran,dummy-manual-2
+N030,cara dftar nya gmn kak,tanya_syarat_pendaftaran,dummy-manual-2
+N031,ngurus kartu kuning dulu apa gimana sebelum daftar,tanya_syarat_pendaftaran,dummy-manual-2
+N032,"ada tes masuknya gak sih, takut ga lolos",tanya_syarat_pendaftaran,dummy-manual-2
+N033,"Saya berusia 39 tahun, apakah masih memenuhi ketentuan?",tanya_syarat_pendaftaran,dummy-manual-2
+N034,daftarnya online apa harus dateng,tanya_syarat_pendaftaran,dummy-manual-2
+N035,fotokopi ijazah sama kk perlu dibawa?,tanya_syarat_pendaftaran,dummy-manual-2
+N036,klo udah resign kemarin boleh daftar gak,tanya_syarat_pendaftaran,dummy-manual-2
+N037,Mohon informasi mengenai waktu pelaksanaan gelombang selanjutnya.,tanya_jadwal_biaya,dummy-manual-2
+N038,Apakah peserta dikenakan biaya administrasi?,tanya_jadwal_biaya,dummy-manual-2
+N039,Kapankah batas akhir penyerahan berkas pendaftaran?,tanya_jadwal_biaya,dummy-manual-2
+N040,bayar brp kak kalo mau ikut,tanya_jadwal_biaya,dummy-manual-2
+N041,ini beneran gratis kan ga ada embel2,tanya_jadwal_biaya,dummy-manual-2
+N042,kpn mulai kelasnya nih,tanya_jadwal_biaya,dummy-manual-2
+N043,msh buka pendaftarannya ga skrg,tanya_jadwal_biaya,dummy-manual-2
+N044,kelasnya masuk jam brp pulang jam brp,tanya_jadwal_biaya,dummy-manual-2
+N045,jdwl pelatihan thn dpn udh ada?,tanya_jadwal_biaya,dummy-manual-2
+N046,biayaa nya brp ya,tanya_jadwal_biaya,dummy-manual-2
+N047,jadwl pendaftran kapan,tanya_jadwal_biaya,dummy-manual-2
+N048,grtis ga pelatihannya,tanya_jadwal_biaya,dummy-manual-2
+N049,ada duit yg harus disetor di awal gak,tanya_jadwal_biaya,dummy-manual-2
+N050,sabtu minggu libur apa tetep masuk,tanya_jadwal_biaya,dummy-manual-2
+N051,Pada bulan apa angkatan baru biasanya dimulai?,tanya_jadwal_biaya,dummy-manual-2
+N052,gelombang 2 kapan dibuka min,tanya_jadwal_biaya,dummy-manual-2
+N053,kalo ga lolos seleksi ada biaya yg hangus?,tanya_jadwal_biaya,dummy-manual-2
+N054,pengumuman lolosnya tgl brp sih,tanya_jadwal_biaya,dummy-manual-2
+N055,Apa saja hak yang diperoleh peserta selama mengikuti pelatihan?,tanya_fasilitas_sertifikat,dummy-manual-2
+N056,Apakah tersedia dokumen resmi sebagai bukti kompetensi?,tanya_fasilitas_sertifikat,dummy-manual-2
+N057,Mohon penjelasan mengenai bantuan penyaluran kerja bagi lulusan.,tanya_fasilitas_sertifikat,dummy-manual-2
+N058,dpt duit transport ga kak,tanya_fasilitas_sertifikat,dummy-manual-2
+N059,makan siang disediain gak sih,tanya_fasilitas_sertifikat,dummy-manual-2
+N060,lulus dari sini dapet sertif apaan,tanya_fasilitas_sertifikat,dummy-manual-2
+N061,seragamnya gratis jg?,tanya_fasilitas_sertifikat,dummy-manual-2
+N062,abis pelatihan disalurin kerja ga nih,tanya_fasilitas_sertifikat,dummy-manual-2
+N063,sertifikt bnsp dpt ga,tanya_fasilitas_sertifikat,dummy-manual-2
+N064,fasiltas peserta apa aj,tanya_fasilitas_sertifikat,dummy-manual-2
+N065,dpt modl sama alat praktek ga,tanya_fasilitas_sertifikat,dummy-manual-2
+N066,sertipikatnya bisa buat ngelamar kerja?,tanya_fasilitas_sertifikat,dummy-manual-2
+N067,ada uang saku nya ngga,tanya_fasilitas_sertifikat,dummy-manual-2
+N068,diajarin bikin lamaran sama cv gak,tanya_fasilitas_sertifikat,dummy-manual-2
+N069,Apakah perlengkapan praktik harus dibawa sendiri oleh peserta?,tanya_fasilitas_sertifikat,dummy-manual-2
+N070,benefit nya apa aja min,tanya_fasilitas_sertifikat,dummy-manual-2
+N071,kalo mau buka usaha sendiri dibantu juga?,tanya_fasilitas_sertifikat,dummy-manual-2
+N072,anak smk bisa magang disini dpt sertifikat?,tanya_fasilitas_sertifikat,dummy-manual-2
+N073,Mohon saran mengenai kejuruan yang selaras dengan kemampuan saya.,minta_rekomendasi_jurusan,dummy-manual-2
+N074,Saya memerlukan bantuan dalam menentukan pilihan program.,minta_rekomendasi_jurusan,dummy-manual-2
+N075,enaknya gue ambil yg mana ya,minta_rekomendasi_jurusan,dummy-manual-2
+N076,galau milih antara admin apa digital marketing,minta_rekomendasi_jurusan,dummy-manual-2
+N077,"aku orgnya pendiem, cocok masuk mana",minta_rekomendasi_jurusan,dummy-manual-2
+N078,"hobiku ngoprek motor, bagusnya ikut apa",minta_rekomendasi_jurusan,dummy-manual-2
+N079,pilihin dong aku bingung bgt,minta_rekomendasi_jurusan,dummy-manual-2
+N080,rekomen jurusan buat cewek apa ya,minta_rekomendasi_jurusan,dummy-manual-2
+N081,jurusan yg cocok bwt aku apa,minta_rekomendasi_jurusan,dummy-manual-2
+N082,rekomendsi jurusn dong,minta_rekomendasi_jurusan,dummy-manual-2
+N083,bingug mau ambil yg mna,minta_rekomendasi_jurusan,dummy-manual-2
+N084,sy cocoknya dimana ya kak,minta_rekomendasi_jurusan,dummy-manual-2
+N085,menurut sika aku pantes di jurusan apa,minta_rekomendasi_jurusan,dummy-manual-2
+N086,mau ikut tes minat biar tau jurusannya,minta_rekomendasi_jurusan,dummy-manual-2
+N087,"Latar belakang saya IPS, kejuruan mana yang sebaiknya saya pilih?",minta_rekomendasi_jurusan,dummy-manual-2
+N088,kalo ga suka panas panasan mending ambil apa,minta_rekomendasi_jurusan,dummy-manual-2
+N089,yg paling gampang dpt kerja buat aku jurusan apa,minta_rekomendasi_jurusan,dummy-manual-2
+N090,bantuin milih jurusan dong min,minta_rekomendasi_jurusan,dummy-manual-2
+N091,Mohon informasi alamat lengkap lembaga pelatihan.,tanya_kontak_lokasi,dummy-manual-2
+N092,Kepada siapa saya dapat berkonsultasi lebih lanjut?,tanya_kontak_lokasi,dummy-manual-2
+N093,Apakah tersedia alamat surel resmi?,tanya_kontak_lokasi,dummy-manual-2
+N094,share loc dong min,tanya_kontak_lokasi,dummy-manual-2
+N095,tempatnya sebelah mana sih,tanya_kontak_lokasi,dummy-manual-2
+N096,ada no wa yg aktif ga,tanya_kontak_lokasi,dummy-manual-2
+N097,mau chat adminnya langsung bisa?,tanya_kontak_lokasi,dummy-manual-2
+N098,ig nya apa kak,tanya_kontak_lokasi,dummy-manual-2
+N099,almt lengkapnya dmn,tanya_kontak_lokasi,dummy-manual-2
+N100,minta kontk admin,tanya_kontak_lokasi,dummy-manual-2
+N101,lokasi nya di waru sebelah mn,tanya_kontak_lokasi,dummy-manual-2
+N102,nomer telpon lpk brp,tanya_kontak_lokasi,dummy-manual-2
+N103,kantornya bukak jam brp,tanya_kontak_lokasi,dummy-manual-2
+N104,dari terminal bungurasih ke sana jauh ga,tanya_kontak_lokasi,dummy-manual-2
+N105,Bolehkah saya berkunjung ke kantor pada hari kerja?,tanya_kontak_lokasi,dummy-manual-2
+N106,gmaps nya ada ga,tanya_kontak_lokasi,dummy-manual-2
+N107,pengen ngobrol sama orang beneran dong,tanya_kontak_lokasi,dummy-manual-2
+N108,cp pendaftaran siapa ya,tanya_kontak_lokasi,dummy-manual-2
+N109,"Selamat pagi, perkenankan saya bertanya.",sapaan_penutup,dummy-manual-2
+N110,"Baik, terima kasih atas penjelasannya.",sapaan_penutup,dummy-manual-2
+N111,Wassalamualaikum warahmatullahi wabarakatuh,sapaan_penutup,dummy-manual-2
+N112,halooo,sapaan_penutup,dummy-manual-2
+N113,p,sapaan_penutup,dummy-manual-2
+N114,permisi min,sapaan_penutup,dummy-manual-2
+N115,assalamualaikum kak,sapaan_penutup,dummy-manual-2
+N116,mksh yaa,sapaan_penutup,dummy-manual-2
+N117,oke siap tq,sapaan_penutup,dummy-manual-2
+N118,makasi infonya,sapaan_penutup,dummy-manual-2
+N119,hai sikaa,sapaan_penutup,dummy-manual-2
+N120,slmt siang,sapaan_penutup,dummy-manual-2
+N121,trims kak,sapaan_penutup,dummy-manual-2
+N122,udah cukup itu aja,sapaan_penutup,dummy-manual-2
+N123,"Salam hormat, selamat sore.",sapaan_penutup,dummy-manual-2
+N124,sip dah paham aku,sapaan_penutup,dummy-manual-2
+N125,bye min,sapaan_penutup,dummy-manual-2
+N126,met malem,sapaan_penutup,dummy-manual-2
+N127,Mohon dibantu menyusun naskah pidato pernikahan.,di_luar_konteks,dummy-manual-2
+N128,Bagaimana prosedur perpanjangan paspor?,di_luar_konteks,dummy-manual-2
+N129,Dapatkah Anda menjelaskan proses fotosintesis?,di_luar_konteks,dummy-manual-2
+N130,bikinin caption buat foto liburanku dong,di_luar_konteks,dummy-manual-2
+N131,drakor yg lg rame apa sih,di_luar_konteks,dummy-manual-2
+N132,harga emas skrg brp,di_luar_konteks,dummy-manual-2
+N133,gimana cara top up game,di_luar_konteks,dummy-manual-2
+N134,jodohku siapa ya kira2,di_luar_konteks,dummy-manual-2
+N135,resp ayam geprek dong,di_luar_konteks,dummy-manual-2
+N136,cuaca bsk ujan ga,di_luar_konteks,dummy-manual-2
+N137,siapa juara piala duina,di_luar_konteks,dummy-manual-2
+N138,pinjemin duit dong min,di_luar_konteks,dummy-manual-2
+N139,laptop yg bagus buat gaming apa,di_luar_konteks,dummy-manual-2
+N140,cara bayar pajak motor online gmn,di_luar_konteks,dummy-manual-2
+N141,Tolong hitungkan cicilan kredit rumah saya.,di_luar_konteks,dummy-manual-2
+N142,zodiak aku hari ini gimana,di_luar_konteks,dummy-manual-2
+N143,tiket kereta ke jogja brp,di_luar_konteks,dummy-manual-2
+N144,ajarin bahasa korea dong,di_luar_konteks,dummy-manual-2

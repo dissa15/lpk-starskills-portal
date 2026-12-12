@@ -1,0 +1,3 @@
+# Tambahan untuk menjalankan tes endpoint (FastAPI TestClient butuh httpx)
+-r requirements.txt
+httpx>=0.27
