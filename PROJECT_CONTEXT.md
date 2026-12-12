@@ -35,7 +35,7 @@ SIKA tidak mendaftarkan peserta dan tidak menjawab informasi yang belum terverif
 
 ## Status bagian AI
 Sudah ada di folder `ai/`:
-- Dataset intent (`ai/data/intent_dataset.csv`): 224 kalimat, 8 intent, data dummy buatan tim (kolom `source`).
+- Dataset intent (`ai/data/intent_dataset.csv`): 224 kalimat, 8 intent, data dummy yang dibuat dengan bantuan AI assistant dari profil resmi LPK (kolom `source` bernilai `dummy-ai`). Belum ada pertanyaan asli dari LPK.
 - Knowledge Base (`ai/data/knowledge_base.csv`): 17 entri, kolom `status_verifikasi` (terverifikasi atau perlu_konfirmasi).
 - Intent classifier buatan sendiri: TF-IDF kata + karakter n-gram dengan Logistic Regression. Macro-F1 data uji sekitar 0,74 (data kecil, hasil indikatif). Notebook di `ai/notebooks/`.
 - Eksperimen retrieval (TF-IDF, BM25, dense, hybrid) dengan Precision@k, MRR, nDCG. Notebook di `ai/notebooks/`.

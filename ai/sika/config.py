@@ -25,8 +25,8 @@ ADDRESS = ('Jl. Kusuma No.7, RT.01/RW.04, Berbek, Kecamatan Waru, '
            'Kabupaten Sidoarjo, Jawa Timur 61256')
 INSTAGRAM = 'instagram.com/starskillsinnovation'
 
-# Rute kuis rekomendasi jurusan di web. ASUMSI: belum disepakati dengan tim Full Stack, sesuaikan.
-QUIZ_URL = os.getenv('SIKA_QUIZ_URL', '/rekomendasi-jurusan')
+# Rute kuis rekomendasi jurusan di Front-End (sesuai tim Full Stack: /rekomendasi).
+QUIZ_URL = os.getenv('SIKA_QUIZ_URL', '/rekomendasi')
 
 BOT_NAME = 'SIKA'
 
@@ -51,7 +51,12 @@ CHROMA_DIR = os.getenv('SIKA_CHROMA_DIR') or None   # kosong = ChromaDB di memor
 # (cek daftar model di Google AI Studio). Sengaja tanpa nilai bawaan.
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY', '')
 GEMINI_MODEL = os.getenv('GEMINI_MODEL', '')
-LLM_TIMEOUT_S = float(os.getenv('SIKA_LLM_TIMEOUT_S', '10'))   # sama dengan batas fallback di project plan
+# Model cadangan (opsional, pisahkan dengan koma). Dicoba berurutan bila model utama sibuk (503),
+# kena batas (429), timeout, atau tidak ditemukan (404). Pilih model Flash lain dari AI Studio.
+GEMINI_FALLBACK_MODELS = [m.strip() for m in os.getenv('GEMINI_FALLBACK_MODEL', '').split(',') if m.strip()]
+# Batas waktu PER PERCOBAAN (detik). Backend Express menunggu 15 detik. Dengan model cadangan,
+# waktu terburuk = jumlah model x nilai ini, jadi pakai sekitar 6 bila ada cadangan.
+LLM_TIMEOUT_S = float(os.getenv('SIKA_LLM_TIMEOUT_S', '10'))
 LLM_TEMPERATURE = float(os.getenv('SIKA_LLM_TEMPERATURE', '0.2'))
 LLM_MAX_OUTPUT_TOKENS = int(os.getenv('SIKA_LLM_MAX_OUTPUT_TOKENS', '512'))
 HISTORY_TURNS = int(os.getenv('SIKA_HISTORY_TURNS', '4'))       # jumlah giliran chat sebelumnya yang dikirim

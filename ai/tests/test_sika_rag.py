@@ -171,7 +171,10 @@ def test_chat_llm_failure_gives_graceful_reply(router, bm25):
 
 
 # ---------- GeminiClient (tanpa jaringan) ----------
-def test_gemini_requires_key_and_model():
+def test_gemini_requires_key_and_model(monkeypatch):
+    # Kosongkan nilai dari .env agar uji tidak bergantung pada laptop yang menjalankannya
+    monkeypatch.setattr(config, 'GEMINI_API_KEY', '')
+    monkeypatch.setattr(config, 'GEMINI_MODEL', '')
     with pytest.raises(ValueError):
         GeminiClient(api_key='', model='m')
     with pytest.raises(ValueError):
