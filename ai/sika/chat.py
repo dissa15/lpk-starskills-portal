@@ -28,7 +28,7 @@ class ChatService:
             a = self.rag.answer(message, history)
             out.update(sources=a['sources'], needs_confirmation=a['needs_confirmation'], error=a['error'])
             if a['handoff']:
-                out.update(action='handoff_admin', handoff=True, reply=static_reply('handoff_admin'),
+                out.update(action='handoff_admin', handoff=True, reply=a['reply'] or static_reply('handoff_admin'),
                            whatsapp_url=whatsapp_url())
             else:
                 out['reply'] = a['reply']

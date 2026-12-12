@@ -6,7 +6,7 @@ from typing import List, Optional
 from . import config
 from .knowledge import load_kb
 from .llm import LLMClient, LLMError
-from .prompts import SYSTEM_PROMPT, build_user_prompt
+from .prompts import NO_INFO_MARKER, SYSTEM_PROMPT, build_user_prompt
 from .retrieval import BM25Retriever, DenseRetriever, HybridRetriever
 
 
@@ -50,6 +50,12 @@ class RagAnswerer:
         except LLMError as e:
             return {'reply': None, 'sources': [h.entry.id for h in hits], 'needs_confirmation': False,
                     'handoff': True, 'error': {'code': e.code, 'message': str(e)}}
+
+        # Gemini menandai bahwa KONTEKS tidak memuat jawabannya: alihkan ke admin (tombol WhatsApp ikut muncul).
+        if NO_INFO_MARKER in reply:
+            cleaned = reply.replace(NO_INFO_MARKER, '').strip()
+            return {'reply': cleaned or None, 'sources': [], 'needs_confirmation': False,
+                    'handoff': True, 'error': None}
 
         return {'reply': reply, 'sources': [e.id for e in entries],
                 'needs_confirmation': any(e.needs_confirmation for e in entries),
