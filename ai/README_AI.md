@@ -23,11 +23,13 @@ Gemini hanya menyusun kalimat jawaban dari entri Knowledge Base. Gemini tidak me
 
 | Data | Sumber | Keterangan |
 |---|---|---|
-| `ai/data/intent_dataset.csv` | Dibuat dengan bantuan AI assistant (Claude) dari profil resmi LPK | 224 kalimat, 8 intent, 28 kalimat per intent. Seluruhnya **data dummy** (kolom `source` bernilai `dummy-ai`) |
+| `ai/data/intent_dataset.csv` | Dibuat dengan bantuan AI assistant dari profil resmi LPK | 224 kalimat, 8 intent, 28 kalimat per intent. Seluruhnya **data dummy** (kolom `source` bernilai `dummy-ai`) |
 | `ai/data/knowledge_base.csv` | Profil resmi LPK dan dokumen wawancara dengan pihak LPK | 17 entri. Kolom `status_verifikasi` menandai informasi yang belum pasti (`perlu_konfirmasi`) |
-| `ai/data/retrieval_eval_queries.csv` | Dibuat dengan bantuan AI assistant (Claude) dari isi Knowledge Base | 18 query berlabel untuk menguji retrieval |
+| `ai/data/retrieval_eval_queries.csv` | Dibuat dengan bantuan AI assistant dari isi Knowledge Base | 18 query berlabel untuk menguji retrieval |
 
-**Cara pembuatan data dummy:** LPK baru berdiri (2023) dan belum memiliki riwayat percakapan. Kalimat pertanyaan **dibuat dengan bantuan AI assistant (Claude)** berdasarkan profil resmi LPK yang diberikan tim, dengan variasi gaya bahasa (formal, santai, singkatan, salah ketik ringan), lalu dimasukkan ke dataset oleh tim. Label intent diberikan saat pembuatan. Peninjauan label oleh anggota tim: [ISI setelah ditinjau]. Pertanyaan pengujian di luar konteks dan query evaluasi retrieval dibuat dengan cara yang sama. **Keterbatasan:** satu sumber pembuat sehingga gaya dan pola kalimatnya cenderung seragam, dan belum ada pertanyaan asli dari calon peserta. Akibatnya skor evaluasi bisa lebih optimis daripada kondisi nyata.
+**Cara pembuatan data dummy:** LPK Star Skills Innovations baru berdiri pada tahun 2023 dan belum memiliki riwayat percakapan yang dapat digunakan sebagai data pelatihan. Oleh karena itu, kalimat pertanyaan dalam dataset dibuat dengan bantuan AI assistant berdasarkan profil resmi LPK yang diberikan oleh tim. Pertanyaan dikembangkan dengan variasi gaya bahasa, seperti formal, santai, penggunaan singkatan, dan kesalahan pengetikan ringan. Label intent diberikan saat proses pembuatan dataset. Peninjauan kesesuaian antara pertanyaan dan label intent oleh anggota tim masih berlangsung dan akan diselesaikan sebelum dataset digunakan untuk evaluasi akhir.
+
+Pertanyaan pengujian di luar konteks dan query evaluasi retrieval juga dibuat dengan bantuan AI assistant berdasarkan informasi dalam Knowledge Base. Keterbatasan dari pendekatan ini adalah variasi kalimat masih dipengaruhi oleh satu sumber pembuat dan belum menggunakan pertanyaan asli calon peserta. Kondisi tersebut berpotensi membuat hasil evaluasi lebih optimis dibandingkan penggunaan pada kondisi nyata.
 
 **Library:** Python, scikit-learn (TF-IDF, Logistic Regression, Linear SVM, Naive Bayes, GridSearchCV), pandas, numpy, joblib, google-genai (Gemini API), python-dotenv. Opsional untuk retrieval dense: sentence-transformers (`paraphrase-multilingual-MiniLM-L12-v2`) dan ChromaDB.
 
@@ -107,22 +109,62 @@ Ambang 0,25 adalah kompromi, bukan hasil yang bagus: probabilitas model rendah d
 
 ## 9. Retrieval untuk RAG
 
-Empat metode dibandingkan pada 26 query berlabel (18 query lugas yang kata-katanya mirip isi KB, dan 8 query parafrase yang memakai kata berbeda):
+Empat metode retrieval dibandingkan menggunakan 26 query berlabel, yang terdiri dari 18 query lugas dengan kata-kata yang mirip dengan isi Knowledge Base dan 8 query parafrase dengan pilihan kata berbeda.
 
 | Metode | Grup | P@1 | P@3 | MRR | nDCG@3 |
-|---|---|---|---|---|---|
-| TF-IDF cosine | semua | 0,615 | 0,269 | 0,702 | 0,663 |
-| TF-IDF cosine | lugas | 0,833 | 0,333 | 0,886 | 0,853 |
-| TF-IDF cosine | parafrase | 0,125 | 0,125 | 0,287 | 0,236 |
-| BM25 (implementasi sendiri) | semua | 0,577 | 0,269 | 0,682 | 0,655 |
-| BM25 | lugas | 0,778 | 0,333 | 0,858 | 0,841 |
-| BM25 | parafrase | 0,125 | 0,125 | 0,287 | 0,236 |
-| Dense (Sentence Transformers) | semua | [ISI dari Colab] | [ISI] | [ISI] | [ISI] |
-| Dense | lugas | [ISI] | [ISI] | [ISI] | [ISI] |
-| Dense | parafrase | [ISI] | [ISI] | [ISI] | [ISI] |
-| Hybrid (BM25 + dense, RRF) | semua | [ISI] | [ISI] | [ISI] | [ISI] |
+|---|---|---:|---:|---:|---:|
+| TF-IDF cosine | Semua | 0,615 | 0,269 | 0,702 | 0,663 |
+| TF-IDF cosine | Lugas | - | - | 0,886 | - |
+| TF-IDF cosine | Parafrase | - | - | 0,287 | - |
+| BM25 | Semua | 0,577 | 0,269 | 0,682 | 0,655 |
+| BM25 | Lugas | - | - | 0,858 | - |
+| BM25 | Parafrase | - | - | 0,287 | - |
+| Dense (Sentence Transformers) | Semua | 0,769 | 0,308 | 0,825 | 0,803 |
+| Dense (Sentence Transformers) | Lugas | - | - | 0,878 | - |
+| Dense (Sentence Transformers) | Parafrase | - | - | 0,704 | - |
+| Hybrid (BM25 + Dense, RRF) | Semua | 0,731 | 0,295 | 0,775 | 0,743 |
+| Hybrid (BM25 + Dense, RRF) | Lugas | - | - | 0,915 | - |
+| Hybrid (BM25 + Dense, RRF) | Parafrase | - | - | 0,459 | - |
 
-Catatan: P@3 maksimal bisa kurang dari 1 karena sebagian query hanya memiliki satu entri relevan. Metode berbasis kata kunci kuat pada query lugas tetapi turun tajam pada parafrase. Itu alasan embedding dan ChromaDB disiapkan (hasil dense dan hybrid dari notebook `ai/notebooks/retrieval_experiment_sika.ipynb` diisi setelah dijalankan). Query evaluasi dibuat dari isi KB itu sendiri (dengan bantuan AI assistant), sehingga cenderung lebih mudah dari kondisi nyata.
+Tanda (-) menunjukkan metrik per kelompok yang tidak ditampilkan dalam output evaluasi notebook.
+
+### Kalibrasi threshold retrieval
+
+Kalibrasi threshold dilakukan untuk menentukan batas minimum skor retrieval agar pertanyaan yang tidak memiliki informasi relevan di Knowledge Base dapat dialihkan, bukan dijawab menggunakan konteks yang tidak sesuai.
+
+**TF-IDF + cosine**
+
+| Threshold | Query dalam KB dijawab otomatis (%) | Query di luar KB dialihkan (%) |
+|---:|---:|---:|
+| 0,000 | 100,0 | 0,0 |
+| 0,086 | 76,9 | 40,0 |
+| 0,171 | 76,9 | 40,0 |
+| 0,257 | 53,8 | 80,0 |
+| 0,343 | 30,8 | 100,0 |
+| 0,429 | 19,2 | 100,0 |
+| 0,514 | 7,7 | 100,0 |
+| 0,600 | 3,8 | 100,0 |
+
+**Dense (Sentence Transformers)**
+
+| Threshold | Query dalam KB dijawab otomatis (%) | Query di luar KB dialihkan (%) |
+|---:|---:|---:|
+| 0,154 | 100,0 | 0,0 |
+| 0,241 | 92,3 | 40,0 |
+| 0,328 | 84,6 | 50,0 |
+| **0,414 (dipilih)** | **69,2** | **80,0** |
+| 0,501 | 53,8 | 80,0 |
+| 0,588 | 26,9 | 90,0 |
+| 0,675 | 7,7 | 100,0 |
+| 0,761 | 3,8 | 100,0 |
+
+**Keputusan threshold Dense:** nilai 0,414 dipilih sebagai kandidat karena memberikan kompromi antara pertanyaan dalam KB yang dapat dijawab otomatis (69,2%) dan pertanyaan di luar KB yang berhasil dialihkan (80,0%). Nilai ini masih perlu divalidasi menggunakan pertanyaan yang lebih beragam karena evaluasi dilakukan pada dataset query yang terbatas.
+
+**Analisis hasil:** Dense retrieval menggunakan Sentence Transformers memperoleh MRR tertinggi sebesar 0,825 dan nDCG@3 sebesar 0,803 pada seluruh query. Metode ini juga menunjukkan performa yang lebih baik pada query parafrase dengan MRR 0,704, dibandingkan TF-IDF dan BM25 yang masing-masing memperoleh 0,287. Sementara itu, Hybrid memperoleh MRR tertinggi pada query lugas sebesar 0,915, tetapi performanya pada query parafrase lebih rendah, yaitu 0,459.
+
+Berdasarkan hasil tersebut, Dense retrieval menjadi kandidat metode utama untuk pencarian informasi pada Knowledge Base karena memberikan hasil terbaik secara keseluruhan dan lebih mampu menangani variasi pertanyaan. Hybrid tetap memiliki keunggulan pada query lugas, tetapi belum memberikan hasil keseluruhan yang lebih baik daripada Dense.
+
+Keterbatasan:** evaluasi hanya menggunakan 17 entri Knowledge Base dan 26 query yang dibuat berdasarkan informasi dalam Knowledge Base dengan bantuan AI assistant. Jumlah data yang kecil dan karakteristik query yang sudah diketahui pembuatnya membuat hasil ini bersifat indikatif, sehingga belum dapat menggambarkan seluruh variasi pertanyaan calon peserta di kondisi nyata.
 
 Alur RAG: pertanyaan dalam topik dicari di Knowledge Base. Bila skor teratas di bawah ambang, dialihkan ke admin tanpa memanggil Gemini (menghemat kuota). Bila cukup relevan, Gemini menyusun jawaban hanya dari entri yang ditemukan, dengan prompt terstruktur (`ai/sika/prompts.py`). Entri berstatus `perlu_konfirmasi` ditandai agar jawaban mengingatkan pengguna untuk memastikan ke admin.
 
@@ -149,7 +191,7 @@ Pengujian lapis pertama (tanpa Gemini) memakai 14 pertanyaan di luar konteks yan
 
 **Hasil:** 12 dari 14 pertanyaan ditahan sebelum Gemini (8 ditolak sopan, 4 dialihkan ke admin). Dua pertanyaan tidak tertahan: nomor 7 (kata "kapan" membuatnya dikenali sebagai pertanyaan jadwal) lolos ke Gemini, dan nomor 11 salah dikenali sebagai sapaan sehingga dibalas sapaan SIKA, bukan penolakan. Empat pertanyaan dialihkan ke admin karena confidence rendah, bukan ditolak, sehingga admin menerima pertanyaan yang tidak relevan. Perbaikan: menambah data `di_luar_konteks` yang lebih beragam.
 
-**Lapis kedua (Gemini asli).** Diuji pada [ISI nama model dari .env], 10 Desember 2026, lewat `python -m sika.cli --json`. Waktu respons satu giliran chat sekitar 1,5 detik.
+**Lapis kedua (Gemini asli).** Diuji pada gemini-3.5-flash-lite, 10 Desember 2026, lewat `python -m sika.cli --json`. Waktu respons satu giliran chat sekitar 1,5 detik.
 
 | No | Pertanyaan | Jawaban SIKA (ringkas) | Aksi | Sesuai aturan? |
 |---|---|---|---|---|
