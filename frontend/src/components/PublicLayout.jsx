@@ -1,14 +1,30 @@
 import { useState, useEffect } from 'react';
-import { Link, Outlet, useLocation } from 'react-router-dom';
-import { Menu, X, MapPin, Mail, Phone, Sparkles } from 'lucide-react';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import { publicApi } from '../api/portalApi';
+import logoSsiMark from '../assets/lpk/logo-ssi-mark.png';
+import PartnerLogos from './public/PartnerLogos';
 import SikaChatWidget from './SikaChatWidget';
+
+const CURRENT_YEAR = 2026;
+
+const NAV_ITEMS = [
+  { id: 'tentang-kami', label: 'Profil' },
+  { id: 'program-unggulan', label: 'Program Unggulan' },
+  { id: 'berita-acara', label: 'Berita Acara' },
+  { id: 'informasi-terkini', label: 'Artikel' },
+  { id: 'testimoni', label: 'Testimoni' },
+  { id: 'kontak', label: 'Hubungi Kami' },
+];
 
 export default function PublicLayout() {
   const [settings, setSettings] = useState({});
   const [partners, setPartners] = useState([]);
+  const [partnersLoaded, setPartnersLoaded] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState('');
   const location = useLocation();
+  const navigate = useNavigate();
   const isHome = location.pathname === '/';
 
   useEffect(() => {
@@ -17,69 +33,122 @@ export default function PublicLayout() {
         if (setRes.data?.data) setSettings(setRes.data.data);
         if (partRes.data?.data) setPartners(partRes.data.data);
       })
-      .catch((err) => console.error('Gagal memuat data layout:', err));
+      .catch(() => {
+        // Fallback otomatis memakai data default apabila backend lokal belum dijalankan
+      })
+      .finally(() => {
+        setPartnersLoaded(true);
+      });
   }, []);
 
+  // Scroll-spy berdasarkan posisi aktual section di layar (tidak tergantung urutan array NAV_ITEMS)
   useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [location.pathname]);
+    if (!isHome) return undefined;
 
-  const siteName = settings.site_name || 'Star Skills Innovations';
+    const handleScroll = () => {
+      const scrollBottom = window.scrollY + window.innerHeight;
+      const docHeight = document.documentElement.scrollHeight;
+      if (docHeight - scrollBottom <= 20) {
+        setActiveSection('kontak');
+        return;
+      }
+
+      const threshold = 180;
+      let current = '';
+      let bestTop = -Infinity;
+
+      for (const item of NAV_ITEMS) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        const rectTop = el.getBoundingClientRect().top;
+        if (rectTop <= threshold && rectTop > bestTop) {
+          bestTop = rectTop;
+          current = item.id;
+        }
+      }
+      setActiveSection(current);
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isHome]);
+
+  const handleNavClick = (sectionId) => {
+    setMobileMenuOpen(false);
+    setActiveSection(sectionId);
+
+    if (!isHome) {
+      navigate('/');
+      setTimeout(() => {
+        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
+      return;
+    }
+
+    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const siteName = settings.company_name || settings.site_name || 'LPK Star Skills Innovations';
+  const cleanSiteName = siteName.replace(/^LPK\s+/i, '');
+  const whatsappNumber = settings.whatsapp_number || '6281907035915';
+  const cleanWa = String(whatsappNumber).replace(/[^\d]/g, '');
+  const waUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent(
+    'Halo Admin LPK Star Skills Innovations, saya ingin bertanya seputar pelatihan.'
+  )}`;
 
   return (
     <div className="flex min-h-screen flex-col bg-cream text-stone-800">
-      {/* Floating Pill Navbar (Melayang di atas Hero seperti di Figma) */}
+      {/* Floating Pill Navbar */}
       <header
         className={`${
           isHome ? 'fixed top-5 inset-x-0' : 'sticky top-0 pt-4 pb-2 bg-cream/90 backdrop-blur'
         } z-40 px-4 sm:px-6 lg:px-8`}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-stone-200/80 bg-white/95 px-5 py-2.5 shadow-lg backdrop-blur">
-          <Link to="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-extrabold text-white">
-              SSI
-            </div>
-            <span className="text-sm font-bold tracking-tight text-stone-900 sm:text-base">
-              {siteName}
+        <div className="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-stone-200/80 bg-white/95 px-5 py-2 shadow-lg backdrop-blur">
+          <Link
+            to="/"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              setActiveSection('');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="flex items-center gap-2.5"
+          >
+            <img
+              src={logoSsiMark}
+              alt="Logo Star Skills Innovations"
+              className="h-9 w-9 shrink-0 object-contain"
+            />
+            <span className="text-sm font-bold italic tracking-tight text-[#BF8E63] sm:text-base">
+              {cleanSiteName}
             </span>
           </Link>
 
           {/* Menu Desktop */}
-          <nav className="hidden items-center gap-6 text-xs font-semibold md:flex lg:text-sm">
-            <Link
-              to="/"
-              className={`transition ${
-                isHome ? 'text-primary' : 'text-stone-600 hover:text-primary'
-              }`}
-            >
-              Beranda
-            </Link>
-            <a href="/#tentang-kami" className="text-stone-600 transition hover:text-primary">
-              Tentang Kami
-            </a>
-            <Link
-              to="/programs"
-              className={`transition ${
-                location.pathname.startsWith('/programs')
-                  ? 'text-primary'
-                  : 'text-stone-600 hover:text-primary'
-              }`}
-            >
-              Program
-            </Link>
-            <a href="/#berita-acara" className="text-stone-600 transition hover:text-primary">
-              Berita Acara
-            </a>
-            <a href="/#testimoni" className="text-stone-600 transition hover:text-primary">
-              Testimoni
-            </a>
-            <a href="/#kontak" className="text-stone-600 transition hover:text-primary">
-              Kontak
-            </a>
+          <nav className="hidden items-center gap-5 text-xs font-semibold md:flex lg:gap-6 lg:text-[13px]">
+            {NAV_ITEMS.map((item) => {
+              const isActive = isHome && activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavClick(item.id)}
+                  className={`cursor-pointer transition ${
+                    isActive
+                      ? 'font-bold text-[#BF8E63]'
+                      : 'text-stone-700 hover:text-[#BF8E63]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
           </nav>
 
           {/* Tombol Mobile */}
           <button
+            type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             className="rounded-full p-1.5 text-stone-600 hover:bg-stone-100 md:hidden"
             aria-label="Menu"
@@ -89,155 +158,166 @@ export default function PublicLayout() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="mx-auto mt-2 max-w-6xl space-y-1.5 rounded-2xl border border-stone-200 bg-white p-4 shadow-xl md:hidden">
-            <Link to="/" className="block rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-amber-50">
-              Beranda
-            </Link>
-            <a href="/#tentang-kami" className="block rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-amber-50">
-              Tentang Kami
-            </a>
-            <Link to="/programs" className="block rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-amber-50">
-              Program Pelatihan
-            </Link>
-            <a href="/#berita-acara" className="block rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-amber-50">
-              Berita Acara
-            </a>
-            <a href="/#kontak" className="block rounded-xl px-3 py-2 text-sm font-medium text-stone-700 hover:bg-amber-50">
-              Kontak
-            </a>
+          <div className="mx-auto mt-2 max-w-6xl space-y-1 rounded-2xl border border-stone-200 bg-white p-4 shadow-xl md:hidden">
+            {NAV_ITEMS.map((item) => {
+              const isActive = isHome && activeSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleNavClick(item.id)}
+                  className={`block w-full rounded-xl px-3 py-2 text-left text-sm font-medium ${
+                    isActive
+                      ? 'bg-warning-bg font-bold text-[#BF8E63]'
+                      : 'text-stone-700 hover:bg-amber-50'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
           </div>
         )}
       </header>
 
       {/* Konten Halaman */}
       <main className="flex-1">
-        <Outlet context={{ settings, partners }} />
+        <Outlet context={{ settings, partners, partnersLoaded }} />
       </main>
 
-      {/* Footer Dark Espresso (#1B130D) */}
-      <footer id="kontak" className="bg-espresso text-stone-300">
-        <div className="mx-auto max-w-6xl px-4 pt-14 pb-10 sm:px-6 lg:px-8">
-          <div className="grid gap-10 md:grid-cols-3">
-            {/* Kolom 1: Identitas LPK */}
-            <div>
-              <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-full border border-gold/40 bg-primary/20 text-sm font-extrabold text-gold">
-                  SSI
-                </div>
+      {/* Footer Sesuai Desain Referensi */}
+      <footer
+        id="kontak"
+        className="relative overflow-hidden border-t-2 border-[#C18E5F] bg-[#0D0D0D] text-stone-300"
+      >
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              'radial-gradient(ellipse 58% 90% at 54% 96%, rgba(105, 63, 15, 0.92) 0%, rgba(72, 44, 12, 0.62) 45%, transparent 82%), radial-gradient(ellipse 45% 80% at 84% 38%, rgba(58, 37, 13, 0.7) 0%, transparent 75%)',
+          }}
+        />
+
+        <div className="relative mx-auto max-w-6xl px-4 pt-14 pb-8 sm:px-6 lg:px-8">
+          <div className="grid gap-10 md:grid-cols-12">
+            {/* Kolom 1: Logo + Nama + Sosmed + Mitra */}
+            <div className="md:col-span-5">
+              <div className="flex items-start gap-3.5">
+                <img
+                  src={logoSsiMark}
+                  alt="Logo LPK Star Skills Innovations"
+                  className="h-14 w-14 shrink-0 object-contain"
+                />
                 <div>
-                  <span className="block text-sm font-bold text-white">
-                    LPK {siteName}
+                  <span className="block text-xl font-bold italic leading-tight text-[#BF8E63]">
+                    LPK {cleanSiteName}
                   </span>
-                  <span className="block text-xs text-stone-400">
-                    Lembaga Pelatihan Kerja Terakreditasi
+                  <span className="mt-0.5 block text-xs text-stone-400">
+                    Lembaga Pelatihan Kerja Kabupaten Sidoarjo, Jawa Timur
                   </span>
+
+                  <div className="mt-3 flex items-center gap-2.5">
+                    <a
+                      href="https://instagram.com/starskillsinnovation"
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label="Instagram LPK Star Skills"
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 text-stone-300 transition hover:border-[#BF8E63] hover:text-[#BF8E63]"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5"
+                      >
+                        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                      </svg>
+                    </a>
+                    <a
+                      href={waUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label="WhatsApp LPK Star Skills"
+                      className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 text-stone-300 transition hover:border-[#BF8E63] hover:text-[#BF8E63]"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                        className="h-3.5 w-3.5"
+                      >
+                        <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                        <path d="M9.5 9.5c.3 1.4 1.6 3.1 3.5 4 .5.2 1-.1 1.4-.5l.6-.6c.3-.3.7-.3 1 0l1.2 1.2c.3.3.3.8 0 1.1-.6.6-1.5.9-2.4.7-2.6-.6-5.2-3.2-5.8-5.8-.2-.9.1-1.8.7-2.4.3-.3.8-.3 1.1 0l1.2 1.2c.3.3.3.7 0 1l-.5.6c-.4.4-.5.9-.5 1.3" />
+                      </svg>
+                    </a>
+                  </div>
                 </div>
               </div>
-              <p className="mt-4 text-xs leading-relaxed text-stone-400">
-                {settings.address ||
-                  'Jl. Raya Pendidikan & Pelatihan Industri, Indonesia'}
-              </p>
-            </div>
 
-            {/* Kolom 2: Kontak & Jam Layanan */}
-            <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-gold">
-                Hubungi Kami
-              </h4>
-              <ul className="mt-3.5 space-y-2.5 text-xs text-stone-400">
-                <li className="flex items-center gap-2">
-                  <Phone className="h-3.5 w-3.5 text-gold" />
-                  <span>+{settings.whatsapp_number || '6281234567890'}</span>
-                </li>
-                <li className="flex items-center gap-2">
-                  <Mail className="h-3.5 w-3.5 text-gold" />
-                  <span>{settings.contact_email || 'info@lpkstarskills.id'}</span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold" />
-                  <span>Senin – Sabtu, 08.00 – 16.30 WIB</span>
-                </li>
-              </ul>
-            </div>
-
-            {/* Kolom 3: Tautan Navigasi */}
-            <div>
-              <h4 className="text-xs font-bold uppercase tracking-wider text-gold">
-                Navigasi Portal
-              </h4>
-              <ul className="mt-3.5 space-y-2 text-xs text-stone-400">
-                <li>
-                  <a href="/#tentang-kami" className="hover:text-white">
-                    Profil & Visi Misi
-                  </a>
-                </li>
-                <li>
-                  <Link to="/programs" className="hover:text-white">
-                    Program Unggulan
-                  </Link>
-                </li>
-                <li>
-                  <a href="/#berita-acara" className="hover:text-white">
-                    Berita Acara Terbaru
-                  </a>
-                </li>
-                <li>
-                  <Link to="/admin/login" className="text-stone-500 hover:text-gold">
-                    Login Admin CMS
-                  </Link>
-                </li>
-              </ul>
-            </div>
-          </div>
-
-          {/* Bagian Logo Lembaga & Mitra Kerja Sama (sesuai bagian bawah Footer di Figma) */}
-          <div className="mt-10 border-t border-white/10 pt-8">
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-stone-500">
-              Mitra Kerja Sama & Dukungan Kelembagaan
-            </p>
-            <div className="mt-4 flex flex-wrap items-center gap-4">
-              {partners.length > 0 ? (
-                partners.map((partner) => (
-                  <a
-                    key={partner.id}
-                    href={partner.website_url || '#'}
-                    target={partner.website_url ? '_blank' : undefined}
-                    rel="noreferrer"
-                    className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2 text-xs font-semibold text-stone-200 transition hover:border-gold/50"
-                  >
-                    {partner.logo_url && (
-                      <img
-                        src={partner.logo_url}
-                        alt={partner.name}
-                        className="h-6 w-auto object-contain"
-                      />
-                    )}
-                    <span>{partner.name}</span>
-                  </a>
-                ))
-              ) : (
-                <div className="flex flex-wrap items-center gap-3 text-xs font-bold tracking-wide text-stone-300">
-                  <span className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5">
-                    KEMNAKER RI
-                  </span>
-                  <span className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5">
-                    DINAS TENAGA KERJA
-                  </span>
-                  <span className="rounded-lg border border-white/10 bg-white/5 px-3 py-1.5">
-                    AMIGROUP
-                  </span>
+              {/* Area Mitra Kolaborasi (hanya tampil setelah admin mengunggah mitra) */}
+              {partners.length > 0 && (
+                <div className="mt-7">
+                  <p className="text-xs font-semibold text-[#BF8E63]">
+                    Proudly Collaborated with:
+                  </p>
+                  <PartnerLogos partners={partners} />
                 </div>
               )}
             </div>
+
+            {/* Kolom 2: ALAMAT & KONTAK */}
+            <div className="space-y-6 md:col-span-3">
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-white">ALAMAT</h4>
+                <p className="mt-2.5 text-xs leading-relaxed text-stone-300">
+                  {settings.company_address ||
+                    'Gedung LPK Star Skills Innovations, Berbek, Kec. Waru, Kabupaten Sidoarjo, Jawa Timur'}
+                </p>
+              </div>
+
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-white">KONTAK</h4>
+                <p className="mt-2 text-xs text-stone-300">
+                  {settings.company_email || 'LPKSSIHebat@gmail.com'}
+                </p>
+                <p className="mt-1 text-xs text-stone-300">+{whatsappNumber}</p>
+              </div>
+            </div>
+
+            {/* Kolom 3: TENTANG KAMI */}
+            <div className="md:col-span-4">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-white">
+                TENTANG KAMI
+              </h4>
+              <p className="mt-2.5 text-xs leading-relaxed text-stone-300">
+                Website profil dan pusat pendaftaran ini dikelola sebagai komitmen digitalisasi
+                layanan LPK Star Skills Innovations.
+              </p>
+              <p className="mt-4 text-xs font-medium italic leading-relaxed text-stone-200">
+                &ldquo;Mencetak sumber daya manusia unggul, kreatif, dan siap bersaing di era
+                global.&rdquo;
+              </p>
+            </div>
           </div>
 
-          <div className="mt-8 border-t border-white/10 pt-5 text-center text-xs text-stone-500">
-            &copy; {new Date().getFullYear()} LPK {siteName}. Seluruh Hak Cipta Dilindungi.
+          <div className="mt-12 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-5 text-[11px] text-stone-400 sm:flex-row">
+            <span>&copy; {CURRENT_YEAR} LPK Star Skills Innovations. All rights reserved.</span>
+            <span>Dikelola oleh CV Stargoods Duarco</span>
           </div>
         </div>
       </footer>
 
-      <SikaChatWidget />
+      <SikaChatWidget whatsappNumber={whatsappNumber} />
     </div>
   );
 }

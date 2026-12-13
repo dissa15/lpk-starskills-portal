@@ -1,7 +1,11 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Clock, BookOpen } from 'lucide-react';
+import { Search, Clock } from 'lucide-react';
 import { publicApi } from '../../api/portalApi';
+import flyerMekanik from '../../assets/lpk/flyer-mekanik.jpg';
+import flyerTeknisiAc from '../../assets/lpk/flyer-teknisi-ac.jpg';
+
+const FLYER_FALLBACK = [flyerTeknisiAc, flyerMekanik];
 
 export default function ProgramsPage() {
   const [programs, setPrograms] = useState([]);
@@ -12,7 +16,7 @@ export default function ProgramsPage() {
     publicApi
       .getPrograms(false)
       .then((res) => setPrograms(res.data?.data || []))
-      .catch((err) => console.error('Gagal memuat program:', err))
+      .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
 
@@ -50,25 +54,21 @@ export default function ProgramsPage() {
         <p className="mt-10 text-sm text-stone-500">Memuat katalog program...</p>
       ) : filteredPrograms.length === 0 ? (
         <div className="mt-10 rounded-2xl border border-dashed border-stone-300 bg-white p-10 text-center text-sm text-stone-500">
-          Program pelatihan tidak ditemukan.
+          Belum ada program pelatihan yang tersedia.
         </div>
       ) : (
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredPrograms.map((prog) => (
+          {filteredPrograms.map((prog, idx) => (
             <div
               key={prog.id}
               className="flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-xs"
             >
-              <div className="flex h-44 items-center justify-center bg-amber-50 text-primary">
-                {prog.cover_image_url ? (
-                  <img
-                    src={prog.cover_image_url}
-                    alt={prog.title}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <BookOpen className="h-12 w-12 opacity-60" />
-                )}
+              <div className="flex h-48 items-center justify-center bg-amber-50 text-primary">
+                <img
+                  src={prog.cover_image_url || FLYER_FALLBACK[idx % FLYER_FALLBACK.length]}
+                  alt={prog.title}
+                  className="h-full w-full object-cover"
+                />
               </div>
 
               <div className="flex flex-1 flex-col p-5">
@@ -82,15 +82,10 @@ export default function ProgramsPage() {
                   {prog.description}
                 </p>
 
-                <div className="mt-5 flex items-center justify-between border-t border-stone-100 pt-4">
-                  <span className="text-sm font-bold text-stone-900">
-                    {Number(prog.price) === 0
-                      ? 'Gratis / Subsidi'
-                      : `Rp ${Number(prog.price).toLocaleString('id-ID')}`}
-                  </span>
+                <div className="mt-5 border-t border-stone-100 pt-4">
                   <Link
                     to={`/programs/${prog.slug}`}
-                    className="rounded-full bg-primary px-5 py-2 text-xs font-bold text-white hover:bg-primary-dark"
+                    className="block w-full rounded-full bg-primary px-5 py-2.5 text-center text-xs font-bold text-white hover:bg-primary-dark"
                   >
                     Detail & Daftar
                   </Link>
