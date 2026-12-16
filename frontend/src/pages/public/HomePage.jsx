@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { ArrowRight, ExternalLink, Quote, Calendar } from 'lucide-react';
 import { publicApi } from '../../api/portalApi';
@@ -6,6 +6,7 @@ import { readDemoStore } from '../../services/adminStorage';
 import { useMediaUrl } from '../../hooks/useMediaUrl';
 import { formatDateId } from '../../utils/formatters';
 import ParticipantTrendChart from '../../components/public/ParticipantTrendChart';
+import NewsDetailModal from '../../components/public/NewsDetailModal';
 
 import flyerMekanik from '../../assets/lpk/flyer-mekanik.jpg';
 import flyerTeknisiAc from '../../assets/lpk/flyer-teknisi-ac.jpg';
@@ -45,6 +46,8 @@ export default function HomePage() {
   const [articles, setArticles] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [openedNews, setOpenedNews] = useState(null); // { item, fallback } berita yang sedang dibuka di pop-up
+  const closeNews = useCallback(() => setOpenedNews(null), []);
 
   useEffect(() => {
     Promise.all([
@@ -470,17 +473,21 @@ export default function HomePage() {
           </div>
         ) : (
           <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {activeNews.map((item, idx) => (
+            {activeNews.map((item, idx) => {
+              const fallback = PROGRAM_FLYER_POOL[(idx + 2) % PROGRAM_FLYER_POOL.length];
+              const openThis = () => setOpenedNews({ item, fallback });
+              return (
               <article
                 key={item.id}
-                className="flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+                onClick={openThis}
+                className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
               >
-                <div className="h-48 bg-surface-muted">
+                <div className="h-48 overflow-hidden bg-surface-muted">
                   <LpkImage
                     src={item.cover_image_url}
-                    fallback={PROGRAM_FLYER_POOL[(idx + 2) % PROGRAM_FLYER_POOL.length]}
+                    fallback={fallback}
                     alt={item.title}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                   />
                 </div>
                 <div className="flex flex-1 flex-col p-5">
@@ -499,21 +506,28 @@ export default function HomePage() {
                   <p className="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-ink-muted">
                     {item.excerpt}
                   </p>
-                  {item.external_url && (
-                    <a
-                      href={item.external_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
-                    >
-                      Baca Selengkapnya <ArrowRight className="h-3.5 w-3.5" />
-                    </a>
-                  )}
+                  <button
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      openThis();
+                    }}
+                    className="mt-4 inline-flex items-center gap-1 self-start text-xs font-bold text-primary hover:underline"
+                  >
+                    Baca Selengkapnya <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               </article>
-            ))}
+              );
+            })}
           </div>
         )}
+
+        <NewsDetailModal
+          item={openedNews?.item}
+          fallbackImage={openedNews?.fallback}
+          onClose={closeNews}
+        />
       </section>
 
       {/* 8. ARTIKEL TERKINI (Kosong bila belum diisi Admin) */}
