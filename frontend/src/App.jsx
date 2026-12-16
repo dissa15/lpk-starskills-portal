@@ -4,6 +4,7 @@ import PublicLayout from './components/PublicLayout';
 import HomePage from './pages/public/HomePage';
 import ProgramsPage from './pages/public/ProgramsPage';
 import ProgramDetailPage from './pages/public/ProgramDetailPage';
+import { hasBackendToken } from './services/adminAuthService';
 
 const RecommendationPage = lazy(() => import('./pages/public/RecommendationPage'));
 
@@ -33,6 +34,11 @@ function withSuspense(element) {
   return <Suspense fallback={<AdminSuspenseFallback />}>{element}</Suspense>;
 }
 
+// Panel admin hanya bisa dibuka setelah login ke backend (tidak ada lagi Mode Demo Lokal)
+function RequireAdmin({ children }) {
+  return hasBackendToken() ? children : <Navigate to="/admin/login" replace />;
+}
+
 const router = createBrowserRouter([
   {
     element: <PublicLayout />,
@@ -50,7 +56,7 @@ const router = createBrowserRouter([
   },
   {
     path: '/admin',
-    element: withSuspense(<AdminLayout />),
+    element: <RequireAdmin>{withSuspense(<AdminLayout />)}</RequireAdmin>,
     children: [
       { index: true, element: withSuspense(<AdminDashboardPage />) },
       { path: 'beranda', element: withSuspense(<AdminHomePage />) },
