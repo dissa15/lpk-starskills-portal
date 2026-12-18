@@ -29,6 +29,11 @@ export default function ProgramDetailPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (!program || !Boolean(program.is_open)) {
+      setErrorMessage('Pendaftaran untuk program ini belum dibuka.');
+      return;
+    }
+
     setSubmitting(true);
     setErrorMessage('');
     setSubmittedMessage('');
@@ -58,24 +63,33 @@ export default function ProgramDetailPage() {
   }
 
   if (loading) {
-    return <div className="mx-auto max-w-5xl px-4 py-16 text-sm text-stone-500">Memuat detail program...</div>;
+    return (
+      <div className="mx-auto max-w-5xl px-4 py-16 text-sm text-stone-500">
+        Memuat detail program...
+      </div>
+    );
   }
 
   if (!program) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-16 text-center">
         <p className="text-base font-semibold text-stone-700">Program pelatihan tidak ditemukan.</p>
-        <Link to="/programs" className="mt-4 inline-block text-sm font-bold text-primary hover:underline">
-          Kembali ke Katalog Program
+        <Link
+          to="/#program-unggulan"
+          className="mt-4 inline-block text-sm font-bold text-primary hover:underline"
+        >
+          Kembali ke Semua Program
         </Link>
       </div>
     );
   }
 
+  const isRegistrationOpen = Boolean(program.is_open);
+
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
       <Link
-        to="/programs"
+        to="/#program-unggulan"
         className="inline-flex items-center gap-1.5 text-sm font-medium text-stone-600 hover:text-primary"
       >
         <ArrowLeft className="h-4 w-4" /> Kembali ke Semua Program
@@ -90,6 +104,15 @@ export default function ProgramDetailPage() {
                   <Clock className="h-3.5 w-3.5" /> Durasi: {program.duration}
                 </span>
               )}
+              <span
+                className={`inline-flex items-center rounded-full px-3 py-1 font-semibold ${
+                  isRegistrationOpen
+                    ? 'bg-emerald-50 text-emerald-700'
+                    : 'bg-amber-100 text-amber-800'
+                }`}
+              >
+                {isRegistrationOpen ? 'Pendaftaran Dibuka' : 'Pendaftaran Belum Dibuka!'}
+              </span>
             </div>
 
             <h1 className="mt-4 text-2xl font-extrabold text-stone-900 sm:text-3xl">
@@ -121,7 +144,15 @@ export default function ProgramDetailPage() {
               Isi data diri Anda untuk mendaftar pada program ini.
             </p>
 
-            {program.registration_type === 'gform' && program.gform_url ? (
+            {!isRegistrationOpen ? (
+              <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <p className="font-bold">Pendaftaran Belum Dibuka!</p>
+                <p className="mt-1 text-xs leading-relaxed text-amber-800">
+                  Pendaftaran untuk program ini sedang ditutup sementara oleh admin. Silakan cek
+                  kembali secara berkala.
+                </p>
+              </div>
+            ) : program.registration_type === 'gform' && program.gform_url ? (
               <div className="mt-5">
                 <p className="text-sm text-stone-600">
                   Pendaftaran program ini dikelola melalui formulir resmi Google Form.
@@ -132,7 +163,7 @@ export default function ProgramDetailPage() {
                   rel="noreferrer"
                   className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-bold text-white hover:bg-primary-dark"
                 >
-                  Buka Formulir Pendaftaran <ExternalLink className="h-4 w-4" />
+                  Daftar Sekarang! <ExternalLink className="h-4 w-4" />
                 </a>
               </div>
             ) : submittedMessage ? (
@@ -145,7 +176,9 @@ export default function ProgramDetailPage() {
             ) : (
               <form onSubmit={handleSubmit} className="mt-5 space-y-3.5 text-sm">
                 {errorMessage && (
-                  <div className="rounded-xl bg-red-50 p-3 text-xs text-red-700">{errorMessage}</div>
+                  <div className="rounded-xl bg-red-50 p-3 text-xs text-red-700">
+                    {errorMessage}
+                  </div>
                 )}
 
                 <div>
@@ -171,11 +204,12 @@ export default function ProgramDetailPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-medium text-stone-700">Nomor WhatsApp *</label>
+                  <label className="mb-1 block font-medium text-stone-700">
+                    No. WhatsApp / HP *
+                  </label>
                   <input
-                    type="text"
+                    type="tel"
                     required
-                    placeholder="0812xxxxxxxx"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
                     className="w-full rounded-xl border border-stone-300 px-3 py-2 focus:border-primary focus:outline-none"
@@ -183,21 +217,25 @@ export default function ProgramDetailPage() {
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-medium text-stone-700">Pendidikan Terakhir</label>
+                  <label className="mb-1 block font-medium text-stone-700">
+                    Pendidikan Terakhir
+                  </label>
                   <select
                     value={form.education_level}
                     onChange={(e) => setForm({ ...form, education_level: e.target.value })}
                     className="w-full rounded-xl border border-stone-300 px-3 py-2 focus:border-primary focus:outline-none"
                   >
-                    <option>SMP Sederajat</option>
-                    <option>SMA / SMK Sederajat</option>
-                    <option>Diploma (D1 - D4)</option>
-                    <option>Sarjana (S1 / S2)</option>
+                    <option value="SMA / SMK Sederajat">SMA / SMK Sederajat</option>
+                    <option value="D1 - D3">D1 - D3</option>
+                    <option value="S1 / D4">S1 / D4</option>
+                    <option value="Lainnya">Lainnya</option>
                   </select>
                 </div>
 
                 <div>
-                  <label className="mb-1 block font-medium text-stone-700">Motivasi Pelatihan</label>
+                  <label className="mb-1 block font-medium text-stone-700">
+                    Motivasi Mengikuti Pelatihan
+                  </label>
                   <textarea
                     rows={3}
                     value={form.motivation}
@@ -209,9 +247,9 @@ export default function ProgramDetailPage() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="w-full rounded-full bg-primary px-4 py-2.5 font-bold text-white transition hover:bg-primary-dark disabled:opacity-50"
+                  className="w-full rounded-full bg-primary px-4 py-3 text-xs font-bold text-white hover:bg-primary-dark disabled:opacity-60"
                 >
-                  {submitting ? 'Mengirim Pendaftaran...' : 'Kirim Pendaftaran'}
+                  {submitting ? 'Mengirim Pendaftaran...' : 'Daftar Sekarang!'}
                 </button>
               </form>
             )}

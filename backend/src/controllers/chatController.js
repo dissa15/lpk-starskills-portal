@@ -2,6 +2,16 @@ const crypto = require('crypto');
 const axios = require('axios');
 const { pool } = require('../config/db');
 
+const DEFAULT_LPK_WHATSAPP = '6281907035915';
+
+function buildWhatsappUrl(whatsappNumber, customText) {
+  const cleanNumber = String(whatsappNumber || DEFAULT_LPK_WHATSAPP).replace(/\D/g, '') || DEFAULT_LPK_WHATSAPP;
+  const text =
+    customText ||
+    'Halo Admin LPK Star Skills Innovations, saya ingin bertanya lebih lanjut.';
+  return `https://wa.me/${cleanNumber}?text=${encodeURIComponent(text)}`;
+}
+
 // Mengirim pesan ke Chatbot SIKA dan menyimpan riwayat ke MySQL (POST /api/v1/chat)
 async function sendMessage(req, res) {
   try {
@@ -67,16 +77,22 @@ async function sendMessage(req, res) {
     const [waRows] = await pool.query(
       `SELECT setting_value FROM site_settings WHERE setting_key = 'whatsapp_number' LIMIT 1`
     );
-    const whatsappNumber = waRows.length > 0 ? waRows[0].setting_value : '6281234567890';
-    const fallbackWaUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
-      'Halo Admin LPK Star Skills Innovations, saya ingin bertanya lebih lanjut.'
-    )}`;
+    const whatsappNumber =
+      waRows.length > 0 && waRows[0].setting_value
+        ? waRows[0].setting_value
+        : DEFAULT_LPK_WHATSAPP;
+    const fallbackWaUrl = buildWhatsappUrl(whatsappNumber);
 
     // 5. Teruskan pesan ke layanan FastAPI SIKA
     const aiBaseUrl = (process.env.AI_SERVICE_URL || 'http://127.0.0.1:8000').replace(/\/+$/, '');
-    const rawChatPath = process.env.AI_CHAT_PATH || '/chat';
+    const rawChatPath = process.env.AI_CHAT_PATH || '/api/v1/chat';
     const aiChatPath = rawChatPath.startsWith('/') ? rawChatPath : `/${rawChatPath}`;
     const timeoutMs = Number(process.env.AI_SERVICE_TIMEOUT_MS || 25000);
+
+    const headers = {};
+    if (process.env.AI_INTERNAL_KEY) {
+      headers['X-Internal-Key'] = process.env.AI_INTERNAL_KEY;
+    }
 
     let botReply = '';
     let action = 'none';
@@ -88,10 +104,11 @@ async function sendMessage(req, res) {
       const aiResponse = await axios.post(
         `${aiBaseUrl}${aiChatPath}`,
         {
+          session_id: activeSessionId,
           message: cleanMessage,
           history: formattedHistory,
         },
-        { timeout: timeoutMs }
+        { timeout: timeoutMs, headers }
       );
 
       const aiData = aiResponse.data?.data || aiResponse.data || {};
@@ -104,18 +121,37 @@ async function sendMessage(req, res) {
       aiModel = aiData.ai_model || 'sika-fastapi';
       aiWhatsappUrl = aiData.whatsapp_url || null;
     } catch (aiError) {
-      // Fallback aman apabila layanan Python FastAPI belum dinyalakan, error, atau timeout
-      console.warn('Layanan AI FastAPI belum merespons:', aiError.message);
-      botReply =
-        'Halo! Saya SIKA, asisten virtual LPK Star Skills Innovations. Saat ini layanan AI sedang dalam mode siaga. Untuk informasi cepat atau pendaftaran langsung, silakan hubungi admin kami melalui WhatsApp.';
-      action = 'handoff_whatsapp';
-      intentCategory = 'system_fallback';
-      aiModel = 'fallback-gateway';
+      const status = aiError.response?.status;
+      const errBody = aiError.response?.data;
+
+      // Jika AI mengembalikan 503 atau 504 dengan payload balasan ramah di errBody.data
+      if ((status === 503 || status === 504) && errBody?.data) {
+        const aiErrData = errBody.data;
+        botReply =
+          aiErrData.reply ||
+          'Halo! Saya SIKA, asisten virtual LPK Star Skills Innovations. Layanan AI sedang sibuk, silakan hubungi admin kami melalui WhatsApp.';
+        action = aiErrData.action || 'handoff_admin';
+        intentCategory = aiErrData.intent_category || aiErrData.intent || 'ai_fallback';
+        aiModel = aiErrData.ai_model || `ai-${status}`;
+        aiWhatsappUrl = aiErrData.whatsapp_url || null;
+      } else {
+        // Fallback aman apabila layanan Python FastAPI belum dinyalakan, error jaringan, atau timeout
+        console.warn('Layanan AI FastAPI belum merespons:', aiError.message);
+        botReply =
+          'Halo! Saya SIKA, asisten virtual LPK Star Skills Innovations. Saat ini layanan AI sedang dalam mode siaga. Untuk informasi cepat atau pendaftaran langsung, silakan hubungi admin kami melalui WhatsApp.';
+        action = 'handoff_admin';
+        intentCategory = 'system_fallback';
+        aiModel = 'fallback-gateway';
+      }
     }
 
     const isWhatsappAction =
       Boolean(aiWhatsappUrl) ||
       ['handoff_whatsapp', 'handoff_admin', 'show_contact_whatsapp'].includes(action);
+
+    const finalWhatsappUrl = isWhatsappAction
+      ? aiWhatsappUrl || fallbackWaUrl
+      : null;
 
     // 6. Simpan balasan bot ke chat_messages
     await pool.query(
@@ -133,7 +169,7 @@ async function sendMessage(req, res) {
         reply: botReply,
         action,
         intent_category: intentCategory,
-        whatsapp_url: isWhatsappAction ? aiWhatsappUrl || fallbackWaUrl : null,
+        whatsapp_url: finalWhatsappUrl,
       },
     });
   } catch (error) {

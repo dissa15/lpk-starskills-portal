@@ -127,8 +127,13 @@ export default function AdminNewsFormPage() {
             : 'Berita acara berhasil disimpan sebagai draf.'
         );
       }
-      setInitialJson(JSON.stringify(payload));
-      setTimeout(() => navigate('/admin/berita'), 0);
+      
+      const savedForm = { ...payload };
+      setForm(savedForm);
+      setInitialJson(JSON.stringify(savedForm));
+      setTimeout(() => {
+        navigate('/admin/berita');
+      }, 50);
     } catch (err) {
       showToast(err?.response?.data?.message || 'Gagal menyimpan berita acara.', 'error');
     } finally {

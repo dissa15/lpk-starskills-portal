@@ -1,6 +1,5 @@
 const { pool } = require('../config/db');
 
-// Mengambil seluruh pengaturan profil dan kontak website dalam format key-value
 async function getSiteSettings(req, res) {
   try {
     const [rows] = await pool.query(
@@ -25,14 +24,13 @@ async function getSiteSettings(req, res) {
   }
 }
 
-// Mengambil daftar program pelatihan yang berstatus published
 async function getPublishedPrograms(req, res) {
   try {
-    const { recommended } = req.query;
+    const { recommended, limit } = req.query;
     let query = `
       SELECT id, title, slug, description, requirements, duration, price,
-             cover_image_url, registration_type, gform_url, is_recommended,
-             recommendation_order, created_at
+             cover_image_url, registration_type, gform_url, is_open,
+             is_recommended, recommendation_order, created_at
       FROM training_programs
       WHERE status = 'published'
     `;
@@ -43,6 +41,12 @@ async function getPublishedPrograms(req, res) {
     }
 
     query += ' ORDER BY is_recommended DESC, recommendation_order ASC, created_at DESC';
+
+    if (limit !== undefined) {
+      const parsedLimit = Math.min(Math.max(parseInt(limit, 10) || 6, 1), 50);
+      query += ' LIMIT ?';
+      params.push(parsedLimit);
+    }
 
     const [rows] = await pool.query(query, params);
 
@@ -59,13 +63,13 @@ async function getPublishedPrograms(req, res) {
   }
 }
 
-// Mengambil detail satu program pelatihan berdasarkan slug
 async function getProgramBySlug(req, res) {
   try {
     const { slug } = req.params;
     const [rows] = await pool.query(
       `SELECT id, title, slug, description, requirements, duration, price,
-              cover_image_url, registration_type, gform_url, is_recommended, created_at
+              cover_image_url, registration_type, gform_url, is_open,
+              is_recommended, created_at
        FROM training_programs
        WHERE slug = ? AND status = 'published'
        LIMIT 1`,
@@ -92,7 +96,6 @@ async function getProgramBySlug(req, res) {
   }
 }
 
-// Mengambil testimoni alumni yang dipublikasikan
 async function getPublishedTestimonials(req, res) {
   try {
     const [rows] = await pool.query(
@@ -117,7 +120,6 @@ async function getPublishedTestimonials(req, res) {
   }
 }
 
-// Mengambil berita dan artikel yang sudah terbit
 async function getPublishedNews(req, res) {
   try {
     const { home_only } = req.query;
@@ -149,7 +151,28 @@ async function getPublishedNews(req, res) {
   }
 }
 
-// Mengambil statistik tahunan LPK
+async function getNewsBySlug(req, res) {
+  try {
+    const [rows] = await pool.query(
+      `SELECT id, content_type, title, slug, category, excerpt, content,
+              external_url, source_name, cover_image_url, published_at
+       FROM news_articles
+       WHERE slug = ? AND status = 'published'
+       LIMIT 1`,
+      [req.params.slug]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ status: 'error', message: 'Artikel tidak ditemukan.' });
+    }
+
+    return res.json({ status: 'success', data: rows[0] });
+  } catch (error) {
+    console.error('Error pada getNewsBySlug:', error);
+    return res.status(500).json({ status: 'error', message: 'Gagal memuat detail artikel.' });
+  }
+}
+
 async function getYearlyStatistics(req, res) {
   try {
     const [rows] = await pool.query(
@@ -172,7 +195,53 @@ async function getYearlyStatistics(req, res) {
   }
 }
 
-// Menyimpan formulir pendaftaran peserta baru dari publik
+async function getPublishedInstructors(req, res) {
+  try {
+    const [rows] = await pool.query(
+      `SELECT id, full_name, position, expertise, bio, photo_url, metric_percentage
+       FROM instructors
+       WHERE is_active = TRUE
+       ORDER BY display_order ASC, created_at DESC`
+    );
+
+    return res.json({ status: 'success', data: rows });
+  } catch (error) {
+    console.error('Error pada getPublishedInstructors:', error);
+    return res.status(500).json({ status: 'error', message: 'Gagal memuat data instruktur.' });
+  }
+}
+
+async function getPublishedDocumentations(req, res) {
+  try {
+    const [rows] = await pool.query(
+      `SELECT id, title, description, activity_date, thumbnail_url, drive_url
+       FROM documentations
+       ORDER BY display_order ASC, activity_date DESC`
+    );
+
+    return res.json({ status: 'success', data: rows });
+  } catch (error) {
+    console.error('Error pada getPublishedDocumentations:', error);
+    return res.status(500).json({ status: 'error', message: 'Gagal memuat galeri dokumentasi.' });
+  }
+}
+
+async function getPublishedPartners(req, res) {
+  try {
+    const [rows] = await pool.query(
+      `SELECT id, name, description, logo_url, website_url
+       FROM partners
+       WHERE is_active = TRUE
+       ORDER BY display_order ASC, created_at DESC`
+    );
+
+    return res.json({ status: 'success', data: rows });
+  } catch (error) {
+    console.error('Error pada getPublishedPartners:', error);
+    return res.status(500).json({ status: 'error', message: 'Gagal memuat data mitra.' });
+  }
+}
+
 async function submitRegistration(req, res) {
   try {
     const {
@@ -192,7 +261,7 @@ async function submitRegistration(req, res) {
     }
 
     const [programs] = await pool.query(
-      `SELECT id, title, registration_type, status
+      `SELECT id, title, registration_type, status, is_open
        FROM training_programs
        WHERE id = ? LIMIT 1`,
       [training_program_id]
@@ -201,14 +270,14 @@ async function submitRegistration(req, res) {
     if (programs.length === 0 || programs[0].status !== 'published') {
       return res.status(404).json({
         status: 'error',
-        message: 'Program pelatihan tidak valid atau belum dibuka.',
+        message: 'Program pelatihan tidak valid atau belum dipublikasikan.',
       });
     }
 
-    if (programs[0].registration_type !== 'internal') {
+    if (!programs[0].is_open) {
       return res.status(400).json({
         status: 'error',
-        message: 'Program ini menggunakan tautan pendaftaran eksternal.',
+        message: 'Pendaftaran untuk program ini belum dibuka.',
       });
     }
 
@@ -239,70 +308,6 @@ async function submitRegistration(req, res) {
   }
 }
 
-// Mengambil detail artikel/berita berdasarkan slug
-async function getNewsBySlug(req, res) {
-  try {
-    const [rows] = await pool.query(
-      `SELECT id, content_type, title, slug, category, excerpt, content,
-              external_url, source_name, cover_image_url, published_at
-       FROM news_articles
-       WHERE slug = ? AND status = 'published'
-       LIMIT 1`,
-      [req.params.slug]
-    );
-    if (rows.length === 0) {
-      return res.status(404).json({ status: 'error', message: 'Artikel tidak ditemukan.' });
-    }
-    return res.json({ status: 'success', data: rows[0] });
-  } catch (error) {
-    return res.status(500).json({ status: 'error', message: 'Gagal memuat detail artikel.' });
-  }
-}
-
-// Mengambil daftar instruktur aktif
-async function getPublishedInstructors(req, res) {
-  try {
-    const [rows] = await pool.query(
-      `SELECT id, full_name, position, expertise, bio, photo_url, metric_percentage
-       FROM instructors
-       WHERE is_active = TRUE
-       ORDER BY display_order ASC, created_at DESC`
-    );
-    return res.json({ status: 'success', data: rows });
-  } catch (error) {
-    return res.status(500).json({ status: 'error', message: 'Gagal memuat data instruktur.' });
-  }
-}
-
-// Mengambil daftar galeri dokumentasi
-async function getPublishedDocumentations(req, res) {
-  try {
-    const [rows] = await pool.query(
-      `SELECT id, title, description, activity_date, thumbnail_url, drive_url
-       FROM documentations
-       ORDER BY display_order ASC, activity_date DESC`
-    );
-    return res.json({ status: 'success', data: rows });
-  } catch (error) {
-    return res.status(500).json({ status: 'error', message: 'Gagal memuat galeri dokumentasi.' });
-  }
-}
-
-// Mengambil daftar mitra aktif
-async function getPublishedPartners(req, res) {
-  try {
-    const [rows] = await pool.query(
-      `SELECT id, name, description, logo_url, website_url
-       FROM partners
-       WHERE is_active = TRUE
-       ORDER BY display_order ASC, created_at DESC`
-    );
-    return res.json({ status: 'success', data: rows });
-  } catch (error) {
-    return res.status(500).json({ status: 'error', message: 'Gagal memuat data mitra.' });
-  }
-}
-
 module.exports = {
   getSiteSettings,
   getPublishedPrograms,
@@ -316,4 +321,3 @@ module.exports = {
   getPublishedPartners,
   submitRegistration,
 };
-

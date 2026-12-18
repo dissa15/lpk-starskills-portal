@@ -1,6 +1,10 @@
+<<<<<<< HEAD
 import { useState, useEffect, useCallback } from 'react';
+=======
+import { useState, useEffect, useRef } from 'react';
+>>>>>>> 6cab3ff (Update berita acara scroll dan indikator)
 import { Link, useOutletContext } from 'react-router-dom';
-import { ArrowRight, ExternalLink, Quote, Calendar } from 'lucide-react';
+import { ArrowRight, Quote, Calendar } from 'lucide-react';
 import { publicApi } from '../../api/portalApi';
 import { readDemoStore } from '../../services/adminStorage';
 import { useMediaUrl } from '../../hooks/useMediaUrl';
@@ -28,61 +32,158 @@ const PROGRAM_FLYER_POOL = [
   fotoBersama,
 ];
 
+function isProgramRegistrationOpen(prog) {
+  const raw =
+    prog?.is_open !== undefined
+      ? prog.is_open
+      : prog?.isOpen !== undefined
+        ? prog.isOpen
+        : true;
+
+  if (typeof raw === 'boolean') return raw;
+  if (typeof raw === 'number') return raw !== 0;
+  const normalized = String(raw).trim().toLowerCase();
+  return !(
+    normalized === 'false' ||
+    normalized === '0' ||
+    normalized === 'off' ||
+    normalized === 'no' ||
+    normalized === 'closed'
+  );
+}
+
 function LpkImage({ src, fallback, alt, className }) {
   const resolved = useMediaUrl(src);
   return <img src={resolved || fallback} alt={alt} className={className} />;
 }
 
 export default function HomePage() {
-  const { settings, partners = [], partnersLoaded = false } = useOutletContext() || {
+  const { settings, partners = [] } = useOutletContext() || {
     settings: {},
     partners: [],
-    partnersLoaded: false,
   };
-  const [demoStore] = useState(() => readDemoStore());
+  const [storeData, setStoreData] = useState(() => readDemoStore());
 
   const [programs, setPrograms] = useState([]);
   const [news, setNews] = useState([]);
   const [articles, setArticles] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
   const [loading, setLoading] = useState(true);
+<<<<<<< HEAD
   const [openedNews, setOpenedNews] = useState(null); // { item, fallback } berita yang sedang dibuka di pop-up
   const closeNews = useCallback(() => setOpenedNews(null), []);
+=======
+  const newsTrackRef = useRef(null);
+  const newsCardRefs = useRef([]);
+  const [centeredNewsIdx, setCenteredNewsIdx] = useState(1);
+  const [scrollProgress, setScrollProgress] = useState(0.5);
+  const [activeDot, setActiveDot] = useState(1);
+>>>>>>> 6cab3ff (Update berita acara scroll dan indikator)
 
   useEffect(() => {
-    Promise.all([
-      publicApi.getPrograms(false),
-      publicApi.getNews(false),
-      publicApi.getTestimonials(),
-    ])
-      .then(([pRes, nRes, tRes]) => {
-        const apiPrograms = pRes.data?.data || [];
-        const apiAllNews = nRes.data?.data || [];
-        const apiTesti = tRes.data?.data || [];
+    let active = true;
 
-        setPrograms(apiPrograms);
-        setNews(apiAllNews.filter((item) => item.content_type !== 'career_trend'));
-        setArticles(apiAllNews.filter((item) => item.content_type === 'career_trend'));
-        setTestimonials(apiTesti);
-      })
-      .catch(() => {
-        // Fallback jika backend belum aktif
-      })
-      .finally(() => setLoading(false));
+    const syncAllPublicData = async () => {
+      try {
+        if (typeof readDemoStore === 'function') {
+          const latestStore = readDemoStore();
+          if (active && latestStore) {
+            setStoreData(latestStore);
+          }
+        }
+
+        const [pRes, nRes, tRes, hRes] = await Promise.all([
+          publicApi.getPrograms(false, { _t: Date.now() }).catch(() => null),
+          publicApi.getNews(false, { _t: Date.now() }).catch(() => null),
+          publicApi.getTestimonials({ _t: Date.now() }).catch(() => null),
+          typeof publicApi.getHomeSettings === 'function'
+            ? publicApi.getHomeSettings({ _t: Date.now() }).catch(() => null)
+            : Promise.resolve(null),
+        ]);
+
+        if (!active) return;
+
+        const apiPrograms = pRes?.data?.data;
+        const apiAllNews = nRes?.data?.data;
+        const apiTesti = tRes?.data?.data;
+        const apiHome = hRes?.data?.data || hRes?.data;
+
+        if (Array.isArray(apiPrograms)) {
+          setPrograms(apiPrograms);
+          setStoreData((prev) => ({
+            ...prev,
+            programs: apiPrograms,
+          }));
+        }
+        if (Array.isArray(apiAllNews)) {
+          setNews(apiAllNews.filter((item) => item.content_type !== 'career_trend'));
+          setArticles(apiAllNews.filter((item) => item.content_type === 'career_trend'));
+        }
+        if (Array.isArray(apiTesti)) {
+          setTestimonials(apiTesti);
+        }
+        if (apiHome) {
+          setStoreData((prev) => ({
+            ...prev,
+            home: {
+              ...prev.home,
+              ...apiHome,
+              statistik:
+                Array.isArray(apiHome.statistik) && apiHome.statistik.length > 0
+                  ? apiHome.statistik
+                  : prev.home?.statistik,
+            },
+          }));
+        }
+      } catch {
+        // Pertahankan data yang sudah ada jika koneksi gagal
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    syncAllPublicData();
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        syncAllPublicData();
+      }
+    }, 5000);
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        syncAllPublicData();
+      }
+    };
+
+    window.addEventListener('focus', syncAllPublicData);
+    window.addEventListener('storage', syncAllPublicData);
+    window.addEventListener('lpk-home-updated', syncAllPublicData);
+    window.addEventListener('lpk-programs-updated', syncAllPublicData);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    return () => {
+      active = false;
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', syncAllPublicData);
+      window.removeEventListener('storage', syncAllPublicData);
+      window.removeEventListener('lpk-home-updated', syncAllPublicData);
+      window.removeEventListener('lpk-programs-updated', syncAllPublicData);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
   }, []);
 
-  const homeCms = demoStore.home;
-  const profileCms = demoStore.profile;
-  const programSecCms = demoStore.programSection;
+  const homeCms = storeData.home || {};
+  const profileCms = storeData.profile || {};
+  const programSecCms = storeData.programSection || {};
 
-  const activePrograms = (programs.length > 0 ? programs : demoStore.programs || []).slice(0, 6);
-  const activeNews = (news.length > 0 ? news : demoStore.news || []).slice(0, 3);
-  const activeArticles = (articles.length > 0 ? articles : demoStore.articles || []).slice(0, 3);
+  const activePrograms = (programs.length > 0 ? programs : storeData.programs || []).slice(0, 6);
+  const activeNews = news.length > 0 ? news : storeData.news || [];
+  const activeArticles = (articles.length > 0 ? articles : storeData.articles || []).slice(0, 3);
   const activeTestimonials = (
-    testimonials.length > 0 ? testimonials : demoStore.testimonials || []
+    testimonials.length > 0 ? testimonials : storeData.testimonials || []
   ).slice(0, 3);
 
-  // Tampilkan kalimat resmi sesuai revisi apabila backend masih memakai teks bawaan lama
   const isLegacySeedTitle =
     settings.hero_title === 'Tingkatkan Kompetensi Kerja Bersama LPK Star Skills Innovations';
   const isLegacySeedSubtitle =
@@ -118,12 +219,12 @@ export default function HomePage() {
   const activePartnersCount =
     partners.length > 0
       ? partners.length
-      : Array.isArray(demoStore.partners)
-        ? demoStore.partners.filter((p) => p.is_active !== false).length
+      : Array.isArray(storeData.partners)
+        ? storeData.partners.filter((p) => p.is_active !== false).length
         : 0;
 
   const rawStats =
-    homeCms.statistik && homeCms.statistik.length === 4
+    Array.isArray(homeCms.statistik) && homeCms.statistik.length === 4
       ? homeCms.statistik
       : [
           { id: 's1', value: '2', label: 'Program Pelatihan' },
@@ -136,23 +237,90 @@ export default function HomePage() {
     if (idx === 0) {
       return {
         ...stat,
-        value: !loading ? String(programs.length) : stat.value,
-      };
-    }
-    if (idx === 2) {
-      return {
-        ...stat,
-        value: partnersLoaded ? String(activePartnersCount) : stat.value,
+        value: !loading && programs.length > 0 ? String(programs.length) : stat.value,
       };
     }
     return stat;
   });
 
-  const galleryUrl =
-    profileCms.tombol_tautan && profileCms.tombol_tautan !== '/#berita-acara'
-      ? profileCms.tombol_tautan
-      : 'https://drive.google.com/';
-  const isExternalGallery = /^https?:\/\//i.test(galleryUrl);
+  const DEFAULT_LPK_DRIVE_URL =
+  'https://drive.google.com/drive/folders/1D1cKygHbotpmwS_N8OvRy99zWUtRERxh';
+
+const rawGalleryUrl = (profileCms?.tombol_tautan || '').trim();
+const isValidCustomGallery =
+  rawGalleryUrl &&
+  rawGalleryUrl !== '/#berita-acara' &&
+  rawGalleryUrl !== '/#Foto-Kegiatan' &&
+  !/drive\.google\.com\/drive\/home/i.test(rawGalleryUrl) &&
+  !/^https?:\/\/drive\.google\.com\/?$/i.test(rawGalleryUrl);
+
+const galleryUrl = isValidCustomGallery ? rawGalleryUrl : DEFAULT_LPK_DRIVE_URL;
+const isExternalGallery = /^https?:\/\//i.test(galleryUrl);
+
+const updateCenteredNews = () => {
+  const track = newsTrackRef.current;
+  if (!track) return;
+
+  const trackCenter = track.scrollLeft + track.clientWidth / 2;
+  let closestIdx = 0;
+  let minDist = Infinity;
+
+  newsCardRefs.current.forEach((el, i) => {
+    if (!el) return;
+    const cardCenter = el.offsetLeft + el.offsetWidth / 2;
+    const dist = Math.abs(trackCenter - cardCenter);
+    if (dist < minDist) {
+      minDist = dist;
+      closestIdx = i;
+    }
+  });
+
+  setCenteredNewsIdx(closestIdx);
+
+  const maxScroll = Math.max(1, track.scrollWidth - track.clientWidth);
+  const ratio = Math.min(1, Math.max(0, track.scrollLeft / maxScroll));
+  setScrollProgress(ratio);
+
+  if (ratio < 0.33) {
+    setActiveDot(0);
+  } else if (ratio > 0.67) {
+    setActiveDot(2);
+  } else {
+    setActiveDot(1);
+  }
+};
+
+  const handleNewsDotClick = (dotIdx) => {
+    const track = newsTrackRef.current;
+    if (!track) return;
+
+    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+    const targetLeft =
+      dotIdx === 0 ? 0 : dotIdx === 2 ? maxScroll : maxScroll / 2;
+
+    track.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    setActiveDot(dotIdx);
+  };
+
+  useEffect(() => {
+    const track = newsTrackRef.current;
+    if (!track || activeNews.length === 0) return;
+
+    const centerInitial = () => {
+      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
+      if (maxScroll > 0 && activeNews.length >= 3) {
+        track.scrollLeft = maxScroll / 2;
+      }
+      updateCenteredNews();
+    };
+
+    const timer = window.setTimeout(centerInitial, 80);
+    window.addEventListener('resize', updateCenteredNews);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('resize', updateCenteredNews);
+    };
+  }, [activeNews.length]);
 
   return (
     <div className="overflow-x-hidden">
@@ -232,39 +400,70 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. APA ITU STAR SKILLS INNOVATIONS? (Foto Diperbesar) */}
+      {/* 2. APA ITU STAR SKILLS INNOVATIONS? */}
       <section
         id="tentang-kami"
         className="relative mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8"
       >
         <div className="grid items-center gap-12 lg:grid-cols-12">
-          {/* Kolase 3 Foto lebih besar sesuai permintaan */}
-          <div className="relative mx-auto h-[410px] w-full max-w-lg lg:col-span-5">
-            <div className="pointer-events-none absolute top-12 left-8 h-44 w-44 rounded-full bg-primary/20 blur-3xl" />
-            <div className="pointer-events-none absolute right-6 bottom-8 h-48 w-48 rounded-full bg-[#BF8E63]/30 blur-3xl" />
+          <div className="group relative mx-auto h-[410px] w-full max-w-lg lg:col-span-5">
+            <div
+              aria-hidden="true"
+              className="lpk-dot-gold anim-move-a pointer-events-none absolute -top-5 right-3 z-0 h-24 w-24 rounded-full blur-lg"
+            />
+            <div
+              aria-hidden="true"
+              className="lpk-dot-brown anim-move-b pointer-events-none absolute top-14 -left-7 z-0 h-20 w-20 rounded-full blur-lg"
+            />
+            <div
+              aria-hidden="true"
+              className="lpk-dot-amber anim-move-c pointer-events-none absolute top-36 -right-5 z-0 h-20 w-20 rounded-full blur-lg"
+            />
+            <div
+              aria-hidden="true"
+              className="lpk-dot-gold anim-move-d pointer-events-none absolute bottom-10 -left-8 z-0 h-24 w-24 rounded-full blur-lg"
+            />
+            <div
+              aria-hidden="true"
+              className="lpk-dot-brown anim-move-c pointer-events-none absolute -bottom-5 right-8 z-0 h-20 w-20 rounded-full blur-lg"
+            />
+            <div
+              aria-hidden="true"
+              className="lpk-dot-amber anim-move-b pointer-events-none absolute -top-2 left-20 z-0 h-20 w-20 rounded-full blur-lg"
+            />
+            <div
+              aria-hidden="true"
+              className="lpk-dot-gold anim-move-a pointer-events-none absolute bottom-16 right-20 z-0 h-24 w-24 rounded-full blur-lg"
+            />
+            <div
+              aria-hidden="true"
+              className="lpk-dot-amber anim-move-d pointer-events-none absolute top-52 left-2 z-0 h-20 w-20 rounded-full blur-lg"
+            />
 
-            <div className="absolute top-2 left-0 w-60 -rotate-6 overflow-hidden rounded-2xl border-4 border-white shadow-lg sm:w-64">
+            <div className="absolute top-2 left-0 z-10 w-60 -rotate-6 overflow-hidden rounded-2xl border-4 border-white shadow-lg transition-all duration-300 ease-out hover:z-30 hover:-translate-y-1.5 hover:rotate-0 hover:scale-[1.03] hover:border-amber-100 hover:shadow-[0_14px_30px_rgba(191,142,99,0.35)] sm:w-64">
               <LpkImage
                 src={collagePhotos[0].src}
                 fallback={collagePhotos[0].fallback}
                 alt="Peserta pelatihan LPK Star Skills"
-                className="h-40 w-full object-cover"
+                className="h-40 w-full object-cover transition-transform duration-500 hover:scale-105"
               />
             </div>
-            <div className="absolute top-28 right-0 z-10 w-60 rotate-3 overflow-hidden rounded-2xl border-4 border-white shadow-xl sm:w-68">
+
+            <div className="absolute top-28 right-0 z-20 w-60 rotate-3 overflow-hidden rounded-2xl border-4 border-white shadow-xl transition-all duration-300 ease-out hover:z-30 hover:-translate-y-1.5 hover:rotate-0 hover:scale-[1.03] hover:border-amber-100 hover:shadow-[0_14px_30px_rgba(191,142,99,0.35)] sm:w-68">
               <LpkImage
                 src={collagePhotos[1].src}
                 fallback={collagePhotos[1].fallback}
                 alt="Peserta ujian sertifikasi"
-                className="h-44 w-full object-cover"
+                className="h-44 w-full object-cover transition-transform duration-500 hover:scale-105"
               />
             </div>
-            <div className="absolute bottom-2 left-8 z-20 w-60 -rotate-3 overflow-hidden rounded-2xl border-4 border-white shadow-lg sm:w-64">
+
+            <div className="absolute bottom-2 left-8 z-20 w-60 -rotate-3 overflow-hidden rounded-2xl border-4 border-white shadow-lg transition-all duration-300 ease-out hover:z-30 hover:-translate-y-1.5 hover:rotate-0 hover:scale-[1.03] hover:border-amber-100 hover:shadow-[0_14px_30px_rgba(191,142,99,0.35)] sm:w-64">
               <LpkImage
                 src={collagePhotos[2].src}
                 fallback={collagePhotos[2].fallback}
                 alt="Praktik pemasangan CVT otomotif"
-                className="h-40 w-full object-cover"
+                className="h-40 w-full object-cover transition-transform duration-500 hover:scale-105"
               />
             </div>
           </div>
@@ -309,10 +508,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. VISI DAN MISI (Sesuai Foto Referensi + Aset 3D) */}
+      {/* 3. VISI DAN MISI */}
       <section id="visi-misi" className="relative py-16">
         <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          {/* Kartu Logo Putih + Gear 3D di belakang pojok kiri atas */}
           <div className="relative mx-auto w-full max-w-xs lg:col-span-5">
             <img
               src={gear3d}
@@ -341,8 +539,8 @@ export default function HomePage() {
             <p className="mt-2 text-xs text-ink-muted sm:text-sm">{profileCms.visi_lanjutan}</p>
 
             <div className="mt-6 space-y-4">
-              {profileCms.misi.map((item, idx) => (
-                <div key={item.id} className="flex items-start gap-4">
+              {(profileCms.misi || []).map((item, idx) => (
+                <div key={item.id || idx} className="flex items-start gap-4">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-extrabold text-white shadow-xs">
                     {idx + 1}
                   </div>
@@ -356,12 +554,11 @@ export default function HomePage() {
           </div>
         </div>
 
-        {/* Bintang 3D besar di tepi kanan menumpuk ke pita statistik coklat */}
         <img
           src={star3d}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute right-0 -bottom-24 z-20 hidden h-72 w-auto object-contain drop-shadow-xl lg:block xl:h-80"
+          className="pointer-events-none absolute -right-4 -bottom-14 z-20 hidden h-40 w-auto object-contain drop-shadow-lg lg:block lg:h-44 xl:h-52"
         />
       </section>
 
@@ -379,12 +576,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. TREN SISWA LPK STARS SKILL INNOVATION (Sesuai Desain DS) */}
+      {/* 5. TREN SISWA */}
       <section id="tren-peserta" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
         <ParticipantTrendChart />
       </section>
 
-      {/* 6. 6 PROGRAM UNGGULAN (Kosong bila belum diisi Admin) */}
+      {/* 6. 6 PROGRAM UNGGULAN */}
       <section id="program-unggulan" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-14 sm:px-6 lg:px-8">
         <div className="text-center">
           <h2 className="text-2xl font-extrabold uppercase text-ink sm:text-3xl">
@@ -402,61 +599,67 @@ export default function HomePage() {
             Belum ada program unggulan yang ditambahkan. Admin dapat mengisinya melalui panel Admin CMS.
           </div>
         ) : (
-          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {activePrograms.map((prog, idx) => (
-              <div
-                key={prog.id}
-                className="flex flex-col rounded-2xl border border-border bg-surface p-4 shadow-xs transition hover:-translate-y-1 hover:shadow-md"
-              >
-                <div className="aspect-[4/3] overflow-hidden rounded-xl bg-surface-muted">
-                  <LpkImage
-                    src={prog.cover_image_url}
-                    fallback={PROGRAM_FLYER_POOL[idx % PROGRAM_FLYER_POOL.length]}
-                    alt={prog.title}
-                    className="h-full w-full object-cover"
-                  />
+          <div className="mt-10 flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory scroll-smooth">
+            {activePrograms.slice(0, 6).map((prog, idx) => {
+              const isOpen = isProgramRegistrationOpen(prog);
+
+              return (
+                <div
+                  key={prog.id}
+                  className="flex w-[82%] shrink-0 snap-start flex-col rounded-2xl border border-border bg-surface p-4 shadow-xs transition hover:-translate-y-1 hover:shadow-md sm:w-[46%] lg:w-[calc((100%-2.5rem)/3)]"
+                >
+                  <div className="aspect-[4/3] overflow-hidden rounded-xl bg-surface-muted">
+                    <LpkImage
+                      src={prog.cover_image_url}
+                      fallback={PROGRAM_FLYER_POOL[idx % PROGRAM_FLYER_POOL.length]}
+                      alt={prog.title}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+
+                  <h3 className="mt-4 line-clamp-1 text-center text-sm font-bold text-ink">
+                    {prog.title}
+                  </h3>
+                  <p className="mt-1.5 line-clamp-2 flex-1 text-center text-xs leading-relaxed text-ink-muted">
+                    {prog.description}
+                  </p>
+
+                  {isOpen ? (
+                    prog.registration_type === 'gform' && prog.gform_url ? (
+                      <a
+                        href={prog.gform_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-4 block w-full rounded-full bg-primary py-2.5 text-center text-xs font-bold text-white transition hover:bg-primary-dark"
+                      >
+                        Daftar Sekarang!
+                      </a>
+                    ) : (
+                      <Link
+                        to={`/programs/${prog.slug}`}
+                        className="mt-4 block w-full rounded-full bg-primary py-2.5 text-center text-xs font-bold text-white transition hover:bg-primary-dark"
+                      >
+                        Daftar Sekarang!
+                      </Link>
+                    )
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      className="mt-4 block w-full cursor-not-allowed rounded-full border border-border bg-surface-muted py-2.5 text-center text-xs font-bold text-ink-muted opacity-85"
+                    >
+                      Pendaftaran Belum Dibuka!
+                    </button>
+                  )}
                 </div>
-
-                <h3 className="mt-4 line-clamp-1 text-center text-sm font-bold text-ink">
-                  {prog.title}
-                </h3>
-                <p className="mt-1.5 line-clamp-2 flex-1 text-center text-xs leading-relaxed text-ink-muted">
-                  {prog.description}
-                </p>
-
-                {prog.registration_type === 'gform' && prog.gform_url ? (
-                  <a
-                    href={prog.gform_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-4 block w-full rounded-full bg-primary py-2.5 text-center text-xs font-bold text-white transition hover:bg-primary-dark"
-                  >
-                    Daftar Sekarang
-                  </a>
-                ) : (
-                  <Link
-                    to={`/programs/${prog.slug}`}
-                    className="mt-4 block w-full rounded-full bg-primary py-2.5 text-center text-xs font-bold text-white transition hover:bg-primary-dark"
-                  >
-                    Daftar Sekarang
-                  </Link>
-                )}
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
-
-        <div className="mt-8 text-center">
-          <Link
-            to="/programs"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline"
-          >
-            Lihat Seluruh Katalog Program <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
       </section>
 
-      {/* 7. BERITA ACARA TERBARU (Kosong bila belum diisi Admin) */}
+      {/* 7. BERITA ACARA TERBARU */}
       <section id="berita-acara" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-14 sm:px-6 lg:px-8">
         <div className="text-center">
           <h2 className="text-2xl font-extrabold uppercase text-ink sm:text-3xl">
@@ -472,6 +675,7 @@ export default function HomePage() {
             Belum ada berita acara yang diterbitkan.
           </div>
         ) : (
+<<<<<<< HEAD
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {activeNews.map((item, idx) => {
               const fallback = PROGRAM_FLYER_POOL[(idx + 2) % PROGRAM_FLYER_POOL.length];
@@ -521,6 +725,95 @@ export default function HomePage() {
               );
             })}
           </div>
+=======
+          <>
+            <div
+            ref={newsTrackRef}
+            onScroll={updateCenteredNews}className="mt-10 flex items-stretch gap-6 overflow-x-auto px-2 py-5 snap-x snap-mandatory scroll-smooth [&::-webkit-scrollbar]:hidden [scrollbar-width:none]"
+            >
+              {activeNews.map((item, idx) => {
+                const isFeatured = idx === centeredNewsIdx;
+
+                return (
+                  <article
+                    key={item.id}
+                    ref={(el) => {
+                      newsCardRefs.current[idx] = el;
+                    }}
+                    className={[
+                      'flex w-[85%] shrink-0 snap-center flex-col overflow-hidden rounded-2xl border bg-surface transition-all duration-300 sm:w-[46%] lg:w-[calc((100%-3rem)/3)]',
+                      isFeatured
+                        ? 'z-10 border-primary/40 shadow-lg md:scale-[1.03]'
+                        : 'border-border shadow-xs opacity-90 md:scale-[0.97]',
+                    ].join(' ')}
+                  >
+                    <div className={isFeatured ? 'h-52 bg-surface-muted' : 'h-48 bg-surface-muted'}>
+                      <LpkImage
+                        src={item.cover_image_url}
+                        fallback={PROGRAM_FLYER_POOL[(idx + 2) % PROGRAM_FLYER_POOL.length]}
+                        alt={item.title}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="flex flex-1 flex-col p-5">
+                      <div className="flex items-center justify-between gap-2 text-[11px]">
+                        <span className="font-bold uppercase tracking-wide text-primary">
+                          {item.category || 'Kegiatan'}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-ink-muted">
+                          <Calendar className="h-3 w-3" />
+                          {formatDateId(item.published_at || item.created_at)}
+                        </span>
+                      </div>
+                      <h3 className="mt-2 line-clamp-2 text-base font-bold leading-snug text-ink">
+                        {item.title}
+                      </h3>
+                      <p className="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-ink-muted">
+                        {item.excerpt}
+                      </p>
+                      {item.external_url && (
+                        <a
+                          href={item.external_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                        >
+                          Baca Selengkapnya <ArrowRight className="h-3.5 w-3.5" />
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            {/* 3 Titik Navigasi (Titik Tengah Lebih Tebal) */}
+            <div className="mt-4 flex items-center justify-center gap-2.5" aria-label="Navigasi berita acara">
+              {[0, 1, 2].map((dotIdx) => {
+                const isMiddleHeavy = dotIdx === 1;
+                const isCurrent = activeDot === dotIdx;
+
+                return (
+                  <button
+                    key={dotIdx}
+                    type="button"
+                    onClick={() => handleNewsDotClick(dotIdx)}
+                    aria-label={`Geser berita ke posisi ${dotIdx + 1}`}
+                    className={[
+                      'rounded-full transition-all duration-300',
+                      isMiddleHeavy ? 'h-3 w-7' : 'h-2.5 w-2.5',
+                      isCurrent
+                        ? 'bg-primary scale-105'
+                        : isMiddleHeavy
+                          ? 'bg-primary/55 hover:bg-primary/80'
+                          : 'bg-primary/25 hover:bg-primary/50',
+                    ].join(' ')}
+                  />
+                );
+              })}
+            </div>
+          </>
+>>>>>>> 6cab3ff (Update berita acara scroll dan indikator)
         )}
 
         <NewsDetailModal
@@ -530,64 +823,80 @@ export default function HomePage() {
         />
       </section>
 
-      {/* 8. ARTIKEL TERKINI (Kosong bila belum diisi Admin) */}
+      {/* 8. ARTIKEL TERKINI */}
       <section
         id="informasi-terkini"
         className="relative mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8"
       >
-        <div className="pointer-events-none absolute top-12 left-6 h-36 w-36 rounded-full bg-primary/15 blur-3xl" />
-        <div className="pointer-events-none absolute bottom-10 left-32 h-32 w-32 rounded-full bg-gold/20 blur-3xl" />
-
         <div className="relative grid items-center gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-4">
-            <h2 className="text-2xl font-extrabold leading-snug text-ink sm:text-3xl">
-              Temukan Informasi Terkini Seputar
-              <span className="mt-0.5 block font-bold italic text-[#BF8E63]">
-                Star Skills Innovations
-              </span>
-            </h2>
-            <p className="mt-3 text-xs leading-relaxed text-ink-muted sm:text-sm">
-              Dokumentasi uji kompetensi, liputan kerja sama industri, hingga informasi kebijakan
-              pelatihan vokasi nasional.
-            </p>
+          <div className="relative lg:col-span-4">
+            <div
+              aria-hidden="true"
+              className="lpk-dot-gold anim-move-a pointer-events-none absolute -top-5 left-1 z-0 h-20 w-20 rounded-full blur-lg"
+            />
+            <div
+              aria-hidden="true"
+              className="lpk-dot-amber anim-move-c pointer-events-none absolute top-9 left-28 z-0 h-16 w-16 rounded-full blur-lg"
+            />
+            <div
+              aria-hidden="true"
+              className="lpk-dot-brown anim-move-b pointer-events-none absolute -bottom-4 left-14 z-0 h-20 w-20 rounded-full blur-lg"
+            />
+
+            <div className="relative z-10">
+              <h2 className="text-2xl font-extrabold leading-snug text-ink sm:text-3xl">
+                Temukan Informasi Terkini Seputar
+                <span className="mt-0.5 block font-bold italic text-[#BF8E63]">
+                  Star Skills Innovations
+                </span>
+              </h2>
+              <p className="mt-3 text-xs leading-relaxed text-ink-muted sm:text-sm">
+                Dokumentasi uji kompetensi, liputan kerja sama industri, hingga informasi kebijakan
+                pelatihan vokasi nasional.
+              </p>
+            </div>
           </div>
 
-          <div className="lg:col-span-8">
+          <div className="relative z-10 lg:col-span-8">
             {activeArticles.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border bg-surface p-10 text-center text-sm text-ink-muted">
-                Belum ada artikel terkini yang ditambahkan.
+              <div className="rounded-2xl border border-dashed border-border bg-surface p-8 text-center text-sm text-ink-muted">
+                Belum ada artikel terkini yang dipublikasikan.
               </div>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-3">
+              <div className="flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory scroll-smooth">
                 {activeArticles.map((art, idx) => (
-                  <a
+                  <article
                     key={art.id}
-                    href={art.external_url || '#'}
-                    target={art.external_url ? '_blank' : undefined}
-                    rel="noreferrer"
-                    className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+                    className="flex w-[80%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xs transition hover:-translate-y-0.5 hover:shadow-md sm:w-[46%] lg:w-[calc((100%-2.5rem)/3)]"
                   >
-                    <div className="h-32 overflow-hidden bg-surface-muted">
+                    <div className="h-40 bg-surface-muted">
                       <LpkImage
                         src={art.cover_image_url}
-                        fallback={PROGRAM_FLYER_POOL[(idx + 2) % PROGRAM_FLYER_POOL.length]}
+                        fallback={PROGRAM_FLYER_POOL[(idx + 1) % PROGRAM_FLYER_POOL.length]}
                         alt={art.title}
-                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                        className="h-full w-full object-cover"
                       />
                     </div>
-                    <div className="flex flex-1 flex-col p-3.5">
+                    <div className="flex flex-1 flex-col p-4">
                       <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
-                        {art.category || 'Berita Nasional'}
+                        {art.category || 'Artikel'}
                       </span>
-                      <h3 className="mt-1 line-clamp-2 flex-1 text-xs font-bold leading-snug text-ink">
-                        {art.title}
-                      </h3>
-                      <span className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted">
-                        <ExternalLink className="h-3 w-3 text-primary" />
-                        {art.source_name || 'Sumber Eksternal'}
-                      </span>
+                      <h3 className="mt-1 line-clamp-2 text-sm font-bold text-ink">{art.title}</h3>
+                      <p className="mt-1.5 line-clamp-3 flex-1 text-xs text-ink-muted">
+                        {art.excerpt}
+                      </p>
+                      {art.external_url && (
+                        <a
+                          href={art.external_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
+                        >
+                          Selengkapnya <ArrowRight className="h-3.5 w-3.5" />
+                        </a>
+                      )}
                     </div>
-                  </a>
+                  </article>
                 ))}
               </div>
             )}
@@ -595,24 +904,17 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 9. KISAH SUKSES ALUMNI KAMI */}
-      <section id="testimoni" className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-12 pb-20 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <h2 className="text-2xl font-extrabold text-ink sm:text-3xl">
-            Kisah Sukses{' '}
-            <span className="font-bold italic text-[#BF8E63]">Alumni Kami</span>
-          </h2>
-          <p className="mx-auto mt-2 max-w-xl text-xs text-ink-muted sm:text-sm">
-            Cerita nyata dari para alumni yang telah menyelesaikan pelatihan dan meniti karir
-            profesional maupun berwirausaha.
-          </p>
-        </div>
-
-        {activeTestimonials.length === 0 ? (
-          <div className="mt-10 rounded-2xl border border-dashed border-border bg-surface p-10 text-center text-sm text-ink-muted">
-            Belum ada testimoni alumni yang ditambahkan.
+      {/* 9. TESTIMONI ALUMNI */}
+      {activeTestimonials.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <h2 className="text-2xl font-extrabold uppercase text-ink sm:text-3xl">
+              CERITA ALUMNI
+            </h2>
+            <p className="mx-auto mt-2 max-w-xl text-xs text-ink-muted sm:text-sm">
+              Pengalaman peserta pelatihan yang telah tersertifikasi dan berkarya.
+            </p>
           </div>
-        ) : (
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {activeTestimonials.map((item) => (
               <div
@@ -620,39 +922,20 @@ export default function HomePage() {
                 className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 shadow-xs"
               >
                 <div>
-                  <div className="flex justify-end text-gold/45">
-                    <Quote className="h-6 w-6" />
-                  </div>
-                  <p className="mt-2 text-xs leading-relaxed text-ink-muted sm:text-sm">
-                    &ldquo;{item.story}&rdquo;
-                  </p>
+                  <Quote className="h-6 w-6 text-primary/40" />
+                  <p className="mt-3 text-xs leading-relaxed text-ink-muted">{item.story}</p>
                 </div>
-
-                <div className="mt-6 flex items-center gap-3 border-t border-border/60 pt-4">
-                  {item.photo_url ? (
-                    <LpkImage
-                      src={item.photo_url}
-                      fallback={logoSsi}
-                      alt={item.alumni_name}
-                      className="h-10 w-10 shrink-0 rounded-full border border-border object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-warning-bg text-xs font-extrabold text-primary">
-                      {item.alumni_name?.charAt(0) || 'A'}
-                    </div>
-                  )}
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-bold text-ink">{item.alumni_name}</p>
-                    <p className="truncate text-[11px] font-medium text-primary">
-                      {item.achievement || item.program_title || 'Alumni LPK'}
-                    </p>
-                  </div>
+                <div className="mt-5 border-t border-border/70 pt-3">
+                  <p className="text-xs font-bold text-ink">{item.alumni_name}</p>
+                  <p className="text-[11px] text-ink-muted">
+                    {item.title || item.program_title || 'Alumni LPK Star Skills'}
+                  </p>
                 </div>
               </div>
             ))}
           </div>
-        )}
-      </section>
+        </section>
+      )}
     </div>
   );
 }

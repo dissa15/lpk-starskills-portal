@@ -22,7 +22,7 @@ INSERT INTO site_settings (setting_key, setting_value, group_name, updated_by)
 VALUES
     ('company_name', 'LPK Star Skills Innovations', 'general', @admin_id),
     ('company_address', 'Kabupaten Sidoarjo, Jawa Timur', 'contact', @admin_id),
-    ('whatsapp_number', '6281234567890', 'contact', @admin_id),
+    ('whatsapp_number', '6285551500993', 'contact', @admin_id),
     ('company_email', 'info@lpkstarskills.id', 'contact', @admin_id),
     ('hero_title', 'Tingkatkan Kompetensi Kerja Bersama LPK Star Skills Innovations', 'home', @admin_id),
     ('hero_subtitle', 'Lembaga pelatihan kerja berbasis praktik industri untuk mencetak talenta siap kerja dan berdaya saing.', 'home', @admin_id);

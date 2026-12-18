@@ -67,3 +67,67 @@ html {
   border-radius: 0.75rem;
   margin: 0.75rem 0;
 }
+
+@keyframes moveGlowA {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(38px, -28px, 0) scale(1.12);
+  }
+  66% {
+    transform: translate3d(-24px, 22px, 0) scale(0.92);
+  }
+}
+
+@keyframes moveGlowB {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(-34px, 30px, 0) scale(1.1);
+  }
+  66% {
+    transform: translate3d(28px, -24px, 0) scale(0.9);
+  }
+}
+
+@keyframes moveGlowC {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(32px, 26px, 0) scale(1.18);
+  }
+}
+
+@keyframes moveGlowD {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-36px, -26px, 0) scale(1.15);
+  }
+}
+
+@layer utilities {
+  /* Warna 1: Cokelat Tua (#8E6735) */
+  .lpk-dot-brown {
+    background: radial-gradient(circle, rgba(142, 103, 53, 0.92) 0%, rgba(142, 103, 53, 0.42) 52%, rgba(142, 103, 53, 0) 76%);
+  }
+
+  /* Warna 2: Karamel Sedang (#BF8E63) */
+  .lpk-dot-gold {
+    background: radial-gradient(circle, rgba(191, 142, 99, 0.9) 0%, rgba(191, 142, 99, 0.4) 52%, rgba(191, 142, 99, 0) 76%);
+  }
+
+  /* Warna 3: Emas Terang Hangat (#E8BC7E) */
+  .lpk-dot-amber {
+    background: radial-gradient(circle, rgba(232, 188, 126, 0.95) 0%, rgba(232, 188, 126, 0.45) 52%, rgba(232, 188, 126, 0) 76%);
+  }
+
+  .anim-move-a { animation: moveGlowA 5.5s ease-in-out infinite; }
+  .anim-move-b { animation: moveGlowB 6.2s ease-in-out infinite; }
+  .anim-move-c { animation: moveGlowC 4.8s ease-in-out infinite; }
+  .anim-move-d { animation: moveGlowD 5.8s ease-in-out infinite; }
+}

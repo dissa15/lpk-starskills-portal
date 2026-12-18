@@ -15,6 +15,7 @@ const DS_SERIES = [
 export default function ParticipantTrendChart() {
   const [activeSeries, setActiveSeries] = useState(null);
   const [hoveredYearIdx, setHoveredYearIdx] = useState(null);
+  const [lastYearIdx, setLastYearIdx] = useState(null);
 
   const width = 760;
   const height = 310;
@@ -30,6 +31,15 @@ export default function ParticipantTrendChart() {
 
   const getX = (idx) => padLeft + (idx / (YEARS.length - 1)) * plotW;
   const getY = (val) => padTop + plotH - (val / maxY) * plotH;
+
+  const handleHoverYear = (idx) => {
+    setHoveredYearIdx(idx);
+    setLastYearIdx(idx);
+  };
+
+  const selectedSeries = DS_SERIES.find((s) => s.id === activeSeries) || null;
+  const isOpen = hoveredYearIdx !== null || selectedSeries !== null;
+  const viewYearIdx = hoveredYearIdx ?? lastYearIdx;
 
   return (
     <div className="space-y-6">
@@ -76,6 +86,7 @@ export default function ParticipantTrendChart() {
           className="h-auto w-full overflow-visible"
           role="img"
           aria-label="Grafik Tren Siswa LPK Star Skills Innovations Tahun 2023 sampai 2026"
+          onMouseLeave={() => setHoveredYearIdx(null)}
         >
           {/* Y-axis label */}
           <text
@@ -182,8 +193,7 @@ export default function ParticipantTrendChart() {
                   height={plotH + 26}
                   fill="transparent"
                   className="cursor-pointer"
-                  onMouseEnter={() => setHoveredYearIdx(idx)}
-                  onMouseLeave={() => setHoveredYearIdx(null)}
+                  onMouseEnter={() => handleHoverYear(idx)}
                 />
               </g>
             );
@@ -200,21 +210,73 @@ export default function ParticipantTrendChart() {
           </text>
         </svg>
 
-        {hoveredYearIdx !== null && (
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 rounded-2xl border border-border bg-white/95 px-4 py-2.5 text-xs shadow-xs">
-            <span className="font-bold text-espresso">Tahun {YEARS[hoveredYearIdx]}:</span>
-            {DS_SERIES.map((series) => (
-              <span key={series.id} className="inline-flex items-center gap-1.5 text-ink-muted">
-                <span
-                  className="h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: series.color }}
-                />
-                <span>{series.label}:</span>
-                <strong className="text-espresso">{series.values[hoveredYearIdx]} siswa</strong>
-              </span>
-            ))}
+        <div
+          aria-hidden={!isOpen}
+          className={`grid transition-[grid-template-rows,opacity,margin-top] duration-300 ease-out ${
+            isOpen
+              ? 'mt-3 grid-rows-[1fr] opacity-100'
+              : 'pointer-events-none mt-0 grid-rows-[0fr] opacity-0'
+          }`}
+        >
+          <div className="overflow-hidden">
+            <div
+              className={`flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 rounded-2xl border border-border bg-white/95 px-4 py-2.5 text-xs shadow-xs transition-transform duration-300 ease-out ${
+                isOpen ? 'translate-y-0' : '-translate-y-2'
+              }`}
+            >
+              {selectedSeries ? (
+                <>
+                  <span className="inline-flex items-center gap-1.5 font-bold text-espresso">
+                    <span
+                      className="h-2.5 w-2.5 rounded-full"
+                      style={{ backgroundColor: selectedSeries.color }}
+                    />
+                    <span>{selectedSeries.label}:</span>
+                  </span>
+                  {YEARS.map((year, idx) => {
+                    const isHighlightedYear = hoveredYearIdx === idx;
+                    return (
+                      <span
+                        key={year}
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 transition ${
+                          isHighlightedYear
+                            ? 'bg-amber-100 font-bold text-espresso'
+                            : 'text-ink-muted'
+                        }`}
+                      >
+                        <span>{year}:</span>
+                        <strong className="text-espresso">
+                          {selectedSeries.values[idx]} siswa
+                        </strong>
+                      </span>
+                    );
+                  })}
+                </>
+              ) : (
+                viewYearIdx !== null && (
+                  <>
+                    <span className="font-bold text-espresso">Tahun {YEARS[viewYearIdx]}:</span>
+                    {DS_SERIES.map((series) => (
+                      <span
+                        key={series.id}
+                        className="inline-flex items-center gap-1.5 text-ink-muted"
+                      >
+                        <span
+                          className="h-2.5 w-2.5 rounded-full"
+                          style={{ backgroundColor: series.color }}
+                        />
+                        <span>{series.label}:</span>
+                        <strong className="text-espresso">
+                          {series.values[viewYearIdx]} siswa
+                        </strong>
+                      </span>
+                    ))}
+                  </>
+                )
+              )}
+            </div>
           </div>
-        )}
+        </div>
       </div>
     </div>
   );

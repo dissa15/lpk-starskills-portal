@@ -7,10 +7,15 @@ import MediaDropzone from '../../components/admin/MediaDropzone';
 import { useMediaUrl } from '../../hooks/useMediaUrl';
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import { getHomeSettings, saveHomeSettings } from '../../services/adminHomeService';
-import { getProgramsData } from '../../services/adminProgramService';
-import { getPartners } from '../../services/adminPartnerService';
 import { formatDateTimeId } from '../../utils/formatters';
 import { isRequired, isValidUrlOrPath } from '../../utils/validation';
+
+const DEFAULT_STATISTIK = [
+  { id: 's1', value: '2', label: 'Program Pelatihan' },
+  { id: 's2', value: '10', label: 'Staf Operasional' },
+  { id: 's3', value: '0', label: 'Mitra Disnaker' },
+  { id: 's4', value: '100%', label: 'Gratis & Bersertifikat BNSP' },
+];
 
 export default function AdminHomePage() {
   const { showToast } = useOutletContext();
@@ -23,34 +28,18 @@ export default function AdminHomePage() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([
-      getHomeSettings(),
-      getProgramsData().catch(() => null),
-      getPartners().catch(() => null),
-    ])
-      .then(([res, programsRes, partnersRes]) => {
+    getHomeSettings()
+      .then((res) => {
         if (!active) return;
-        const baseForm = res.data;
-        const liveProgramsCount = programsRes?.items
-          ? programsRes.items.filter((p) => p.status === 'published').length
-          : null;
-        const livePartnersCount = partnersRes?.items
-          ? partnersRes.items.filter((p) => Boolean(p.is_active)).length
-          : null;
+        const baseForm = res.data || {};
+        const statistik =
+          Array.isArray(baseForm.statistik) && baseForm.statistik.length > 0
+            ? baseForm.statistik
+            : DEFAULT_STATISTIK;
 
-        const syncedStatistik = (baseForm.statistik || []).map((stat, idx) => {
-          if (idx === 0 && liveProgramsCount !== null) {
-            return { ...stat, value: String(liveProgramsCount) };
-          }
-          if (idx === 2 && livePartnersCount !== null) {
-            return { ...stat, value: String(livePartnersCount) };
-          }
-          return stat;
-        });
-
-        const syncedForm = { ...baseForm, statistik: syncedStatistik };
-        setForm(syncedForm);
-        setInitialJson(JSON.stringify(syncedForm));
+        const normalizedForm = { ...baseForm, statistik };
+        setForm(normalizedForm);
+        setInitialJson(JSON.stringify(normalizedForm));
         setLoadError('');
       })
       .catch((err) => {
@@ -133,9 +122,19 @@ export default function AdminHomePage() {
 
     setSaving(true);
     try {
-      const res = await saveHomeSettings(form);
-      setForm(res.data);
-      setInitialJson(JSON.stringify(res.data));
+      const payload = {
+        ...form,
+        statistik: form.statistik,
+      };
+      const res = await saveHomeSettings(payload);
+      const savedData = res?.data
+        ? {
+            ...res.data,
+            statistik: Array.isArray(res.data.statistik) ? res.data.statistik : form.statistik,
+          }
+        : payload;
+      setForm(savedData);
+      setInitialJson(JSON.stringify(savedData));
       showToast('Perubahan beranda berhasil disimpan.');
     } catch (err) {
       showToast(err?.response?.data?.message || 'Gagal menyimpan perubahan beranda.', 'error');
@@ -303,51 +302,29 @@ export default function AdminHomePage() {
           >
             <h2 className="text-base font-bold text-ink">Statistik</h2>
             <p className="mt-1 text-xs text-ink-muted">
-              Empat angka di pita coklat pada halaman depan. Jumlah Program Pelatihan dan Mitra
-              otomatis mengikuti data aktif di menu Program &amp; Mitra.
+              Empat angka dan label pada pita coklat di halaman depan. Semua nilai bisa diatur
+              manual dan disimpan dari halaman ini.
             </p>
 
             <div className="mt-4 space-y-3">
-              {form.statistik.map((stat, idx) => {
-                const isAutoSynced = idx === 0 || idx === 2;
-                return (
-                  <div key={stat.id} className="grid grid-cols-12 items-center gap-3">
-                    <div className="relative col-span-3">
-                      <input
-                        type="text"
-                        value={stat.value}
-                        readOnly={isAutoSynced}
-                        aria-label={`Nilai statistik ${idx + 1}`}
-                        title={
-                          isAutoSynced
-                            ? 'Otomatis diperbarui dari data Program/Mitra aktif'
-                            : undefined
-                        }
-                        onChange={(e) => {
-                          if (!isAutoSynced) updateStat(idx, 'value', e.target.value);
-                        }}
-                        className={`w-full rounded-xl border border-border px-3.5 py-2.5 text-sm font-semibold outline-none ${
-                          isAutoSynced
-                            ? 'cursor-not-allowed bg-surface-subtle text-ink-muted'
-                            : 'bg-surface text-ink focus:border-primary'
-                        }`}
-                      />
-                      {isAutoSynced && (
-                        <span className="pointer-events-none absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-semibold text-primary-dark">
-                          Otomatis
-                        </span>
-                      )}
-                    </div>
-                    <input
-                      type="text"
-                      value={stat.label}
-                      aria-label={`Label statistik ${idx + 1}`}
-                      onChange={(e) => updateStat(idx, 'label', e.target.value)}
-                      className="col-span-9 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-primary"
-                    />
-                  </div>
-                );
-              })}
+              {form.statistik.map((stat, idx) => (
+                <div key={stat.id || idx} className="grid grid-cols-12 items-center gap-3">
+                  <input
+                    type="text"
+                    value={stat.value ?? ''}
+                    aria-label={`Nilai statistik ${idx + 1}`}
+                    onChange={(e) => updateStat(idx, 'value', e.target.value)}
+                    className="col-span-3 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm font-semibold text-ink outline-none focus:border-primary"
+                  />
+                  <input
+                    type="text"
+                    value={stat.label ?? ''}
+                    aria-label={`Label statistik ${idx + 1}`}
+                    onChange={(e) => updateStat(idx, 'label', e.target.value)}
+                    className="col-span-9 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-primary"
+                  />
+                </div>
+              ))}
             </div>
           </section>
         </div>

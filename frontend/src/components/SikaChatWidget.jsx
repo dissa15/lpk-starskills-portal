@@ -5,7 +5,30 @@ import { chatApi } from '../api/portalApi';
 import logoSika from '../assets/lpk/logo-sika.png';
 import logoWa from '../assets/lpk/logo-wa.png';
 
-const LINK_OR_ROUTE_REGEX = /(https?:\/\/[^\s<]+|\/rekomendasi(?:-jurusan)?\b)/g;
+const DEFAULT_LPK_WHATSAPP = '6281907035915';
+const WA_ACTIONS = new Set(['handoff_whatsapp', 'handoff_admin', 'show_contact_whatsapp']);
+const QUIZ_ACTIONS = new Set(['open_recommendation', 'redirect_quiz']);
+
+function buildDefaultWaUrl(whatsappNumber) {
+  const cleanWa =
+    String(whatsappNumber || DEFAULT_LPK_WHATSAPP).replace(/[^\d]/g, '') ||
+    DEFAULT_LPK_WHATSAPP;
+  return `https://wa.me/${cleanWa}?text=${encodeURIComponent(
+    'Halo Admin LPK Star Skills Innovations, saya ingin bertanya lebih lanjut.'
+  )}`;
+}
+
+function normalizeHistoryItem(item, defaultWaUrl) {
+  const action = item.action || null;
+  const hasWa = Boolean(item.whatsapp_url) || WA_ACTIONS.has(action);
+  return {
+    ...item,
+    action,
+    whatsapp_url: hasWa ? item.whatsapp_url || defaultWaUrl : null,
+  };
+}
+
+const LINK_OR_ROUTE_REGEX = /(https?:\/\/[^\s<]+|\/rekomendasi(?:-jurusan)?(?=$|[\s.,!?)?]))/g;
 
 function renderMessageWithLinks(text, isUser, onNavigate) {
   if (!text) return null;
@@ -18,7 +41,7 @@ function renderMessageWithLinks(text, isUser, onNavigate) {
           key={`${idx}-${part}`}
           href={part}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className={`underline break-all ${
             isUser ? 'text-amber-100 hover:text-white' : 'text-primary hover:text-primary-dark'
           }`}
@@ -62,7 +85,7 @@ function getOrCreateVisitorKey() {
   return generated;
 }
 
-export default function SikaChatWidget({ whatsappNumber = '6281907035915' }) {
+export default function SikaChatWidget({ whatsappNumber = DEFAULT_LPK_WHATSAPP }) {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -82,11 +105,7 @@ export default function SikaChatWidget({ whatsappNumber = '6281907035915' }) {
   ]);
 
   const messagesEndRef = useRef(null);
-
-  const cleanWa = String(whatsappNumber || '6281907035915').replace(/[^\d]/g, '');
-  const defaultWaUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent(
-    'Halo Admin LPK Star Skills Innovations, saya ingin bertanya lebih lanjut.'
-  )}`;
+  const defaultWaUrl = buildDefaultWaUrl(whatsappNumber);
 
   useEffect(() => {
     if (sessionId) {
@@ -94,7 +113,9 @@ export default function SikaChatWidget({ whatsappNumber = '6281907035915' }) {
         .getHistory(sessionId)
         .then((res) => {
           if (res.data?.data?.length > 0) {
-            setMessages(res.data.data);
+            setMessages(
+              res.data.data.map((item) => normalizeHistoryItem(item, defaultWaUrl))
+            );
           }
         })
         .catch(() => {
@@ -102,7 +123,7 @@ export default function SikaChatWidget({ whatsappNumber = '6281907035915' }) {
           setSessionId(null);
         });
     }
-  }, [sessionId]);
+  }, [sessionId, defaultWaUrl]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -126,7 +147,7 @@ export default function SikaChatWidget({ whatsappNumber = '6281907035915' }) {
           visitor_key: visitorKey,
           message: cleanText,
         },
-        { timeout: 16000 }
+        { timeout: 28000 }
       );
 
       const data = response.data?.data || {};
@@ -136,11 +157,7 @@ export default function SikaChatWidget({ whatsappNumber = '6281907035915' }) {
       }
 
       const action = data.action || null;
-      const needsWa =
-        Boolean(data.whatsapp_url) ||
-        action === 'handoff_whatsapp' ||
-        action === 'handoff_admin' ||
-        action === 'show_contact_whatsapp';
+      const needsWa = Boolean(data.whatsapp_url) || WA_ACTIONS.has(action);
 
       setMessages((prev) => [
         ...prev,
@@ -199,8 +216,7 @@ export default function SikaChatWidget({ whatsappNumber = '6281907035915' }) {
 
           <div className="flex-1 space-y-3 overflow-y-auto bg-cream p-4 text-sm">
             {messages.map((msg) => {
-              const showQuizCta =
-                msg.action === 'open_recommendation' || msg.action === 'redirect_quiz';
+              const showQuizCta = QUIZ_ACTIONS.has(msg.action);
               return (
                 <div
                   key={msg.id}
@@ -235,7 +251,7 @@ export default function SikaChatWidget({ whatsappNumber = '6281907035915' }) {
                     <a
                       href={msg.whatsapp_url}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-emerald-700"
                     >
                       Tanya Admin via WhatsApp
@@ -311,7 +327,7 @@ export default function SikaChatWidget({ whatsappNumber = '6281907035915' }) {
       <a
         href={defaultWaUrl}
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         title="Tanya Admin via WhatsApp"
         aria-label="Tanya Admin via WhatsApp"
         className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full shadow-lg transition hover:scale-105"

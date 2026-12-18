@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { Pencil, Trash2 } from 'lucide-react';
 import ConfirmModal from '../../components/admin/ConfirmModal';
@@ -21,7 +21,16 @@ const EMPTY_FORM = {
   gform_url: '',
   recommendation_order: 1,
   is_recommended: true,
+  is_open: true,
 };
+
+function resolveIsOpen(val) {
+  if (val === undefined || val === null || val === '') return true;
+  if (typeof val === 'boolean') return val;
+  if (typeof val === 'number') return val !== 0;
+  const str = String(val).trim().toLowerCase();
+  return !['false', '0', 'off', 'no'].includes(str);
+}
 
 export default function AdminProgramsPage() {
   const { showToast, searchQuery } = useOutletContext();
@@ -39,29 +48,15 @@ export default function AdminProgramsPage() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  const loadData = useCallback(async () => {
-    try {
-      const res = await getProgramsData();
-      setSectionHeader(res.section);
-      setItems(res.items);
-      if (!editingId) {
-        setForm((prev) => ({ ...prev, recommendation_order: res.items.length + 1 }));
-      }
-    } catch {
-      showToast('Gagal memuat daftar program.', 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [editingId, showToast]);
-
   useEffect(() => {
     let active = true;
     getProgramsData()
       .then((res) => {
         if (!active) return;
-        setSectionHeader(res.section);
-        setItems(res.items);
-        setForm((prev) => ({ ...prev, recommendation_order: res.items.length + 1 }));
+        const nextItems = Array.isArray(res.items) ? res.items : [];
+        setSectionHeader(res.section || { judul_bagian: '', subjudul: '' });
+        setItems(nextItems);
+        setForm((prev) => ({ ...prev, recommendation_order: nextItems.length + 1 }));
       })
       .catch(() => {
         if (active) showToast('Gagal memuat daftar program.', 'error');
@@ -111,6 +106,7 @@ export default function AdminProgramsPage() {
       gform_url: item.gform_url || '',
       recommendation_order: item.recommendation_order || 1,
       is_recommended: Boolean(item.is_recommended),
+      is_open: resolveIsOpen(item.is_open),
     });
   };
 
@@ -136,16 +132,32 @@ export default function AdminProgramsPage() {
     if (!validateProgram()) return;
 
     setSavingProgram(true);
+    const payload = {
+      ...form,
+      is_recommended: Boolean(form.is_recommended),
+      is_open: resolveIsOpen(form.is_open),
+    };
+
     try {
       if (editingId) {
-        await updateProgram(editingId, form);
+        const res = await updateProgram(editingId, payload);
+        const updated = res?.data || { id: editingId, ...payload };
+        setItems((prev) =>
+          prev.map((row) =>
+            row.id === editingId
+              ? { ...row, ...updated, is_open: resolveIsOpen(updated.is_open) }
+              : row
+          )
+        );
         showToast('Program unggulan berhasil diperbarui.');
       } else {
-        await createProgram(form);
+        const res = await createProgram(payload);
+        if (res?.data) {
+          setItems((prev) => [...prev, res.data]);
+        }
         showToast('Program unggulan baru berhasil ditambahkan.');
       }
       resetForm();
-      await loadData();
     } catch (err) {
       showToast(err?.response?.data?.message || 'Gagal menyimpan program.', 'error');
     } finally {
@@ -154,6 +166,15 @@ export default function AdminProgramsPage() {
   };
 
   const handleToggleHome = async (item) => {
+    const nextRecommended = !Boolean(item.is_recommended);
+    const currentIsOpen = resolveIsOpen(item.is_open);
+
+    setItems((prev) =>
+      prev.map((row) =>
+        row.id === item.id ? { ...row, is_recommended: nextRecommended } : row
+      )
+    );
+
     try {
       await updateProgram(item.id, {
         title: item.title,
@@ -161,12 +182,56 @@ export default function AdminProgramsPage() {
         cover_image_url: item.cover_image_url,
         gform_url: item.gform_url,
         recommendation_order: item.recommendation_order,
-        is_recommended: !item.is_recommended,
+        is_recommended: nextRecommended,
+        is_open: currentIsOpen,
       });
-      await loadData();
       showToast('Status tampil di beranda diperbarui.');
     } catch {
+      setItems((prev) =>
+        prev.map((row) =>
+          row.id === item.id ? { ...row, is_recommended: !nextRecommended } : row
+        )
+      );
       showToast('Gagal mengubah status program.', 'error');
+    }
+  };
+
+  const handleToggleOpen = async (item) => {
+    const prevIsOpen = resolveIsOpen(item.is_open);
+    const nextIsOpen = !prevIsOpen;
+
+    setItems((prev) =>
+      prev.map((row) => (row.id === item.id ? { ...row, is_open: nextIsOpen } : row))
+    );
+
+    try {
+      const res = await updateProgram(item.id, {
+        title: item.title,
+        description: item.description,
+        cover_image_url: item.cover_image_url,
+        gform_url: item.gform_url,
+        recommendation_order: item.recommendation_order,
+        is_recommended: Boolean(item.is_recommended),
+        is_open: nextIsOpen,
+      });
+
+      const confirmedOpen =
+        res?.data?.is_open !== undefined ? resolveIsOpen(res.data.is_open) : nextIsOpen;
+
+      setItems((prev) =>
+        prev.map((row) => (row.id === item.id ? { ...row, is_open: confirmedOpen } : row))
+      );
+
+      showToast(
+        confirmedOpen
+          ? 'Pendaftaran program dibuka ("Daftar Sekarang!").'
+          : 'Pendaftaran program ditutup ("Pendaftaran Belum Dibuka!").'
+      );
+    } catch {
+      setItems((prev) =>
+        prev.map((row) => (row.id === item.id ? { ...row, is_open: prevIsOpen } : row))
+      );
+      showToast('Gagal mengubah status pendaftaran program.', 'error');
     }
   };
 
@@ -176,8 +241,8 @@ export default function AdminProgramsPage() {
     try {
       await deleteProgram(deleteTarget.id);
       if (editingId === deleteTarget.id) resetForm();
+      setItems((prev) => prev.filter((row) => row.id !== deleteTarget.id));
       setDeleteTarget(null);
-      await loadData();
       showToast('Program unggulan berhasil dihapus.');
     } catch {
       showToast('Gagal menghapus program.', 'error');
@@ -188,7 +253,6 @@ export default function AdminProgramsPage() {
 
   return (
     <div className="space-y-6">
-      {/* Top Section Header Editor */}
       <form
         onSubmit={handleSaveHeader}
         className="rounded-2xl border border-border bg-surface p-5 shadow-[0_2px_10px_rgba(27,19,13,0.03)]"
@@ -236,9 +300,7 @@ export default function AdminProgramsPage() {
         </div>
       </form>
 
-      {/* Main 2-Column Layout */}
       <div className="grid items-start gap-6 lg:grid-cols-12">
-        {/* Left: Daftar program */}
         <section className="rounded-2xl border border-border bg-surface p-6 shadow-[0_2px_10px_rgba(27,19,13,0.03)] lg:col-span-8">
           <h2 className="text-base font-bold text-ink">Daftar program</h2>
 
@@ -250,77 +312,94 @@ export default function AdminProgramsPage() {
             </p>
           ) : (
             <div className="mt-4 overflow-x-auto">
-              <table className="w-full min-w-[580px] border-collapse text-left">
+              <table className="w-full min-w-[640px] border-collapse text-left">
                 <thead>
                   <tr className="border-y border-border/80 bg-surface-subtle/70 text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
                     <th className="py-2.5 pr-2 pl-2">No</th>
                     <th className="px-2 py-2.5">Program</th>
                     <th className="px-3 py-2.5 text-center">Di Beranda</th>
+                    <th className="px-3 py-2.5 text-center">Pendaftaran</th>
                     <th className="py-2.5 pr-2 pl-3 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border/60">
-                  {filteredItems.map((item, idx) => (
-                    <tr key={item.id} className="transition hover:bg-surface-subtle/50">
-                      <td className="py-3.5 pr-2 pl-2 align-middle">
-                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-warning-bg text-xs font-bold text-primary-dark">
-                          {item.recommendation_order || idx + 1}
-                        </span>
-                      </td>
-                      <td className="px-2 py-3.5 align-middle">
-                        <div className="flex items-center gap-3.5">
-                          <MediaPreview
-                            src={item.cover_image_url}
-                            alt={item.title}
-                            className="h-12 w-12 shrink-0 rounded-xl"
-                          />
-                          <div className="min-w-0">
-                            <p className="text-sm font-bold text-ink">{item.title}</p>
-                            <p className="line-clamp-2 text-xs text-ink-muted">
-                              {item.description}
-                            </p>
+                  {filteredItems.map((item, idx) => {
+                    const isOpen = resolveIsOpen(item.is_open);
+                    return (
+                      <tr key={item.id} className="transition hover:bg-surface-subtle/50">
+                        <td className="py-3.5 pr-2 pl-2 align-middle">
+                          <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-warning-bg text-xs font-bold text-primary-dark">
+                            {item.recommendation_order || idx + 1}
+                          </span>
+                        </td>
+                        <td className="px-2 py-3.5 align-middle">
+                          <div className="flex items-center gap-3.5">
+                            <MediaPreview
+                              src={item.cover_image_url}
+                              alt={item.title}
+                              className="h-12 w-12 shrink-0 rounded-xl"
+                            />
+                            <div className="min-w-0">
+                              <p className="text-sm font-bold text-ink">{item.title}</p>
+                              <p className="line-clamp-2 text-xs text-ink-muted">
+                                {item.description}
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                      </td>
-                      <td className="px-3 py-3.5 text-center align-middle">
-                        <button
-                          type="button"
-                          onClick={() => handleToggleHome(item)}
-                          title="Klik untuk ubah status tampil di beranda"
-                          className="cursor-pointer transition hover:opacity-80"
-                        >
-                          <StatusBadge status={item.is_recommended ? 'tampil' : 'hidden'} />
-                        </button>
-                      </td>
-                      <td className="py-3.5 pr-2 pl-3 text-right align-middle">
-                        <div className="inline-flex items-center gap-2">
+                        </td>
+                        <td className="px-3 py-3.5 text-center align-middle">
                           <button
                             type="button"
-                            onClick={() => startEdit(item)}
-                            aria-label={`Edit ${item.title}`}
-                            className="flex h-8 w-8 items-center justify-center rounded-xl border border-border bg-surface text-ink transition hover:border-primary hover:bg-surface-muted"
+                            onClick={() => handleToggleHome(item)}
+                            title="Klik untuk ubah status tampil di beranda"
+                            className="cursor-pointer transition hover:opacity-80"
                           >
-                            <Pencil className="h-3.5 w-3.5" />
+                            <StatusBadge status={item.is_recommended ? 'tampil' : 'hidden'} />
                           </button>
+                        </td>
+                        <td className="px-3 py-3.5 text-center align-middle">
                           <button
                             type="button"
-                            onClick={() => setDeleteTarget(item)}
-                            aria-label={`Hapus ${item.title}`}
-                            className="flex h-8 w-8 items-center justify-center rounded-xl border border-border bg-surface text-danger transition hover:border-danger/40 hover:bg-danger-bg"
+                            onClick={() => handleToggleOpen(item)}
+                            title="Klik untuk buka atau tutup pendaftaran program"
+                            className={`inline-flex cursor-pointer items-center rounded-full px-2.5 py-1 text-[11px] font-bold transition hover:opacity-85 ${
+                              isOpen
+                                ? 'bg-emerald-100 text-emerald-800'
+                                : 'bg-amber-100 text-amber-800'
+                            }`}
                           >
-                            <Trash2 className="h-3.5 w-3.5" />
+                            {isOpen ? 'Dibuka' : 'Belum Dibuka'}
                           </button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
+                        </td>
+                        <td className="py-3.5 pr-2 pl-3 text-right align-middle">
+                          <div className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => startEdit(item)}
+                              aria-label={`Edit ${item.title}`}
+                              className="flex h-8 w-8 items-center justify-center rounded-xl border border-border bg-surface text-ink transition hover:border-primary hover:bg-surface-muted"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setDeleteTarget(item)}
+                              aria-label={`Hapus ${item.title}`}
+                              className="flex h-8 w-8 items-center justify-center rounded-xl border border-border bg-surface text-danger transition hover:border-danger/40 hover:bg-danger-bg"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
           )}
         </section>
 
-        {/* Right: Tambah / Edit program */}
         <section className="rounded-2xl border border-border bg-surface p-6 shadow-[0_2px_10px_rgba(27,19,13,0.03)] lg:sticky lg:top-6 lg:col-span-4">
           <h2 className="text-base font-bold text-ink">
             {editingId ? 'Edit program' : 'Tambah program'}
@@ -416,13 +495,25 @@ export default function AdminProgramsPage() {
             <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-ink">
               <input
                 type="checkbox"
-                checked={form.is_recommended}
+                checked={Boolean(form.is_recommended)}
                 onChange={(e) =>
                   setForm((p) => ({ ...p, is_recommended: e.target.checked }))
                 }
                 className="h-4 w-4 rounded accent-primary"
               />
               <span>Tampilkan di beranda</span>
+            </label>
+
+            <label className="flex cursor-pointer items-center gap-2.5 text-xs font-medium text-ink">
+              <input
+                type="checkbox"
+                checked={Boolean(form.is_open)}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, is_open: e.target.checked }))
+                }
+                className="h-4 w-4 rounded accent-primary"
+              />
+              <span>Buka pendaftaran</span>
             </label>
 
             <div className="space-y-2 pt-1">

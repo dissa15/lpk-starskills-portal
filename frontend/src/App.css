@@ -182,3 +182,29 @@
     border-right-color: var(--border);
   }
 }
+
+@keyframes floatOrbSlow {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(18px, -16px, 0) scale(1.08);
+  }
+}
+
+@keyframes floatOrbReverse {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-20px, 14px, 0) scale(1.06);
+  }
+}
+
+.orb-float-1 {
+  animation: floatOrbSlow 7s ease-in-out infinite;
+}
+
+.orb-float-2 {
+  animation: floatOrbReverse 9s ease-in-out infinite;
+}
