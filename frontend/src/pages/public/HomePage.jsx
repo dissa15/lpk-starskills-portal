@@ -1,3 +1,4 @@
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { ArrowRight, Quote, Calendar } from 'lucide-react';
 import { publicApi } from '../../api/portalApi';
@@ -61,16 +62,22 @@ export default function HomePage() {
 
   const [programs, setPrograms] = useState([]);
   const [news, setNews] = useState([]);
-  const [articles, setArticles] = useState([]);
+  const [, setArticles] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [openedNews, setOpenedNews] = useState(null); // { item, fallback } berita yang sedang dibuka di pop-up
+
+  const [openedNews, setOpenedNews] = useState(null);
   const closeNews = useCallback(() => setOpenedNews(null), []);
+
   const newsTrackRef = useRef(null);
   const newsCardRefs = useRef([]);
-  const [centeredNewsIdx, setCenteredNewsIdx] = useState(1);
-  const [scrollProgress, setScrollProgress] = useState(0.5);
-  const [activeDot, setActiveDot] = useState(1);
+  const prevScrollLeftRef = useRef(0);
+  const scrollStopTimerRef = useRef(null);
+  const hasInitializedCenterRef = useRef(false);
+
+  const [centeredNewsIdx, setCenteredNewsIdx] = useState(0);
+  // 'idle' | 'right' | 'left'
+  const [scrollDirection, setScrollDirection] = useState('idle');
 
   useEffect(() => {
     let active = true;
@@ -171,7 +178,6 @@ export default function HomePage() {
 
   const activePrograms = (programs.length > 0 ? programs : storeData.programs || []).slice(0, 6);
   const activeNews = news.length > 0 ? news : storeData.news || [];
-  const activeArticles = (articles.length > 0 ? articles : storeData.articles || []).slice(0, 3);
   const activeTestimonials = (
     testimonials.length > 0 ? testimonials : storeData.testimonials || []
   ).slice(0, 3);
@@ -236,83 +242,150 @@ export default function HomePage() {
   });
 
   const DEFAULT_LPK_DRIVE_URL =
-  'https://drive.google.com/drive/folders/1D1cKygHbotpmwS_N8OvRy99zWUtRERxh';
+    'https://drive.google.com/drive/folders/1D1cKygHbotpmwS_N8OvRy99zWUtRERxh';
 
-const rawGalleryUrl = (profileCms?.tombol_tautan || '').trim();
-const isValidCustomGallery =
-  rawGalleryUrl &&
-  rawGalleryUrl !== '/#berita-acara' &&
-  rawGalleryUrl !== '/#Foto-Kegiatan' &&
-  !/drive\.google\.com\/drive\/home/i.test(rawGalleryUrl) &&
-  !/^https?:\/\/drive\.google\.com\/?$/i.test(rawGalleryUrl);
+  const rawGalleryUrl = (profileCms?.tombol_tautan || '').trim();
+  const isValidCustomGallery =
+    rawGalleryUrl &&
+    rawGalleryUrl !== '/#berita-acara' &&
+    rawGalleryUrl !== '/#Foto-Kegiatan' &&
+    !/drive\.google\.com\/drive\/home/i.test(rawGalleryUrl) &&
+    !/^https?:\/\/drive\.google\.com\/?$/i.test(rawGalleryUrl);
 
-const galleryUrl = isValidCustomGallery ? rawGalleryUrl : DEFAULT_LPK_DRIVE_URL;
-const isExternalGallery = /^https?:\/\//i.test(galleryUrl);
+  const galleryUrl = isValidCustomGallery ? rawGalleryUrl : DEFAULT_LPK_DRIVE_URL;
+  const isExternalGallery = /^https?:\/\//i.test(galleryUrl);
 
-const updateCenteredNews = () => {
-  const track = newsTrackRef.current;
-  if (!track) return;
+  const cycleCount = activeNews.length;
+  const loopedNews = cycleCount > 0 ? [...activeNews, ...activeNews, ...activeNews] : [];
 
-  const trackCenter = track.scrollLeft + track.clientWidth / 2;
-  let closestIdx = 0;
-  let minDist = Infinity;
-
-  newsCardRefs.current.forEach((el, i) => {
-    if (!el) return;
-    const cardCenter = el.offsetLeft + el.offsetWidth / 2;
-    const dist = Math.abs(trackCenter - cardCenter);
-    if (dist < minDist) {
-      minDist = dist;
-      closestIdx = i;
-    }
-  });
-
-  setCenteredNewsIdx(closestIdx);
-
-  const maxScroll = Math.max(1, track.scrollWidth - track.clientWidth);
-  const ratio = Math.min(1, Math.max(0, track.scrollLeft / maxScroll));
-  setScrollProgress(ratio);
-
-  if (ratio < 0.33) {
-    setActiveDot(0);
-  } else if (ratio > 0.67) {
-    setActiveDot(2);
-  } else {
-    setActiveDot(1);
-  }
-};
-
-  const handleNewsDotClick = (dotIdx) => {
+  const updateCenteredCard = useCallback(() => {
     const track = newsTrackRef.current;
-    if (!track) return;
+    if (!track || cycleCount === 0) return;
 
-    const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-    const targetLeft =
-      dotIdx === 0 ? 0 : dotIdx === 2 ? maxScroll : maxScroll / 2;
+    const trackCenter = track.scrollLeft + track.clientWidth / 2;
+    let closestIdx = 0;
+    let minDistance = Infinity;
 
-    track.scrollTo({ left: targetLeft, behavior: 'smooth' });
-    setActiveDot(dotIdx);
-  };
+    newsCardRefs.current.forEach((card, idx) => {
+      if (!card) return;
+      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
+      const distance = Math.abs(trackCenter - cardCenter);
+      if (distance < minDistance) {
+        minDistance = distance;
+        closestIdx = idx;
+      }
+    });
+
+    setCenteredNewsIdx(closestIdx);
+  }, [cycleCount]);
 
   useEffect(() => {
-    const track = newsTrackRef.current;
-    if (!track || activeNews.length === 0) return;
+    hasInitializedCenterRef.current = false;
+    if (cycleCount === 0) return;
 
-    const centerInitial = () => {
-      const maxScroll = Math.max(0, track.scrollWidth - track.clientWidth);
-      if (maxScroll > 0 && activeNews.length >= 3) {
-        track.scrollLeft = maxScroll / 2;
+    const frame = window.requestAnimationFrame(() => {
+      const track = newsTrackRef.current;
+      if (!track) return;
+
+      const singleCycleWidth = track.scrollWidth / 3;
+      if (singleCycleWidth > 0) {
+        const middleCard = newsCardRefs.current[cycleCount];
+        if (middleCard) {
+          track.scrollLeft =
+            middleCard.offsetLeft - (track.clientWidth - middleCard.offsetWidth) / 2;
+        } else {
+          track.scrollLeft = singleCycleWidth;
+        }
       }
-      updateCenteredNews();
-    };
 
-    const timer = window.setTimeout(centerInitial, 80);
-    window.addEventListener('resize', updateCenteredNews);
+      prevScrollLeftRef.current = track.scrollLeft;
+      hasInitializedCenterRef.current = true;
+      updateCenteredCard();
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [cycleCount, updateCenteredCard]);
+
+  useEffect(() => {
     return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener('resize', updateCenteredNews);
+      if (scrollStopTimerRef.current) {
+        window.clearTimeout(scrollStopTimerRef.current);
+      }
     };
-  }, [activeNews.length]);
+  }, []);
+
+  const handleNewsScroll = useCallback(() => {
+    const track = newsTrackRef.current;
+    if (!track || cycleCount === 0) return;
+
+    const currentLeft = track.scrollLeft;
+    const delta = currentLeft - prevScrollLeftRef.current;
+
+    if (hasInitializedCenterRef.current && Math.abs(delta) > 0.5) {
+      setScrollDirection(delta > 0 ? 'right' : 'left');
+    }
+
+    const singleCycleWidth = track.scrollWidth / 3;
+    if (singleCycleWidth > 0) {
+      if (track.scrollLeft <= singleCycleWidth * 0.2) {
+        track.scrollLeft += singleCycleWidth;
+      } else if (track.scrollLeft >= singleCycleWidth * 1.8) {
+        track.scrollLeft -= singleCycleWidth;
+      }
+    }
+
+    prevScrollLeftRef.current = track.scrollLeft;
+    updateCenteredCard();
+
+    if (scrollStopTimerRef.current) {
+      window.clearTimeout(scrollStopTimerRef.current);
+    }
+
+    scrollStopTimerRef.current = window.setTimeout(() => {
+      setScrollDirection('idle');
+      updateCenteredCard();
+    }, 140);
+  }, [cycleCount, updateCenteredCard]);
+
+  const handleNewsStep = useCallback(
+    (stepDelta) => {
+      const track = newsTrackRef.current;
+      if (!track || cycleCount === 0) return;
+
+      const baseIdx = centeredNewsIdx > 0 ? centeredNewsIdx : cycleCount;
+      const targetIdx = Math.min(
+        Math.max(baseIdx + stepDelta, 0),
+        loopedNews.length - 1
+      );
+      const targetCard = newsCardRefs.current[targetIdx];
+      if (!targetCard) return;
+
+      setScrollDirection(stepDelta >= 0 ? 'right' : 'left');
+      const targetLeft =
+        targetCard.offsetLeft - (track.clientWidth - targetCard.offsetWidth) / 2;
+      track.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
+    },
+    [centeredNewsIdx, cycleCount, loopedNews.length]
+  );
+
+  const handleIndicatorClick = (dotIndex) => {
+    if (dotIndex === 0) handleNewsStep(-1);
+    else if (dotIndex === 2) handleNewsStep(1);
+    else updateCenteredCard();
+  };
+
+  const indicatorDots = [0, 1, 2].map((dotIndex) => {
+    const isHiddenWhileScrolling =
+      (scrollDirection === 'right' && dotIndex === 2) ||
+      (scrollDirection === 'left' && dotIndex === 0);
+    const isCenterActive = scrollDirection === 'idle' && dotIndex === 1;
+
+    return {
+      dotIndex,
+      isHiddenWhileScrolling,
+      isCenterActive,
+    };
+  });
 
   return (
     <div className="overflow-x-hidden">
@@ -658,155 +731,126 @@ const updateCenteredNews = () => {
             BERITA ACARA TERBARU
           </h2>
           <p className="mx-auto mt-2 max-w-xl text-xs text-ink-muted sm:text-sm">
-            Perkembangan kegiatan pelatihan, kelulusan peserta, dan informasi karir terbaru.
+            Dokumentasi kegiatan, pelatihan, dan informasi terbaru seputar LPK Star Skills Innovations.
           </p>
         </div>
 
-        {activeNews.length === 0 ? (
+        {loading && cycleCount === 0 ? (
+          <p className="mt-10 text-center text-sm text-ink-muted">Memuat berita acara...</p>
+        ) : cycleCount === 0 ? (
           <div className="mt-10 rounded-2xl border border-dashed border-border bg-surface p-10 text-center text-sm text-ink-muted">
-            Belum ada berita acara yang diterbitkan.
+            Belum ada berita acara yang dipublikasikan.
           </div>
         ) : (
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {activeNews.map((item, idx) => {
-              const fallback = PROGRAM_FLYER_POOL[(idx + 2) % PROGRAM_FLYER_POOL.length];
-              const openThis = () => setOpenedNews({ item, fallback });
-              return (
-              <article
-                key={item.id}
-                onClick={openThis}
-                className="group flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
-              >
-                <div className="h-48 overflow-hidden bg-surface-muted">
-                  <LpkImage
-                    src={item.cover_image_url}
-                    fallback={fallback}
-                    alt={item.title}
-                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                  />
-                </div>
-                <div className="flex flex-1 flex-col p-5">
-                  <div className="flex items-center justify-between gap-2 text-[11px]">
-                    <span className="font-bold uppercase tracking-wide text-primary">
-                      {item.category || 'Kegiatan'}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-ink-muted">
-                      <Calendar className="h-3 w-3" />
-                      {formatDateId(item.published_at || item.created_at)}
-                    </span>
-                  </div>
-                  <h3 className="mt-2 line-clamp-2 text-base font-bold leading-snug text-ink">
-                    {item.title}
-                  </h3>
-                  <p className="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-ink-muted">
-                    {item.excerpt}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      openThis();
+          <>
+            <style>{`
+              #berita-acara-track::-webkit-scrollbar {
+                display: none;
+              }
+            `}</style>
+            <div
+              id="berita-acara-track"
+              ref={newsTrackRef}
+              onScroll={handleNewsScroll}
+              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+              className="mt-10 flex gap-6 overflow-x-auto px-[10%] py-6 sm:px-[22%]"
+            >
+              {loopedNews.map((item, idx) => {
+                const isCentered = idx === centeredNewsIdx;
+                const fallbackImg = PROGRAM_FLYER_POOL[idx % PROGRAM_FLYER_POOL.length];
+                const imgSrc = item.cover_image_url || item.image_url || item.image || '';
+                const dateLabel = item.published_at
+                  ? formatDateId(item.published_at)
+                  : item.date || '';
+
+                return (
+                  <article
+                    key={`${item.id ?? idx}-${idx}`}
+                    ref={(el) => {
+                      newsCardRefs.current[idx] = el;
                     }}
-                    className="mt-4 inline-flex items-center gap-1 self-start text-xs font-bold text-primary hover:underline"
+                    onClick={() => setOpenedNews({ item, fallback: fallbackImg })}
+                    className={`flex w-[310px] shrink-0 cursor-pointer flex-col overflow-hidden rounded-2xl border bg-surface transition-all duration-300 ease-out sm:w-[360px] ${
+                      isCentered
+                        ? 'z-10 scale-105 border-primary shadow-xl ring-2 ring-primary/30'
+                        : 'scale-95 border-border opacity-75 shadow-xs hover:opacity-95'
+                    }`}
                   >
-                    Baca Selengkapnya <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </article>
-              );
-            })}
-          </div>
+                    <div className="aspect-[16/10] overflow-hidden bg-surface-muted">
+                      <LpkImage
+                        src={imgSrc}
+                        fallback={fallbackImg}
+                        alt={item.title}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div className="flex flex-1 flex-col justify-between p-4">
+                      <div>
+                        <div className="mb-2 flex items-center justify-between gap-2 text-[11px] font-semibold text-ink-muted">
+                          <span className="uppercase text-primary">
+                            {item.category || 'KEGIATAN'}
+                          </span>
+                          {dateLabel && (
+                            <span className="inline-flex items-center gap-1">
+                              <Calendar className="h-3.5 w-3.5" />
+                              {dateLabel}
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="line-clamp-2 text-sm font-bold text-ink sm:text-base">
+                          {item.title}
+                        </h3>
+                        {(item.summary || item.excerpt) && (
+                          <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-ink-muted">
+                            {item.summary || item.excerpt}
+                          </p>
+                        )}
+                      </div>
+                      <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-primary">
+                        Baca Selengkapnya <ArrowRight className="h-3.5 w-3.5" />
+                      </span>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            {/* 3 indikator titik yang merespons arah scroll dan berhenti */}
+            <div className="mt-4 flex h-6 items-center justify-center gap-3">
+              {indicatorDots.map(({ dotIndex, isHiddenWhileScrolling, isCenterActive }) => (
+                <button
+                  key={dotIndex}
+                  type="button"
+                  aria-label={
+                    dotIndex === 0
+                      ? 'Geser berita ke kiri'
+                      : dotIndex === 2
+                        ? 'Geser berita ke kanan'
+                        : 'Berita di tengah'
+                  }
+                  onClick={() => handleIndicatorClick(dotIndex)}
+                  className={`rounded-full bg-primary transition-all duration-200 ${
+                    isHiddenWhileScrolling
+                      ? 'pointer-events-none h-2 w-2 scale-0 opacity-0'
+                      : isCenterActive
+                        ? 'h-3 w-8 opacity-100'
+                        : 'h-2.5 w-2.5 opacity-60 hover:opacity-100'
+                  }`}
+                />
+              ))}
+            </div>
+          </>
         )}
 
         <NewsDetailModal
-          item={openedNews?.item}
+          open={Boolean(openedNews)}
+          news={openedNews?.item || null}
           fallbackImage={openedNews?.fallback}
           onClose={closeNews}
         />
       </section>
 
-      {/* 8. ARTIKEL TERKINI */}
-      <section
-        id="informasi-terkini"
-        className="relative mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8"
-      >
-        <div className="relative grid items-center gap-8 lg:grid-cols-12">
-          <div className="relative lg:col-span-4">
-            <div
-              aria-hidden="true"
-              className="lpk-dot-gold anim-move-a pointer-events-none absolute -top-5 left-1 z-0 h-20 w-20 rounded-full blur-lg"
-            />
-            <div
-              aria-hidden="true"
-              className="lpk-dot-amber anim-move-c pointer-events-none absolute top-9 left-28 z-0 h-16 w-16 rounded-full blur-lg"
-            />
-            <div
-              aria-hidden="true"
-              className="lpk-dot-brown anim-move-b pointer-events-none absolute -bottom-4 left-14 z-0 h-20 w-20 rounded-full blur-lg"
-            />
-
-            <div className="relative z-10">
-              <h2 className="text-2xl font-extrabold leading-snug text-ink sm:text-3xl">
-                Temukan Informasi Terkini Seputar
-                <span className="mt-0.5 block font-bold italic text-[#BF8E63]">
-                  Star Skills Innovations
-                </span>
-              </h2>
-              <p className="mt-3 text-xs leading-relaxed text-ink-muted sm:text-sm">
-                Dokumentasi uji kompetensi, liputan kerja sama industri, hingga informasi kebijakan
-                pelatihan vokasi nasional.
-              </p>
-            </div>
-          </div>
-
-          <div className="relative z-10 lg:col-span-8">
-            {activeArticles.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-border bg-surface p-8 text-center text-sm text-ink-muted">
-                Belum ada artikel terkini yang dipublikasikan.
-              </div>
-            ) : (
-              <div className="flex gap-5 overflow-x-auto pb-4 snap-x snap-mandatory scroll-smooth">
-                {activeArticles.map((art, idx) => (
-                  <article
-                    key={art.id}
-                    className="flex w-[80%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xs transition hover:-translate-y-0.5 hover:shadow-md sm:w-[46%] lg:w-[calc((100%-2.5rem)/3)]"
-                  >
-                    <div className="h-40 bg-surface-muted">
-                      <LpkImage
-                        src={art.cover_image_url}
-                        fallback={PROGRAM_FLYER_POOL[(idx + 1) % PROGRAM_FLYER_POOL.length]}
-                        alt={art.title}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    <div className="flex flex-1 flex-col p-4">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
-                        {art.category || 'Artikel'}
-                      </span>
-                      <h3 className="mt-1 line-clamp-2 text-sm font-bold text-ink">{art.title}</h3>
-                      <p className="mt-1.5 line-clamp-3 flex-1 text-xs text-ink-muted">
-                        {art.excerpt}
-                      </p>
-                      {art.external_url && (
-                        <a
-                          href={art.external_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
-                        >
-                          Selengkapnya <ArrowRight className="h-3.5 w-3.5" />
-                        </a>
-                      )}
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
-      </section>
-
-      {/* 9. TESTIMONI ALUMNI */}
+      {/* 8. TESTIMONI ALUMNI */}
       {activeTestimonials.length > 0 && (
         <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="text-center">
