@@ -1,8 +1,3 @@
-<<<<<<< HEAD
-import { useState, useEffect, useCallback } from 'react';
-=======
-import { useState, useEffect, useRef } from 'react';
->>>>>>> 6cab3ff (Update berita acara scroll dan indikator)
 import { Link, useOutletContext } from 'react-router-dom';
 import { ArrowRight, Quote, Calendar } from 'lucide-react';
 import { publicApi } from '../../api/portalApi';
@@ -69,16 +64,13 @@ export default function HomePage() {
   const [articles, setArticles] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
   const [loading, setLoading] = useState(true);
-<<<<<<< HEAD
   const [openedNews, setOpenedNews] = useState(null); // { item, fallback } berita yang sedang dibuka di pop-up
   const closeNews = useCallback(() => setOpenedNews(null), []);
-=======
   const newsTrackRef = useRef(null);
   const newsCardRefs = useRef([]);
   const [centeredNewsIdx, setCenteredNewsIdx] = useState(1);
   const [scrollProgress, setScrollProgress] = useState(0.5);
   const [activeDot, setActiveDot] = useState(1);
->>>>>>> 6cab3ff (Update berita acara scroll dan indikator)
 
   useEffect(() => {
     let active = true;
@@ -675,7 +667,6 @@ const updateCenteredNews = () => {
             Belum ada berita acara yang diterbitkan.
           </div>
         ) : (
-<<<<<<< HEAD
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {activeNews.map((item, idx) => {
               const fallback = PROGRAM_FLYER_POOL[(idx + 2) % PROGRAM_FLYER_POOL.length];
@@ -725,95 +716,6 @@ const updateCenteredNews = () => {
               );
             })}
           </div>
-=======
-          <>
-            <div
-            ref={newsTrackRef}
-            onScroll={updateCenteredNews}className="mt-10 flex items-stretch gap-6 overflow-x-auto px-2 py-5 snap-x snap-mandatory scroll-smooth [&::-webkit-scrollbar]:hidden [scrollbar-width:none]"
-            >
-              {activeNews.map((item, idx) => {
-                const isFeatured = idx === centeredNewsIdx;
-
-                return (
-                  <article
-                    key={item.id}
-                    ref={(el) => {
-                      newsCardRefs.current[idx] = el;
-                    }}
-                    className={[
-                      'flex w-[85%] shrink-0 snap-center flex-col overflow-hidden rounded-2xl border bg-surface transition-all duration-300 sm:w-[46%] lg:w-[calc((100%-3rem)/3)]',
-                      isFeatured
-                        ? 'z-10 border-primary/40 shadow-lg md:scale-[1.03]'
-                        : 'border-border shadow-xs opacity-90 md:scale-[0.97]',
-                    ].join(' ')}
-                  >
-                    <div className={isFeatured ? 'h-52 bg-surface-muted' : 'h-48 bg-surface-muted'}>
-                      <LpkImage
-                        src={item.cover_image_url}
-                        fallback={PROGRAM_FLYER_POOL[(idx + 2) % PROGRAM_FLYER_POOL.length]}
-                        alt={item.title}
-                        className="h-full w-full object-cover"
-                      />
-                    </div>
-                    <div className="flex flex-1 flex-col p-5">
-                      <div className="flex items-center justify-between gap-2 text-[11px]">
-                        <span className="font-bold uppercase tracking-wide text-primary">
-                          {item.category || 'Kegiatan'}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-ink-muted">
-                          <Calendar className="h-3 w-3" />
-                          {formatDateId(item.published_at || item.created_at)}
-                        </span>
-                      </div>
-                      <h3 className="mt-2 line-clamp-2 text-base font-bold leading-snug text-ink">
-                        {item.title}
-                      </h3>
-                      <p className="mt-2 line-clamp-3 flex-1 text-xs leading-relaxed text-ink-muted">
-                        {item.excerpt}
-                      </p>
-                      {item.external_url && (
-                        <a
-                          href={item.external_url}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline"
-                        >
-                          Baca Selengkapnya <ArrowRight className="h-3.5 w-3.5" />
-                        </a>
-                      )}
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-
-            {/* 3 Titik Navigasi (Titik Tengah Lebih Tebal) */}
-            <div className="mt-4 flex items-center justify-center gap-2.5" aria-label="Navigasi berita acara">
-              {[0, 1, 2].map((dotIdx) => {
-                const isMiddleHeavy = dotIdx === 1;
-                const isCurrent = activeDot === dotIdx;
-
-                return (
-                  <button
-                    key={dotIdx}
-                    type="button"
-                    onClick={() => handleNewsDotClick(dotIdx)}
-                    aria-label={`Geser berita ke posisi ${dotIdx + 1}`}
-                    className={[
-                      'rounded-full transition-all duration-300',
-                      isMiddleHeavy ? 'h-3 w-7' : 'h-2.5 w-2.5',
-                      isCurrent
-                        ? 'bg-primary scale-105'
-                        : isMiddleHeavy
-                          ? 'bg-primary/55 hover:bg-primary/80'
-                          : 'bg-primary/25 hover:bg-primary/50',
-                    ].join(' ')}
-                  />
-                );
-              })}
-            </div>
-          </>
->>>>>>> 6cab3ff (Update berita acara scroll dan indikator)
         )}
 
         <NewsDetailModal
