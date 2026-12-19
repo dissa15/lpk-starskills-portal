@@ -289,7 +289,7 @@ export default function HomePage() {
           ].join(' ')}
         />
 
-        <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
             <h1 className="text-3xl font-extrabold leading-tight sm:text-5xl">
               {heroLine1}
@@ -353,7 +353,7 @@ export default function HomePage() {
       {/* 2. APA ITU STAR SKILLS INNOVATIONS? */}
       <section
         id="tentang-kami"
-        className="relative mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8"
+        className="relative mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8"
       >
         <div className="grid items-center gap-12 lg:grid-cols-12">
           <div className="group relative mx-auto h-[410px] w-full max-w-lg lg:col-span-5">
@@ -460,7 +460,7 @@ export default function HomePage() {
 
       {/* 3. VISI DAN MISI */}
       <section id="visi-misi" className="relative py-16">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="relative mx-auto w-full max-w-xs lg:col-span-5">
             <img
               src={gear3d}
@@ -515,7 +515,7 @@ export default function HomePage() {
       {/* 4. PITA STATISTIK COKLAT */}
       <section className="relative z-10 bg-primary py-9 text-white">
         <div
-          className={`relative z-30 mx-auto grid max-w-6xl gap-x-6 gap-y-6 px-4 text-center sm:px-6 lg:px-8 ${
+          className={`relative z-30 mx-auto grid max-w-7xl gap-x-6 gap-y-6 px-4 text-center sm:px-6 lg:px-8 ${
             ribbonStats.length === 3
               ? 'grid-cols-3'
               : 'grid-cols-2 sm:grid-cols-[repeat(4,minmax(0,1fr))]'
@@ -533,12 +533,12 @@ export default function HomePage() {
       </section>
 
       {/* 5. TREN SISWA */}
-      <section id="tren-peserta" className="mx-auto max-w-6xl px-4 py-16 sm:px-6 lg:px-8">
+      <section id="tren-peserta" className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <ParticipantTrendChart />
       </section>
 
       {/* 6. 6 PROGRAM UNGGULAN */}
-      <section id="program-unggulan" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-14 sm:px-6 lg:px-8">
+      <section id="program-unggulan" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-14 sm:px-6 lg:px-8">
         <div className="text-center">
           <h2 className="text-2xl font-extrabold uppercase text-ink sm:text-3xl">
             {programSectionHeading}
@@ -616,7 +616,7 @@ export default function HomePage() {
       </section>
 
       {/* 7. BERITA ACARA TERBARU */}
-      <section id="berita-acara" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-14 sm:px-6 lg:px-8">
+      <section id="berita-acara" className="mx-auto max-w-7xl scroll-mt-24 px-4 py-14 sm:px-6 lg:px-8">
         <div className="text-center">
           <h2 className="text-2xl font-extrabold uppercase text-ink sm:text-3xl">
             BERITA ACARA TERBARU
@@ -713,7 +713,7 @@ export default function HomePage() {
       {/* 8. ARTIKEL TERKINI (Kosong bila belum diisi Admin) */}
       <section
         id="informasi-terkini"
-        className="relative mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8"
+        className="relative mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8"
       >
         <div className="relative grid items-center gap-8 lg:grid-cols-12">
           {/* Kolom kiri: Teks + 3 bola blur aktif sedikit lebih besar & 20% lebih jelas */}
@@ -796,7 +796,7 @@ export default function HomePage() {
       {activeTestimonials.length > 0 && (
         <section id="testimoni" className="scroll-mt-[100px] overflow-hidden bg-cream pt-[64px] pb-[72px]">
           {/* scroll-mt: tinggi navbar (top 20px + 56px) + 24px */}
-          <div className="mx-auto max-w-6xl px-[16px] text-center sm:px-[24px] lg:px-[32px]">
+          <div className="mx-auto max-w-7xl px-[16px] text-center sm:px-[24px] lg:px-[32px]">
             <span className="inline-block rounded-full bg-surface-muted px-[16px] py-[6px] text-[13px] font-bold tracking-[.06em] text-primary uppercase">
               Testimoni
             </span>
