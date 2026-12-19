@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { Pencil, Trash2 } from 'lucide-react';
+import { Pencil, Trash2 } from '../../components/admin/DuoIcons';
 import ConfirmModal from '../../components/admin/ConfirmModal';
 import MediaDropzone from '../../components/admin/MediaDropzone';
 import { StatusBadge } from '../../components/admin/StatusBadge';
@@ -204,7 +204,7 @@ export default function AdminTestimonialsPage() {
               <div className="col-span-2 text-right">Aksi</div>
             </div>
 
-            <div className="divide-y divide-border/60">
+            <div className="divide-y divide-border">
               {filteredItems.map((item) => (
                 <div
                   key={item.id}
@@ -244,7 +244,7 @@ export default function AdminTestimonialsPage() {
                       type="button"
                       onClick={() => startEdit(item)}
                       aria-label={`Edit testimoni ${item.alumni_name}`}
-                      className="flex h-8 w-8 items-center justify-center rounded-xl border border-border bg-surface text-ink transition hover:border-primary hover:bg-surface-muted"
+                      className="btn-soft flex h-8 w-8 items-center justify-center rounded-xl"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -252,7 +252,7 @@ export default function AdminTestimonialsPage() {
                       type="button"
                       onClick={() => setDeleteTarget(item)}
                       aria-label={`Hapus testimoni ${item.alumni_name}`}
-                      className="flex h-8 w-8 items-center justify-center rounded-xl border border-border bg-surface text-danger transition hover:border-danger/40 hover:bg-danger-bg"
+                      className="btn-danger flex h-8 w-8 items-center justify-center rounded-xl"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -373,7 +373,7 @@ export default function AdminTestimonialsPage() {
             <button
               type="submit"
               disabled={saving}
-              className="w-full rounded-full bg-primary py-2.5 text-xs font-semibold text-white transition hover:bg-primary-dark disabled:opacity-60"
+              className="btn-primary w-full rounded-full py-2.5 text-xs font-semibold disabled:opacity-60"
             >
               {saving
                 ? 'Menyimpan...'

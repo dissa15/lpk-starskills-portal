@@ -35,7 +35,7 @@ export function StatusBadge({ status }) {
 export function CategoryBadge({ label }) {
   if (!label) return null;
   return (
-    <span className="inline-flex items-center rounded-full bg-warning-bg px-3 py-1 text-xs font-semibold text-primary-dark">
+    <span className="inline-flex items-center rounded-full bg-surface-muted px-3 py-1 text-xs font-semibold text-(--badge-cat-text)">
       {label}
     </span>
   );

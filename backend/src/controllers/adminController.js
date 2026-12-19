@@ -285,12 +285,22 @@ async function updateSettingsAdmin(req, res) {
     }
 
     const entries = Object.entries(settings);
+    const invalidKey = entries.find(([key]) => !/^[a-z0-9_]{1,100}$/.test(key));
+    if (invalidKey) {
+      return res.status(400).json({
+        status: 'error',
+        message: `Kunci pengaturan tidak valid: ${invalidKey[0]}`,
+      });
+    }
+
+    // Upsert: kunci yang belum ada (mis. home_statistik) dibuat, yang sudah ada diperbarui
     for (const [key, value] of entries) {
+      const groupName = /^(home_|hero_)/.test(key) ? 'home' : 'general';
       await pool.query(
-        `UPDATE site_settings
-         SET setting_value = ?, updated_by = ?
-         WHERE setting_key = ?`,
-        [String(value), req.user.id, key]
+        `INSERT INTO site_settings (setting_key, setting_value, group_name, updated_by)
+         VALUES (?, ?, ?, ?)
+         ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_by = VALUES(updated_by)`,
+        [key, String(value), groupName, req.user.id]
       );
     }
 

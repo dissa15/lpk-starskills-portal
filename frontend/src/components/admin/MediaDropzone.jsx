@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Trash2, Upload } from 'lucide-react';
+import { Trash2, Upload } from './DuoIcons';
 import { uploadAdminImage } from '../../services/adminUploadService';
 import { validateImageFile } from '../../utils/validation';
 import MediaPreview from './MediaPreview';
@@ -107,7 +107,7 @@ export default function MediaDropzone({
                 onClick={handleRemove}
                 title="Hapus gambar"
                 aria-label="Hapus gambar"
-                className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-white shadow hover:bg-danger/90"
+                className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-on-danger shadow hover:bg-danger/90"
               >
                 <Trash2 className="h-3 w-3" />
               </button>
@@ -166,7 +166,7 @@ export default function MediaDropzone({
               <button
                 type="button"
                 onClick={handleRemove}
-                className="rounded-full border border-border bg-surface p-2 text-danger transition hover:bg-danger-bg"
+                className="btn-danger rounded-full p-2"
                 title="Hapus foto"
                 aria-label="Hapus foto"
               >
@@ -229,7 +229,7 @@ export default function MediaDropzone({
               <button
                 type="button"
                 onClick={handleRemove}
-                className="inline-flex items-center gap-1.5 rounded-full border border-danger/30 bg-surface px-3 py-1.5 text-xs font-semibold text-danger transition hover:bg-danger-bg"
+                className="btn-danger inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold"
               >
                 <Trash2 className="h-3.5 w-3.5" />
                 Hapus

@@ -1,4 +1,4 @@
-import { Image as ImageIcon } from 'lucide-react';
+import { Image as ImageIcon } from './DuoIcons';
 import { useMediaUrl } from '../../hooks/useMediaUrl';
 
 export default function MediaPreview({

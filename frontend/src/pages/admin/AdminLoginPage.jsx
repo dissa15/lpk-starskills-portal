@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Lock, Mail } from 'lucide-react';
+import { ArrowLeft, Lock, Mail } from '../../components/admin/DuoIcons';
 import { loginAdmin } from '../../services/adminAuthService';
 import logoSsi from '../../assets/lpk/logo-ssi-mark.png';
 import { isRequired } from '../../utils/validation';

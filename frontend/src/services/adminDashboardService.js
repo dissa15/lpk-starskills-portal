@@ -1,15 +1,19 @@
 import api from '../api/axiosInstance';
 import { hasBackendToken } from './adminAuthService';
 import { readDemoStore } from './adminStorage';
+import { getHomeSettings } from './adminHomeService';
+import { applyAutoStats, countActivePartners, countPublishedPrograms } from '../utils/homeStats';
 
 export async function getDashboardData() {
   if (hasBackendToken()) {
-    const [summaryRes, programsRes, newsRes, testiRes, docsRes] = await Promise.all([
+    const [summaryRes, programsRes, newsRes, testiRes, docsRes, partnersRes, homeRes] = await Promise.all([
       api.get('/admin/dashboard'),
       api.get('/admin/programs'),
       api.get('/admin/news'),
       api.get('/admin/testimonials'),
       api.get('/admin/documentations'),
+      api.get('/admin/partners').catch(() => null),
+      getHomeSettings().catch(() => null),
     ]);
 
     const summary = summaryRes.data?.data || {};
@@ -29,7 +33,16 @@ export async function getDashboardData() {
         gallery: docs.length,
       },
       recentNews: beritaItems.slice(0, 3),
-      homeStats: demo.home.statistik,
+      // Program Pelatihan & Mitra Disnaker dihitung langsung dari data (sama dengan website publik)
+      homeStats: applyAutoStats(
+        Array.isArray(homeRes?.data?.statistik) && homeRes.data.statistik.length > 0
+          ? homeRes.data.statistik
+          : demo.home.statistik,
+        {
+          programs: countPublishedPrograms(programs),
+          partners: Array.isArray(partnersRes?.data?.data) ? countActivePartners(partnersRes.data.data) : null,
+        }
+      ),
       searchIndex: {
         programs,
         news: beritaItems,
@@ -49,7 +62,10 @@ export async function getDashboardData() {
       gallery: demo.profile.foto_profil.length || demo.galleryCount || 0,
     },
     recentNews: demo.news.slice(0, 3),
-    homeStats: demo.home.statistik,
+    homeStats: applyAutoStats(demo.home.statistik, {
+      programs: countPublishedPrograms(demo.programs),
+      partners: countActivePartners(demo.partners),
+    }),
     searchIndex: {
       programs: demo.programs,
       news: demo.news,

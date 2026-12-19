@@ -182,7 +182,7 @@ export default function AdminContactPage() {
         <button
           type="submit"
           disabled={saving}
-          className="mt-4 w-full rounded-full bg-primary py-2.5 text-xs font-semibold text-white transition hover:bg-primary-dark disabled:opacity-60"
+          className="btn-primary mt-4 w-full rounded-full py-2.5 text-xs font-semibold disabled:opacity-60"
         >
           {saving ? 'Menyimpan...' : 'Simpan perubahan'}
         </button>

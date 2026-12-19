@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { ExternalLink, Plus, Trash2 } from 'lucide-react';
+import { ExternalLink, Plus, Trash2 } from '../../components/admin/DuoIcons';
 import ConfirmModal from '../../components/admin/ConfirmModal';
 import AdminErrorState from '../../components/admin/AdminErrorState';
 import MediaDropzone from '../../components/admin/MediaDropzone';
@@ -317,7 +317,7 @@ export default function AdminProfilePage() {
                           type="button"
                           onClick={() => handleRemoveGalleryPhoto(item.id)}
                           aria-label="Hapus foto galeri"
-                          className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-white shadow hover:bg-danger/90"
+                          className="absolute -top-1.5 -right-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-on-danger shadow hover:bg-danger/90"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
@@ -400,7 +400,7 @@ export default function AdminProfilePage() {
                       className="rounded-2xl border border-border bg-surface-subtle p-4"
                     >
                       <div className="flex items-start gap-3">
-                        <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
+                        <span className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-on-primary">
                           {idx + 1}
                         </span>
                         <div className="min-w-0 flex-1 space-y-3">
@@ -413,7 +413,7 @@ export default function AdminProfilePage() {
                                 type="button"
                                 onClick={() => handleDeleteMission(misi.id)}
                                 aria-label={`Hapus misi ${idx + 1}`}
-                                className="rounded-lg border border-border bg-surface p-1.5 text-danger transition hover:bg-danger-bg"
+                                className="btn-danger rounded-lg p-1.5"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
                               </button>
@@ -449,7 +449,7 @@ export default function AdminProfilePage() {
                 <button
                   type="button"
                   onClick={handleAddMission}
-                  className="mt-4 inline-flex items-center gap-2 rounded-full border border-primary/50 bg-surface px-4 py-2 text-xs font-semibold text-ink transition hover:bg-surface-muted"
+                  className="btn-secondary mt-4 inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-semibold"
                 >
                   <Plus className="h-3.5 w-3.5 text-primary" />
                   Tambah misi
@@ -472,7 +472,7 @@ export default function AdminProfilePage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full rounded-full bg-primary py-2.5 text-xs font-semibold text-white transition hover:bg-primary-dark disabled:opacity-60"
+                className="btn-primary w-full rounded-full py-2.5 text-xs font-semibold disabled:opacity-60"
               >
                 {saving ? 'Menyimpan...' : 'Simpan perubahan'}
               </button>
@@ -480,7 +480,7 @@ export default function AdminProfilePage() {
                 href="/#tentang-kami"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-primary/50 bg-surface py-2.5 text-xs font-semibold text-ink transition hover:bg-surface-muted"
+                className="btn-secondary flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-xs font-semibold"
               >
                 <ExternalLink className="h-3.5 w-3.5 text-primary" />
                 <span>Lihat di website</span>

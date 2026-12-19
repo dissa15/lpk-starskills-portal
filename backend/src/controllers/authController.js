@@ -103,4 +103,59 @@ async function getMe(req, res) {
   }
 }
 
-module.exports = { login, getMe };
+// Endpoint memperbarui akun admin yang sedang login (PUT /api/v1/auth/me)
+// Wajib kata sandi saat ini; kata sandi baru opsional (min. 8 karakter)
+async function updateMe(req, res) {
+  try {
+    const name = String(req.body.name || '').trim();
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const currentPassword = String(req.body.current_password || '');
+    const newPassword = String(req.body.new_password || '');
+
+    if (!name || name.length > 150) {
+      return res.status(400).json({ status: 'error', message: 'Nama wajib diisi (maks. 150 karakter).' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 150) {
+      return res.status(400).json({ status: 'error', message: 'Format email tidak valid.' });
+    }
+    if (!currentPassword) {
+      return res.status(400).json({ status: 'error', message: 'Masukkan kata sandi saat ini untuk menyimpan perubahan.' });
+    }
+    if (newPassword && newPassword.length < 8) {
+      return res.status(400).json({ status: 'error', message: 'Kata sandi baru minimal 8 karakter.' });
+    }
+
+    const [rows] = await pool.query('SELECT id, password_hash FROM users WHERE id = ? LIMIT 1', [req.user.id]);
+    if (rows.length === 0) {
+      return res.status(404).json({ status: 'error', message: 'Data pengguna tidak ditemukan.' });
+    }
+    const isPasswordMatch = await bcrypt.compare(currentPassword, rows[0].password_hash);
+    if (!isPasswordMatch) {
+      // 400 (bukan 401) agar interceptor frontend tidak menganggap sesi kedaluwarsa
+      return res.status(400).json({ status: 'error', message: 'Kata sandi saat ini salah.' });
+    }
+
+    const [dupes] = await pool.query('SELECT id FROM users WHERE email = ? AND id <> ? LIMIT 1', [email, req.user.id]);
+    if (dupes.length > 0) {
+      return res.status(409).json({ status: 'error', message: 'Email sudah dipakai akun lain.' });
+    }
+
+    if (newPassword) {
+      const passwordHash = await bcrypt.hash(newPassword, 10);
+      await pool.query('UPDATE users SET name = ?, email = ?, password_hash = ? WHERE id = ?', [name, email, passwordHash, req.user.id]);
+    } else {
+      await pool.query('UPDATE users SET name = ?, email = ? WHERE id = ?', [name, email, req.user.id]);
+    }
+
+    const [updated] = await pool.query(
+      'SELECT id, name, email, role, is_active, created_at FROM users WHERE id = ? LIMIT 1',
+      [req.user.id]
+    );
+    return res.json({ status: 'success', message: 'Akun admin berhasil diperbarui.', data: updated[0] });
+  } catch (error) {
+    console.error('Error pada authController.updateMe:', error);
+    return res.status(500).json({ status: 'error', message: 'Gagal memperbarui akun admin.' });
+  }
+}
+
+module.exports = { login, getMe, updateMe };

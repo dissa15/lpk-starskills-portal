@@ -8,7 +8,7 @@ import {
   ListOrdered,
   Quote,
   Underline,
-} from 'lucide-react';
+} from './DuoIcons';
 import { uploadAdminImage } from '../../services/adminUploadService';
 import { isValidExternalUrl, validateImageFile } from '../../utils/validation';
 
@@ -167,7 +167,7 @@ export default function RichTextEditor({
   const toolBtnClass = (active) =>
     `flex h-8 w-8 items-center justify-center rounded-lg text-sm transition ${
       active
-        ? 'bg-primary text-white shadow-xs'
+        ? 'bg-primary text-on-primary shadow-xs'
         : 'text-ink hover:bg-surface-muted'
     }`;
 
@@ -293,7 +293,7 @@ export default function RichTextEditor({
               <div className="flex items-center gap-1.5">
                 <button
                   type="submit"
-                  className="rounded-lg bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-dark"
+                  className="btn-primary rounded-lg px-3 py-1.5 text-xs font-semibold"
                 >
                   Pasang
                 </button>

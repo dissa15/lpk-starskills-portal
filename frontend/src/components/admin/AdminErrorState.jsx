@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { AlertTriangle, RefreshCw } from 'lucide-react';
+import { AlertTriangle, RefreshCw } from './DuoIcons';
 
 export default function AdminErrorState({ message, onRetry }) {
   return (
@@ -17,7 +17,7 @@ export default function AdminErrorState({ message, onRetry }) {
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-xs font-semibold text-white transition hover:bg-primary-dark"
+            className="btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-semibold"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             Coba Lagi
@@ -25,7 +25,7 @@ export default function AdminErrorState({ message, onRetry }) {
         )}
         <Link
           to="/admin/login"
-          className="rounded-full border border-border px-5 py-2 text-xs font-semibold text-ink transition hover:bg-surface-muted"
+          className="btn-secondary rounded-full px-5 py-2 text-xs font-semibold"
         >
           Ke Halaman Login
         </Link>

@@ -267,7 +267,7 @@ export default function AdminNewsFormPage() {
                   type="button"
                   disabled={saving}
                   onClick={() => handleSave('published')}
-                  className="w-full rounded-full bg-primary py-2.5 text-xs font-semibold text-white transition hover:bg-primary-dark disabled:opacity-60"
+                  className="btn-primary w-full rounded-full py-2.5 text-xs font-semibold disabled:opacity-60"
                 >
                   {saving ? 'Menyimpan...' : 'Terbitkan'}
                 </button>
@@ -275,7 +275,7 @@ export default function AdminNewsFormPage() {
                   type="button"
                   disabled={saving}
                   onClick={() => handleSave('draft')}
-                  className="w-full rounded-full border border-primary/50 bg-surface py-2.5 text-xs font-semibold text-ink transition hover:bg-surface-muted disabled:opacity-60"
+                  className="btn-secondary w-full rounded-full py-2.5 text-xs font-semibold disabled:opacity-60"
                 >
                   Simpan sebagai draf
                 </button>

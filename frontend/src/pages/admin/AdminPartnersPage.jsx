@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { ExternalLink, Pencil, Trash2 } from 'lucide-react';
+import { ExternalLink, Pencil, Trash2 } from '../../components/admin/DuoIcons';
 import ConfirmModal from '../../components/admin/ConfirmModal';
 import MediaDropzone from '../../components/admin/MediaDropzone';
 import MediaPreview from '../../components/admin/MediaPreview';
@@ -144,7 +144,7 @@ export default function AdminPartnersPage() {
         ) : items.length === 0 ? (
           <p className="py-12 text-center text-sm text-ink-muted">Belum ada data mitra.</p>
         ) : (
-          <div className="mt-4 divide-y divide-border/60">
+          <div className="mt-4 divide-y divide-border">
             {items.map((item) => (
               <div key={item.id} className="flex items-center justify-between gap-4 py-3.5">
                 <div className="flex min-w-0 items-center gap-3.5">
@@ -152,7 +152,7 @@ export default function AdminPartnersPage() {
                     src={item.logo_url === '/favicon.svg' ? '' : item.logo_url}
                     alt={item.name}
                     fit="contain"
-                    surfaceClassName="bg-[#17120E] p-1.5"
+                    surfaceClassName="bg-espresso p-1.5"
                     className="h-12 w-16 shrink-0 rounded-xl"
                   />
                   <div className="min-w-0">
@@ -177,7 +177,7 @@ export default function AdminPartnersPage() {
                     type="button"
                     onClick={() => startEdit(item)}
                     aria-label={`Edit ${item.name}`}
-                    className="flex h-8 w-8 items-center justify-center rounded-xl border border-border bg-surface text-ink hover:bg-surface-muted"
+                    className="btn-soft flex h-8 w-8 items-center justify-center rounded-xl"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
@@ -185,7 +185,7 @@ export default function AdminPartnersPage() {
                     type="button"
                     onClick={() => setDeleteTarget(item)}
                     aria-label={`Hapus ${item.name}`}
-                    className="flex h-8 w-8 items-center justify-center rounded-xl border border-border bg-surface text-danger hover:bg-danger-bg"
+                    className="btn-danger flex h-8 w-8 items-center justify-center rounded-xl"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
@@ -255,7 +255,7 @@ export default function AdminPartnersPage() {
               allowSvg
               maxSizeMB={5}
               previewFit="contain"
-              previewSurfaceClassName="bg-[#17120E] p-1.5"
+              previewSurfaceClassName="bg-espresso p-1.5"
               transformFile={autoRemoveBg ? removeLogoBackground : undefined}
               onUploadingChange={setUploadingLogo}
               helperText="JPG, PNG, WEBP, atau SVG (maks 5 MB)"
@@ -288,7 +288,7 @@ export default function AdminPartnersPage() {
           <button
             type="submit"
             disabled={saving || uploadingLogo}
-            className="w-full rounded-full bg-primary py-2.5 text-xs font-semibold text-white transition hover:bg-primary-dark disabled:opacity-60"
+            className="btn-primary w-full rounded-full py-2.5 text-xs font-semibold disabled:opacity-60"
           >
             {uploadingLogo
               ? 'Memproses logo...'

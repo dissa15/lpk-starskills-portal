@@ -30,7 +30,7 @@ export const DS_INTEREST_OPTIONS = [
 
 export const DEFAULT_DS_CONFIG = {
   subtitle:
-    'Lengkapi data diri, profil gaya kerja, dan unggah CV PDF kamu agar sistem AI & Machine Learning kami merekomendasikan 3 jurusan paling cocok.',
+    'Isi data singkat, jawab 4 pertanyaan gaya kerja, dan unggah CV kamu. Kami akan menyarankan 3 jurusan yang paling cocok.',
   pakai_llm_default: false,
   allow_user_llm_toggle: true,
   dimensions: [
