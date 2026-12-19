@@ -1,10 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
-  FileText,
+  Check,
+  ChevronDown,
   Loader2,
+  RefreshCw,
   RotateCcw,
   Sparkles,
   Trash2,
@@ -17,6 +20,36 @@ import {
   getDsRecommendationConfig,
   predictProgramRecommendation,
 } from '../../services/dsRecommendationService';
+import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
+import ConfirmModal from '../../components/admin/ConfirmModal';
+import { RETURN_TO_HERO_KEY } from '../../utils/returnToHero';
+
+const MIN_AGE = 15;
+const MAX_AGE = 60;
+const MAX_CV_BYTES = 5 * 1024 * 1024;
+
+const STEPS = [
+  { id: 'langkah-profil', label: 'Profil' },
+  { id: 'langkah-gaya-kerja', label: 'Gaya Kerja' },
+  { id: 'langkah-cv', label: 'Unggah CV' },
+];
+
+// Emoji kecil di kedua ujung tiap slider (kunci = dimension.key)
+const SLIDER_EMOJI = {
+  introversionScore: ['🗣️', '🎧'],
+  sensingScore: ['💡', '🔧'],
+  thinkingScore: ['🤝', '🧠'],
+  judgingScore: ['🌊', '📋'],
+};
+
+const GENDER_OPTIONS = [
+  { value: 'Male', label: 'Laki-laki' },
+  { value: 'Female', label: 'Perempuan' },
+];
+const EDUCATION_OPTIONS = [
+  { value: '0', label: 'SMA / SMK / Diploma / Sarjana (S1)' },
+  { value: '1', label: 'Pascasarjana (S2 / S3)' },
+];
 
 function findMatchedProgramSlug(dsProgramName, activePrograms) {
   if (!dsProgramName || !Array.isArray(activePrograms) || activePrograms.length === 0) {
@@ -33,26 +66,157 @@ function findMatchedProgramSlug(dsProgramName, activePrograms) {
   return match ? `/programs/${match.slug}` : null;
 }
 
+function formatFileSize(bytes) {
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1).replace('.', ',')} MB`;
+}
+
+function ageError(age) {
+  if (age === '') return 'Isi usia kamu.';
+  const num = Number(age);
+  if (!Number.isInteger(num)) return 'Usia harus berupa angka bulat.';
+  if (num < MIN_AGE || num > MAX_AGE) return `Usia harus antara ${MIN_AGE} dan ${MAX_AGE} tahun.`;
+  return '';
+}
+
+const fieldClass = (invalid) =>
+  `h-11 w-full rounded-xl border bg-surface px-4 text-sm text-ink outline-none transition placeholder:text-ink-muted/60 focus:border-primary focus:ring-2 focus:ring-primary/15 ${
+    invalid ? 'border-danger' : 'border-border'
+  }`;
+
+function FieldError({ children }) {
+  if (!children) return null;
+  return <p className="mt-1.5 text-[11px] font-medium text-danger">{children}</p>;
+}
+
+function SelectField({ id, label, value, onChange, placeholder, options, error, fieldRef }) {
+  return (
+    <div>
+      <label htmlFor={id} className="block text-xs font-semibold text-ink">
+        {label}
+      </label>
+      <div className="relative mt-1.5">
+        <select
+          ref={fieldRef}
+          id={id}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          aria-invalid={Boolean(error)}
+          className={`${fieldClass(Boolean(error))} cursor-pointer appearance-none pr-10 ${
+            value === '' ? 'text-ink-muted/70' : ''
+          }`}
+        >
+          <option value="" disabled>
+            {placeholder}
+          </option>
+          {options.map((opt) => (
+            <option key={opt.value} value={opt.value} className="text-ink">
+              {opt.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-primary" />
+      </div>
+      <FieldError>{error}</FieldError>
+    </div>
+  );
+}
+
+function SectionTitle({ number, title, description }) {
+  return (
+    <div className="flex items-start gap-3">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-white">
+        {number}
+      </span>
+      <div>
+        <h2 className="text-base font-bold text-ink">{title}</h2>
+        {description && <p className="mt-0.5 text-xs text-ink-muted">{description}</p>}
+      </div>
+    </div>
+  );
+}
+
+function Stepper({ steps, currentIdx, complete, onStepClick }) {
+  return (
+    <ol className="flex items-start">
+      {steps.map((step, idx) => {
+        const done = complete[idx];
+        const active = done || idx === currentIdx;
+        return (
+          <li key={step.id} className={`flex items-start ${idx < steps.length - 1 ? 'flex-1' : ''}`}>
+            <button
+              type="button"
+              onClick={() => onStepClick(idx)}
+              className="group flex w-16 shrink-0 cursor-pointer flex-col items-center gap-1.5 sm:w-24"
+              aria-current={idx === currentIdx ? 'step' : undefined}
+            >
+              <span
+                className={`flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-bold transition-colors duration-300 ${
+                  active
+                    ? 'border-primary bg-primary text-white'
+                    : 'border-stone-300 bg-surface text-stone-400 group-hover:border-stone-400'
+                }`}
+              >
+                {done ? <Check className="h-4 w-4" strokeWidth={3} /> : idx + 1}
+              </span>
+              <span
+                className={`text-center text-[11px] leading-tight font-semibold transition-colors duration-300 sm:text-xs ${
+                  active ? 'text-primary-dark' : 'text-stone-400'
+                }`}
+              >
+                {step.label}
+              </span>
+            </button>
+            {idx < steps.length - 1 && (
+              <span className="mt-4 h-0.5 flex-1 overflow-hidden rounded-full bg-stone-200">
+                <span
+                  className={`block h-full bg-primary transition-transform duration-500 ease-out origin-left ${
+                    done ? 'scale-x-100' : 'scale-x-0'
+                  }`}
+                />
+              </span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export default function RecommendationPage() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const [config] = useState(() => getDsRecommendationConfig());
   const [activePrograms, setActivePrograms] = useState([]);
-  const [age, setAge] = useState('20');
-  const [gender, setGender] = useState('Male');
-  const [education, setEducation] = useState('0');
-  const [interest, setInterest] = useState('Technology');
+  const [age, setAge] = useState('');
+  const [ageTouched, setAgeTouched] = useState(false);
+  const [gender, setGender] = useState('');
+  const [education, setEducation] = useState('');
+  const [interest, setInterest] = useState('');
   const [scores, setScores] = useState({
     introversionScore: 5,
     sensingScore: 5,
     thinkingScore: 5,
     judgingScore: 5,
   });
+  // Slider baru dianggap terisi setelah benar-benar digeser
+  const [touchedScores, setTouchedScores] = useState({});
   const [cvFile, setCvFile] = useState(null);
+  const [cvError, setCvError] = useState('');
   const [pakaiLlm, setPakaiLlm] = useState(() => Boolean(config.pakai_llm_default));
   const [dragActive, setDragActive] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [showErrors, setShowErrors] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [result, setResult] = useState(null);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [stickyTop, setStickyTop] = useState(78);
+
   const fileInputRef = useRef(null);
+  const submittingRef = useRef(false);
+  const stepperRef = useRef(null);
+  const sectionRefs = useRef([]);
+  const fieldRefs = useRef({});
 
   useEffect(() => {
     publicApi
@@ -61,38 +225,124 @@ export default function RecommendationPage() {
       .catch(() => {});
   }, []);
 
+  // Halaman dibuka dari tengah beranda: mulai dari atas
+  useLayoutEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
+
+  // Stepper menempel tepat di bawah navbar
+  useLayoutEffect(() => {
+    const measure = () => {
+      const header = document.querySelector('header');
+      if (header) setStickyTop(header.getBoundingClientRect().height);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+
+  const dims = config.dimensions;
+  const ageMsg = ageError(age);
+  const profileComplete = !ageMsg && gender !== '' && education !== '' && interest !== '';
+  const styleComplete = dims.every((dim) => touchedScores[dim.key]);
+  const cvComplete = Boolean(cvFile);
+  const stepComplete = [profileComplete, styleComplete, cvComplete];
+
+  const hasAnyInput =
+    age !== '' ||
+    gender !== '' ||
+    education !== '' ||
+    interest !== '' ||
+    Object.keys(touchedScores).length > 0 ||
+    Boolean(cvFile);
+  const blocker = useUnsavedChanges(hasAnyInput && !result && !submitting);
+
+  // Langkah yang sedang dilihat mengikuti posisi scroll
+  useEffect(() => {
+    if (result) return undefined;
+    const onScroll = () => {
+      const offset = stickyTop + (stepperRef.current?.offsetHeight || 0) + 48;
+      let idx = 0;
+      sectionRefs.current.forEach((section, i) => {
+        if (section && section.getBoundingClientRect().top <= offset) idx = i;
+      });
+      // Sudah mentok bawah: langkah terakhir
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) {
+        idx = STEPS.length - 1;
+      }
+      setCurrentStep(idx);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [result, stickyTop]);
+
+  const scrollToElement = useCallback(
+    (el, focusEl) => {
+      if (!el) return;
+      const offset = stickyTop + (stepperRef.current?.offsetHeight || 0) + 24;
+      const top = el.getBoundingClientRect().top + window.scrollY - offset;
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+      focusEl?.focus({ preventScroll: true });
+    },
+    [stickyTop]
+  );
+
+  const goHome = () => {
+    sessionStorage.setItem(RETURN_TO_HERO_KEY, '1');
+    const cameFromHome = location.state?.from === 'home-hero' && window.history.state?.idx > 0;
+    if (cameFromHome) navigate(-1);
+    else navigate('/');
+  };
+
   const handlePickedFile = (file) => {
+    if (fileInputRef.current) fileInputRef.current.value = '';
     if (!file) return;
     const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
     if (!isPdf) {
-      setErrorMsg('File CV wajib berformat PDF (.pdf) agar dapat dibaca sistem.');
+      setCvError(`"${file.name}" bukan file PDF. Simpan atau ekspor CV kamu sebagai PDF lalu coba lagi.`);
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setErrorMsg('Ukuran file CV maksimal 5 MB.');
+    if (file.size > MAX_CV_BYTES) {
+      setCvError(
+        `Ukuran "${file.name}" ${formatFileSize(file.size)}, melebihi batas 5 MB. Kecilkan dulu ukuran PDF-nya.`
+      );
       return;
     }
-    setErrorMsg('');
+    setCvError('');
     setCvFile(file);
   };
 
+  // Daftar isian wajib sesuai urutan tampil, untuk mencari yang pertama belum diisi
+  const missingFields = [
+    ageMsg && { key: 'age', step: 0 },
+    gender === '' && { key: 'gender', step: 0 },
+    education === '' && { key: 'education', step: 0 },
+    interest === '' && { key: 'interest', step: 0 },
+    ...dims.filter((dim) => !touchedScores[dim.key]).map((dim) => ({ key: dim.key, step: 1 })),
+    !cvFile && { key: 'cv', step: 2 },
+  ].filter(Boolean);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const numAge = Number(age);
-    if (!Number.isFinite(numAge) || numAge < 15 || numAge > 70) {
-      setErrorMsg('Masukkan usia yang valid antara 15 hingga 70 tahun.');
-      return;
-    }
-    if (!cvFile) {
-      setErrorMsg('Silakan unggah file CV PDF kamu terlebih dahulu.');
+    if (submittingRef.current) return;
+
+    if (missingFields.length > 0) {
+      setShowErrors(true);
+      setAgeTouched(true);
+      setErrorMsg('');
+      const first = missingFields[0];
+      const target = fieldRefs.current[first.key];
+      scrollToElement(target?.closest('[data-field]') || target, target);
       return;
     }
 
+    submittingRef.current = true;
     setErrorMsg('');
     setSubmitting(true);
     try {
       const data = await predictProgramRecommendation({
-        age: numAge,
+        age: Number(age),
         gender,
         education: Number(education),
         introversionScore: scores.introversionScore,
@@ -108,10 +358,11 @@ export default function RecommendationPage() {
     } catch (err) {
       const detail = err?.response?.data?.detail;
       setErrorMsg(
-        detail ||
-          'Gagal menganalisis rekomendasi dari server DS. Pastikan PDF CV berisi teks (bukan scan gambar) dan coba kembali.'
+        (typeof detail === 'string' && detail) ||
+          'Gagal menganalisis rekomendasi. Pastikan PDF CV berisi teks (bukan hasil scan gambar), lalu coba lagi.'
       );
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -121,12 +372,24 @@ export default function RecommendationPage() {
     setErrorMsg('');
   };
 
+  const isIncomplete = missingFields.length > 0;
+  const fieldErr = (key) => showErrors && missingFields.some((f) => f.key === key);
+
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="text-center">
+    <div className="mx-auto max-w-4xl px-4 pt-6 pb-36 sm:px-6 sm:pt-8 sm:pb-24 lg:px-8">
+      <button
+        type="button"
+        onClick={goHome}
+        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary px-4 text-sm font-semibold text-primary transition-colors duration-200 hover:bg-primary hover:text-white focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:outline-none"
+      >
+        <ArrowLeft className="h-4 w-4" />
+        Kembali ke Beranda
+      </button>
+
+      <div className="mt-6 text-center">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-warning-bg px-3.5 py-1 text-xs font-bold text-primary">
           <Sparkles className="h-3.5 w-3.5" />
-          Sistem Rekomendasi Program AI &amp; ML
+          Rekomendasi Jurusan
         </span>
         <h1 className="mt-3 text-3xl font-extrabold text-ink sm:text-4xl">
           Temukan Jurusan yang{' '}
@@ -138,241 +401,346 @@ export default function RecommendationPage() {
       </div>
 
       {!result ? (
-        <form onSubmit={handleSubmit} className="mt-9 space-y-6">
-          {/* Bagian 1: Data Diri & Minat */}
-          <section className="rounded-2xl border border-border bg-surface p-6 shadow-xs">
-            <h2 className="text-base font-bold text-ink">1. Profil Singkat &amp; Bidang Minat</h2>
-            <p className="mt-1 text-xs text-ink-muted">
-              Digunakan oleh model klasifikasi profil untuk mencocokkan latar belakangmu.
-            </p>
-
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="ds-age" className="block text-xs font-semibold text-ink">
-                  Usia (tahun)
-                </label>
-                <input
-                  id="ds-age"
-                  type="number"
-                  min={15}
-                  max={70}
-                  step="1"
-                  required
-                  value={age}
-                  onChange={(e) => setAge(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-primary"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="ds-gender" className="block text-xs font-semibold text-ink">
-                  Jenis Kelamin
-                </label>
-                <select
-                  id="ds-gender"
-                  value={gender}
-                  onChange={(e) => setGender(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-primary"
-                >
-                  <option value="Male">Laki-laki</option>
-                  <option value="Female">Perempuan</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="ds-education" className="block text-xs font-semibold text-ink">
-                  Pendidikan Terakhir
-                </label>
-                <select
-                  id="ds-education"
-                  value={education}
-                  onChange={(e) => setEducation(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-primary"
-                >
-                  <option value="0">SMA / SMK / Diploma / Sarjana (S1)</option>
-                  <option value="1">Pascasarjana (S2 / S3)</option>
-                </select>
-              </div>
-
-              <div>
-                <label htmlFor="ds-interest" className="block text-xs font-semibold text-ink">
-                  Bidang Minat Utama
-                </label>
-                <select
-                  id="ds-interest"
-                  value={interest}
-                  onChange={(e) => setInterest(e.target.value)}
-                  className="mt-1.5 w-full rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-primary"
-                >
-                  {DS_INTEREST_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+        <form onSubmit={handleSubmit} noValidate className="mt-8">
+          <div
+            ref={stepperRef}
+            className="sticky z-30 -mx-4 bg-cream/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-2xl"
+            style={{ top: stickyTop }}
+          >
+            <div className="mx-auto max-w-md">
+              <Stepper
+                steps={STEPS}
+                currentIdx={currentStep}
+                complete={stepComplete}
+                onStepClick={(idx) => scrollToElement(sectionRefs.current[idx])}
+              />
             </div>
-          </section>
+          </div>
 
-          {/* Bagian 2: 4 Skala Kepribadian MBTI (0-10) */}
-          <section className="rounded-2xl border border-border bg-surface p-6 shadow-xs">
-            <h2 className="text-base font-bold text-ink">2. Skala Gaya Kerja &amp; Kepribadian</h2>
-            <p className="mt-1 text-xs text-ink-muted">
-              Geser setiap skala dari 0 sampai 10 sesuai kebiasaan dirimu.
-            </p>
+          <div className="mt-4 space-y-6">
+            {/* Langkah 1: Profil */}
+            <section
+              id={STEPS[0].id}
+              ref={(el) => {
+                sectionRefs.current[0] = el;
+              }}
+              className="rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6"
+            >
+              <SectionTitle
+                number={1}
+                title="Profil Singkat & Bidang Minat"
+                description="Bantu kami mengenal latar belakangmu."
+              />
 
-            <div className="mt-5 space-y-5">
-              {config.dimensions.map((dim, idx) => {
-                const val = scores[dim.key] ?? 5;
-                return (
-                  <div
-                    key={dim.key}
-                    className="rounded-xl border border-border/80 bg-surface-subtle p-4"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-xs font-bold text-ink">
-                          {idx + 1}. {dim.title}
-                        </p>
-                        <p className="mt-0.5 text-xs text-ink-muted">{dim.question}</p>
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <div data-field>
+                  <label htmlFor="ds-age" className="block text-xs font-semibold text-ink">
+                    Usia (tahun)
+                  </label>
+                  <input
+                    ref={(el) => {
+                      fieldRefs.current.age = el;
+                    }}
+                    id="ds-age"
+                    type="number"
+                    inputMode="numeric"
+                    min={MIN_AGE}
+                    max={MAX_AGE}
+                    step="1"
+                    placeholder="Contoh: 20"
+                    value={age}
+                    onChange={(e) => setAge(e.target.value)}
+                    onBlur={() => age !== '' && setAgeTouched(true)}
+                    aria-invalid={Boolean(ageTouched && ageMsg)}
+                    className={`mt-1.5 ${fieldClass(Boolean(ageTouched && ageMsg))}`}
+                  />
+                  <FieldError>{ageTouched ? ageMsg : ''}</FieldError>
+                </div>
+
+                <div data-field>
+                  <SelectField
+                    id="ds-gender"
+                    label="Jenis Kelamin"
+                    value={gender}
+                    onChange={setGender}
+                    placeholder="Pilih jenis kelamin"
+                    options={GENDER_OPTIONS}
+                    error={fieldErr('gender') ? 'Pilih jenis kelamin.' : ''}
+                    fieldRef={(el) => {
+                      fieldRefs.current.gender = el;
+                    }}
+                  />
+                </div>
+
+                <div data-field>
+                  <SelectField
+                    id="ds-education"
+                    label="Pendidikan Terakhir"
+                    value={education}
+                    onChange={setEducation}
+                    placeholder="Pilih pendidikan terakhir"
+                    options={EDUCATION_OPTIONS}
+                    error={fieldErr('education') ? 'Pilih pendidikan terakhir.' : ''}
+                    fieldRef={(el) => {
+                      fieldRefs.current.education = el;
+                    }}
+                  />
+                </div>
+
+                <div data-field>
+                  <SelectField
+                    id="ds-interest"
+                    label="Bidang Minat Utama"
+                    value={interest}
+                    onChange={setInterest}
+                    placeholder="Pilih bidang minat"
+                    options={DS_INTEREST_OPTIONS}
+                    error={fieldErr('interest') ? 'Pilih bidang minat.' : ''}
+                    fieldRef={(el) => {
+                      fieldRefs.current.interest = el;
+                    }}
+                  />
+                </div>
+              </div>
+            </section>
+
+            {/* Langkah 2: Gaya Kerja (4 skala 0-10) */}
+            <section
+              id={STEPS[1].id}
+              ref={(el) => {
+                sectionRefs.current[1] = el;
+              }}
+              className="rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6"
+            >
+              <SectionTitle
+                number={2}
+                title="Gaya Kerja"
+                description="Geser setiap skala sesuai kebiasaanmu. Tidak ada jawaban benar atau salah."
+              />
+
+              <div className="mt-3 divide-y divide-border/70">
+                {dims.map((dim, idx) => {
+                  const val = scores[dim.key] ?? 5;
+                  const touched = Boolean(touchedScores[dim.key]);
+                  const [leftEmoji, rightEmoji] = SLIDER_EMOJI[dim.key] || ['◀', '▶'];
+                  const invalid = fieldErr(dim.key);
+                  return (
+                    <div key={dim.key} data-field className="py-5 last:pb-1">
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="text-sm font-bold text-ink">
+                            {idx + 1}. {dim.title}
+                          </p>
+                          <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">
+                            {dim.question}
+                          </p>
+                        </div>
+                        {touched ? (
+                          <span className="shrink-0 rounded-full bg-primary px-3 py-1 text-xs font-bold text-white">
+                            {val} / 10
+                          </span>
+                        ) : (
+                          <span
+                            className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${
+                              invalid ? 'bg-danger-bg text-danger' : 'bg-stone-100 text-stone-500'
+                            }`}
+                          >
+                            Belum diisi
+                          </span>
+                        )}
                       </div>
-                      <span className="shrink-0 rounded-full bg-primary/15 px-3 py-1 text-xs font-extrabold text-primary-dark">
-                        {val} / 10
-                      </span>
+
+                      <input
+                        ref={(el) => {
+                          fieldRefs.current[dim.key] = el;
+                        }}
+                        type="range"
+                        min={0}
+                        max={10}
+                        step={0.5}
+                        value={val}
+                        aria-label={dim.title}
+                        aria-valuetext={touched ? `${val} dari 10` : 'Belum diisi'}
+                        data-touched={touched}
+                        style={{ '--fill': touched ? `${val * 10}%` : '0%' }}
+                        onChange={(e) => {
+                          setScores((prev) => ({ ...prev, [dim.key]: Number(e.target.value) }));
+                          setTouchedScores((prev) => ({ ...prev, [dim.key]: true }));
+                        }}
+                        className="range-lpk mt-3"
+                      />
+
+                      <div className="mt-1 flex items-start justify-between gap-4 text-[11px] leading-snug text-ink-muted">
+                        <span>
+                          <span aria-hidden="true" className="mr-1 text-sm">
+                            {leftEmoji}
+                          </span>
+                          {dim.leftLabel}
+                        </span>
+                        <span className="text-right">
+                          {dim.rightLabel}
+                          <span aria-hidden="true" className="ml-1 text-sm">
+                            {rightEmoji}
+                          </span>
+                        </span>
+                      </div>
+                      {invalid && <FieldError>Geser skala ini sesuai kebiasaanmu.</FieldError>}
                     </div>
-
-                    <input
-                      type="range"
-                      min={0}
-                      max={10}
-                      step={0.5}
-                      value={val}
-                      aria-label={dim.title}
-                      onChange={(e) =>
-                        setScores((prev) => ({ ...prev, [dim.key]: Number(e.target.value) }))
-                      }
-                      className="mt-3.5 h-2 w-full cursor-pointer accent-primary"
-                    />
-
-                    <div className="mt-1.5 flex items-center justify-between gap-4 text-[11px] text-ink-muted">
-                      <span>0 — {dim.leftLabel}</span>
-                      <span className="text-right">10 — {dim.rightLabel}</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
-
-          {/* Bagian 3: Unggah CV PDF */}
-          <section className="rounded-2xl border border-border bg-surface p-6 shadow-xs">
-            <h2 className="text-base font-bold text-ink">3. Unggah CV (Format PDF)</h2>
-            <p className="mt-1 text-xs text-ink-muted">
-              Sistem akan mengekstrak pengalaman kerja, pendidikan, dan keahlianmu dari isi CV.
-            </p>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="application/pdf,.pdf"
-              className="hidden"
-              onChange={(e) => handlePickedFile(e.target.files?.[0])}
-            />
-
-            {!cvFile ? (
-              <div
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setDragActive(true);
-                }}
-                onDragLeave={() => setDragActive(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setDragActive(false);
-                  handlePickedFile(e.dataTransfer?.files?.[0]);
-                }}
-                className={`mt-4 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center transition ${
-                  dragActive
-                    ? 'border-primary bg-warning-bg/40'
-                    : 'border-border-dashed bg-surface-subtle'
-                }`}
-              >
-                <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
-                  <Upload className="h-5 w-5" />
-                </div>
-                <p className="mt-3 text-sm font-semibold text-ink">
-                  Seret file CV PDF ke sini atau pilih dari perangkat
-                </p>
-                <p className="mt-1 text-xs text-ink-muted">
-                  Wajib PDF berbasis teks (bukan foto/scan gambar), maksimal 5 MB.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="mt-4 rounded-full border border-primary/50 bg-surface px-5 py-2 text-xs font-bold text-primary-dark transition hover:bg-surface-muted"
-                >
-                  Pilih File CV (.pdf)
-                </button>
+                  );
+                })}
               </div>
-            ) : (
-              <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-primary/30 bg-warning-bg/35 p-4">
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary text-white">
-                    <FileText className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-bold text-ink">{cvFile.name}</p>
-                    <p className="text-xs text-ink-muted">
-                      {(cvFile.size / 1024).toFixed(1)} KB • Siap dianalisis
+            </section>
+
+            {/* Langkah 3: Unggah CV */}
+            <section
+              id={STEPS[2].id}
+              ref={(el) => {
+                sectionRefs.current[2] = el;
+              }}
+              className="rounded-2xl border border-border bg-surface p-5 shadow-xs sm:p-6"
+            >
+              <SectionTitle
+                number={3}
+                title="Unggah CV (PDF)"
+                description="Kami membaca pengalaman, pendidikan, dan keahlian dari CV kamu."
+              />
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="application/pdf,.pdf"
+                className="hidden"
+                onChange={(e) => handlePickedFile(e.target.files?.[0])}
+              />
+
+              <div data-field className="mt-5">
+                {!cvFile ? (
+                  <div
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      setDragActive(true);
+                    }}
+                    onDragLeave={() => setDragActive(false)}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      setDragActive(false);
+                      handlePickedFile(e.dataTransfer?.files?.[0]);
+                    }}
+                    className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-7 text-center transition ${
+                      dragActive
+                        ? 'border-primary bg-warning-bg/40'
+                        : fieldErr('cv') || cvError
+                          ? 'border-danger/60 bg-danger-bg/40'
+                          : 'border-border-dashed bg-surface-subtle'
+                    }`}
+                  >
+                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                      <Upload className="h-5 w-5" />
+                    </div>
+                    <p className="mt-3 text-sm font-semibold text-ink">
+                      Seret file CV ke sini atau pilih dari perangkat
                     </p>
+                    <p className="mt-1 text-xs text-ink-muted">
+                      Format PDF berisi teks (bukan foto/scan), maksimal 5 MB.
+                    </p>
+                    <button
+                      ref={(el) => {
+                        fieldRefs.current.cv = el;
+                      }}
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="mt-4 min-h-11 rounded-full border border-primary px-5 text-sm font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
+                    >
+                      Pilih File CV (.pdf)
+                    </button>
                   </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCvFile(null);
-                    if (fileInputRef.current) fileInputRef.current.value = '';
-                  }}
-                  aria-label="Hapus file CV"
-                  className="rounded-xl border border-border bg-surface p-2 text-danger hover:bg-danger-bg"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
-              </div>
-            )}
+                ) : (
+                  <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-surface-subtle p-4 ring-1 ring-primary/25">
+                    <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg bg-primary text-white">
+                      <span className="text-[10px] leading-none font-extrabold tracking-wide">PDF</span>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold text-ink">{cvFile.name}</p>
+                      <p className="text-xs text-ink-muted">
+                        {formatFileSize(cvFile.size)} &bull; Siap dianalisis
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => fileInputRef.current?.click()}
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-primary px-3.5 text-xs font-semibold text-primary transition-colors hover:bg-primary hover:text-white"
+                      >
+                        <RefreshCw className="h-3.5 w-3.5" />
+                        Ganti
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCvFile(null);
+                          setCvError('');
+                        }}
+                        className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-danger/40 px-3.5 text-xs font-semibold text-danger transition-colors hover:bg-danger-bg"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Hapus
+                      </button>
+                    </div>
+                  </div>
+                )}
 
-            {config.allow_user_llm_toggle && (
-              <label className="mt-4 flex cursor-pointer items-center gap-2.5 text-xs font-medium text-ink">
-                <input
-                  type="checkbox"
-                  checked={pakaiLlm}
-                  onChange={(e) => setPakaiLlm(e.target.checked)}
-                  className="h-4 w-4 rounded accent-primary"
-                />
-                <span>
-                  Gunakan analisis CV mendalam berbasis AI LLM (butuh beberapa detik lebih lama)
-                </span>
-              </label>
-            )}
-          </section>
+                {cvError ? (
+                  <p role="alert" className="mt-2 flex items-start gap-1.5 text-xs font-medium text-danger">
+                    <AlertCircle className="mt-px h-3.5 w-3.5 shrink-0" />
+                    {cvError}
+                  </p>
+                ) : (
+                  fieldErr('cv') && <FieldError>Unggah CV kamu dalam format PDF.</FieldError>
+                )}
+              </div>
+
+              {config.allow_user_llm_toggle && (
+                <label className="mt-4 flex min-h-11 cursor-pointer items-center gap-2.5 text-xs font-medium text-ink">
+                  <input
+                    type="checkbox"
+                    checked={pakaiLlm}
+                    onChange={(e) => setPakaiLlm(e.target.checked)}
+                    className="h-4 w-4 rounded accent-primary"
+                  />
+                  <span>Analisis CV lebih detail (proses sedikit lebih lama)</span>
+                </label>
+              )}
+            </section>
+          </div>
 
           {errorMsg && (
-            <div className="flex items-start gap-2.5 rounded-2xl border border-danger/30 bg-danger-bg px-4 py-3 text-xs font-medium text-danger">
+            <div
+              role="alert"
+              className="mt-6 flex items-start gap-2.5 rounded-2xl border border-danger/30 bg-danger-bg px-4 py-3 text-xs font-medium text-danger"
+            >
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
 
-          <div className="flex justify-center pt-1">
+          <div className="mt-8 flex flex-col items-center gap-2">
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3.5 text-sm font-bold text-white shadow-md transition hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
+              aria-disabled={isIncomplete || submitting}
+              aria-busy={submitting}
+              className={`inline-flex min-h-12 items-center gap-2 rounded-full px-8 text-sm font-bold text-white shadow-md transition ${
+                submitting
+                  ? 'cursor-wait bg-primary/80'
+                  : isIncomplete
+                    ? 'bg-primary/45 hover:bg-primary/55'
+                    : 'bg-primary hover:bg-primary-dark'
+              }`}
             >
               {submitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Menganalisis Profil &amp; CV...
+                  Sedang menganalisis...
                 </>
               ) : (
                 <>
@@ -381,6 +749,11 @@ export default function RecommendationPage() {
                 </>
               )}
             </button>
+            {isIncomplete && !submitting && (
+              <p className="text-center text-xs text-ink-muted">
+                Lengkapi {missingFields.length} isian lagi untuk mendapatkan rekomendasi.
+              </p>
+            )}
           </div>
         </form>
       ) : (
@@ -493,6 +866,20 @@ export default function RecommendationPage() {
           </div>
         </div>
       )}
+
+      <ConfirmModal
+        open={blocker.state === 'blocked'}
+        title="Keluar dari halaman ini?"
+        message="Isian rekomendasi yang sudah kamu isi akan hilang jika keluar sekarang."
+        confirmLabel="Ya, keluar"
+        cancelLabel="Lanjut mengisi"
+        danger={false}
+        onConfirm={() => blocker.proceed()}
+        onCancel={() => {
+          sessionStorage.removeItem(RETURN_TO_HERO_KEY);
+          blocker.reset();
+        }}
+      />
     </div>
   );
 }

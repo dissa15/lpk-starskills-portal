@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { AlertTriangle, X } from 'lucide-react';
+import { AlertTriangle, X } from './DuoIcons';
 
 export default function ConfirmModal({
   open,
@@ -27,7 +27,7 @@ export default function ConfirmModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-espresso/50 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-(--backdrop) p-4 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="confirm-modal-title"
@@ -64,7 +64,7 @@ export default function ConfirmModal({
             type="button"
             onClick={onCancel}
             disabled={loading}
-            className="rounded-full border border-border px-4 py-2 text-xs font-semibold text-ink transition hover:bg-surface-muted disabled:opacity-50"
+            className="btn-secondary rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-50"
           >
             {cancelLabel}
           </button>
@@ -72,10 +72,8 @@ export default function ConfirmModal({
             type="button"
             onClick={onConfirm}
             disabled={loading}
-            className={`rounded-full px-5 py-2 text-xs font-semibold text-white transition disabled:opacity-50 ${
-              danger
-                ? 'bg-danger hover:bg-danger/90'
-                : 'bg-primary hover:bg-primary-dark'
+            className={`rounded-full px-5 py-2 text-xs font-semibold disabled:opacity-50 ${
+              danger ? 'btn-danger' : 'btn-primary'
             }`}
           >
             {loading ? 'Memproses...' : confirmLabel}

@@ -1,14 +1,23 @@
 import { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink } from '../../components/admin/DuoIcons';
 import ConfirmModal from '../../components/admin/ConfirmModal';
 import AdminErrorState from '../../components/admin/AdminErrorState';
 import MediaDropzone from '../../components/admin/MediaDropzone';
 import { useMediaUrl } from '../../hooks/useMediaUrl';
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import { getHomeSettings, saveHomeSettings } from '../../services/adminHomeService';
+import { getProgramsData } from '../../services/adminProgramService';
+import { getPartners } from '../../services/adminPartnerService';
 import { formatDateTimeId } from '../../utils/formatters';
 import { isRequired, isValidUrlOrPath } from '../../utils/validation';
+import {
+  applyAutoStats,
+  autoStatKind,
+  countActivePartners,
+  countPublishedPrograms,
+  normalizeStatValue,
+} from '../../utils/homeStats';
 
 const DEFAULT_STATISTIK = [
   { id: 's1', value: '2', label: 'Program Pelatihan' },
@@ -25,6 +34,25 @@ export default function AdminHomePage() {
   const [saving, setSaving] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+  // Angka otomatis: jumlah program terbit & mitra aktif (null = belum/ gagal dimuat)
+  const [autoCounts, setAutoCounts] = useState({ programs: null, partners: null });
+
+  useEffect(() => {
+    let active = true;
+    getProgramsData()
+      .then((res) => {
+        if (active) setAutoCounts((prev) => ({ ...prev, programs: countPublishedPrograms(res.items) }));
+      })
+      .catch(() => {});
+    getPartners()
+      .then((res) => {
+        if (active) setAutoCounts((prev) => ({ ...prev, partners: countActivePartners(res.items) }));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [reloadKey]);
 
   useEffect(() => {
     let active = true;
@@ -122,9 +150,13 @@ export default function AdminHomePage() {
 
     setSaving(true);
     try {
+      // Nilai otomatis ikut disimpan agar data beranda selalu sama dengan jumlah sebenarnya
       const payload = {
         ...form,
-        statistik: form.statistik,
+        statistik: applyAutoStats(form.statistik, autoCounts).map((stat) => ({
+          ...stat,
+          value: normalizeStatValue(stat.value), // "1650" disimpan sebagai 1650
+        })),
       };
       const res = await saveHomeSettings(payload);
       const savedData = res?.data
@@ -302,29 +334,51 @@ export default function AdminHomePage() {
           >
             <h2 className="text-base font-bold text-ink">Statistik</h2>
             <p className="mt-1 text-xs text-ink-muted">
-              Empat angka dan label pada pita coklat di halaman depan. Semua nilai bisa diatur
-              manual dan disimpan dari halaman ini.
+              Angka dan label pada pita coklat di halaman depan. Program Pelatihan dan Mitra
+              Disnaker dihitung otomatis dari data program terbit dan mitra aktif, jadi tidak
+              bisa diubah manual.
             </p>
 
             <div className="mt-4 space-y-3">
-              {form.statistik.map((stat, idx) => (
-                <div key={stat.id || idx} className="grid grid-cols-12 items-center gap-3">
-                  <input
-                    type="text"
-                    value={stat.value ?? ''}
-                    aria-label={`Nilai statistik ${idx + 1}`}
-                    onChange={(e) => updateStat(idx, 'value', e.target.value)}
-                    className="col-span-3 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm font-semibold text-ink outline-none focus:border-primary"
-                  />
-                  <input
-                    type="text"
-                    value={stat.label ?? ''}
-                    aria-label={`Label statistik ${idx + 1}`}
-                    onChange={(e) => updateStat(idx, 'label', e.target.value)}
-                    className="col-span-9 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-primary"
-                  />
-                </div>
-              ))}
+              {form.statistik.map((stat, idx) =>
+                // "Staf Operasional" tidak tampil lagi di website, jadi disembunyikan (datanya tetap)
+                /staf\s*operasional/i.test(stat.label || '') ? null : autoStatKind(stat.label) ? (
+                  // Baris otomatis: hanya tampil, tidak bisa diedit
+                  <div key={stat.id || idx} className="grid grid-cols-12 items-center gap-3">
+                    <input
+                      type="text"
+                      readOnly
+                      value={applyAutoStats([stat], autoCounts)[0].value ?? ''}
+                      aria-label={`Nilai statistik ${idx + 1} (otomatis)`}
+                      title="Dihitung otomatis"
+                      className="col-span-3 cursor-not-allowed rounded-xl border border-border bg-surface-muted px-3.5 py-2.5 text-sm font-semibold text-ink outline-none"
+                    />
+                    <div className="col-span-9 flex items-center justify-between gap-3 rounded-xl border border-border bg-surface-muted px-4 py-2.5">
+                      <span className="truncate text-sm text-ink">{stat.label}</span>
+                      <span className="shrink-0 rounded-full bg-success-bg px-2.5 py-0.5 text-[11px] font-semibold text-success-text">
+                        Otomatis
+                      </span>
+                    </div>
+                  </div>
+                ) : (
+                  <div key={stat.id || idx} className="grid grid-cols-12 items-center gap-3">
+                    <input
+                      type="text"
+                      value={stat.value ?? ''}
+                      aria-label={`Nilai statistik ${idx + 1}`}
+                      onChange={(e) => updateStat(idx, 'value', e.target.value)}
+                      className="col-span-3 rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm font-semibold text-ink outline-none focus:border-primary"
+                    />
+                    <input
+                      type="text"
+                      value={stat.label ?? ''}
+                      aria-label={`Label statistik ${idx + 1}`}
+                      onChange={(e) => updateStat(idx, 'label', e.target.value)}
+                      className="col-span-9 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-primary"
+                    />
+                  </div>
+                )
+              )}
             </div>
           </section>
         </div>
@@ -356,7 +410,7 @@ export default function AdminHomePage() {
                   {form.kalimat_pembuka}
                 </p>
                 <div className="mt-4 flex flex-col items-start gap-2">
-                  <span className="rounded-full bg-primary px-3.5 py-1.5 text-[11px] font-semibold text-white">
+                  <span className="rounded-full bg-primary px-3.5 py-1.5 text-[11px] font-semibold text-on-primary">
                     {form.tombol_1_teks || 'Lihat Program'}
                   </span>
                   <span className="rounded-full bg-white px-3.5 py-1.5 text-[11px] font-semibold text-espresso">
@@ -383,7 +437,7 @@ export default function AdminHomePage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="w-full rounded-full bg-primary py-2.5 text-xs font-semibold text-white transition hover:bg-primary-dark disabled:opacity-60"
+                className="btn-primary w-full rounded-full py-2.5 text-xs font-semibold disabled:opacity-60"
               >
                 {saving ? 'Menyimpan...' : 'Simpan perubahan'}
               </button>
@@ -391,7 +445,7 @@ export default function AdminHomePage() {
                 href="/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex w-full items-center justify-center gap-2 rounded-full border border-primary/50 bg-surface py-2.5 text-xs font-semibold text-ink transition hover:bg-surface-muted"
+                className="btn-secondary flex w-full items-center justify-center gap-2 rounded-full py-2.5 text-xs font-semibold"
               >
                 <ExternalLink className="h-3.5 w-3.5 text-primary" />
                 <span>Lihat di website</span>

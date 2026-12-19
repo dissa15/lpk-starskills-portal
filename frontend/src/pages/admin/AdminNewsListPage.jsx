@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Pencil, Plus, Trash2 } from '../../components/admin/DuoIcons';
 import ConfirmModal from '../../components/admin/ConfirmModal';
 import MediaPreview from '../../components/admin/MediaPreview';
 import { CategoryBadge, StatusBadge } from '../../components/admin/StatusBadge';
@@ -95,7 +95,7 @@ export default function AdminNewsListPage() {
   const tabBtnClass = (active) =>
     `rounded-full px-4 py-2 text-xs font-semibold transition ${
       active
-        ? 'bg-primary text-white shadow-xs'
+        ? 'bg-primary text-on-primary shadow-xs'
         : 'border border-border bg-surface text-ink hover:bg-surface-muted'
     }`;
 
@@ -138,7 +138,7 @@ export default function AdminNewsListPage() {
 
         <Link
           to="/admin/berita/tambah"
-          className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-primary-dark"
+          className="btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold shadow-xs"
         >
           <Plus className="h-4 w-4" />
           Tambah berita acara
@@ -206,7 +206,7 @@ export default function AdminNewsListPage() {
           <div className="mt-5 overflow-x-auto">
             <table className="w-full min-w-[680px] border-collapse text-left">
               <thead>
-                <tr className="border-y border-border/80 bg-surface-subtle/70 text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
+                <tr className="border-y border-border/80 bg-surface-subtle text-[11px] font-semibold tracking-wider text-ink-muted uppercase">
                   <th className="py-2.5 pr-4 pl-2">Judul</th>
                   <th className="px-3 py-2.5">Kategori</th>
                   <th className="px-3 py-2.5">Tanggal</th>
@@ -214,7 +214,7 @@ export default function AdminNewsListPage() {
                   <th className="py-2.5 pr-2 pl-3 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/60">
+              <tbody className="divide-y divide-border">
                 {paginatedItems.map((item) => (
                   <tr key={item.id} className="transition hover:bg-surface-subtle/50">
                     <td className="py-3.5 pr-4 pl-2 align-middle">
@@ -251,7 +251,7 @@ export default function AdminNewsListPage() {
                         <Link
                           to={`/admin/berita/${item.id}/edit`}
                           aria-label={`Edit ${item.title}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-xl border border-border bg-surface text-ink transition hover:border-primary hover:bg-surface-muted"
+                          className="btn-soft flex h-8 w-8 items-center justify-center rounded-xl"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </Link>
@@ -259,7 +259,7 @@ export default function AdminNewsListPage() {
                           type="button"
                           onClick={() => setDeleteTarget(item)}
                           aria-label={`Hapus ${item.title}`}
-                          className="flex h-8 w-8 items-center justify-center rounded-xl border border-border bg-surface text-danger transition hover:border-danger/40 hover:bg-danger-bg"
+                          className="btn-danger flex h-8 w-8 items-center justify-center rounded-xl"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -289,7 +289,7 @@ export default function AdminNewsListPage() {
               disabled={safePage <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
               aria-label="Halaman sebelumnya"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-ink transition hover:bg-surface-muted disabled:opacity-40"
+              className="btn-soft flex h-8 w-8 items-center justify-center rounded-lg disabled:opacity-40"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
@@ -300,7 +300,7 @@ export default function AdminNewsListPage() {
                 onClick={() => setPage(num)}
                 className={`flex h-8 w-8 items-center justify-center rounded-lg text-xs font-bold transition ${
                   num === safePage
-                    ? 'bg-primary text-white shadow-xs'
+                    ? 'bg-primary text-on-primary shadow-xs'
                     : 'border border-border bg-surface text-ink hover:bg-surface-muted'
                 }`}
               >
@@ -312,7 +312,7 @@ export default function AdminNewsListPage() {
               disabled={safePage >= totalPages}
               onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
               aria-label="Halaman berikutnya"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-ink transition hover:bg-surface-muted disabled:opacity-40"
+              className="btn-soft flex h-8 w-8 items-center justify-center rounded-lg disabled:opacity-40"
             >
               <ChevronRight className="h-4 w-4" />
             </button>

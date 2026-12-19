@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { Activity, CheckCircle2, ExternalLink, RefreshCw, Sparkles } from 'lucide-react';
+import { Activity, CheckCircle2, ExternalLink, RefreshCw, Sparkles } from '../../components/admin/DuoIcons';
 import {
   DS_API_BASE_URL,
   checkDsApiHealth,
@@ -91,7 +91,7 @@ export default function AdminQuizPage() {
               type="button"
               onClick={handleCheckApi}
               disabled={checkingApi}
-              className="inline-flex items-center gap-1.5 rounded-full border border-primary/50 bg-surface px-4 py-2 text-xs font-semibold text-ink hover:bg-surface-muted disabled:opacity-50"
+              className="btn-secondary inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-50"
             >
               {checkingApi ? (
                 <RefreshCw className="h-3.5 w-3.5 animate-spin text-primary" />
@@ -103,7 +103,7 @@ export default function AdminQuizPage() {
             <button
               type="submit"
               disabled={saving}
-              className="rounded-full bg-primary px-6 py-2 text-xs font-semibold text-white hover:bg-primary-dark disabled:opacity-60"
+              className="btn-primary rounded-full px-6 py-2 text-xs font-semibold disabled:opacity-60"
             >
               {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
             </button>
@@ -114,7 +114,7 @@ export default function AdminQuizPage() {
           <div
             className={`mt-4 flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-medium ${
               apiStatus.ok
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                ? 'border-success-text/25 bg-success-bg text-success-text'
                 : 'border-danger/30 bg-danger-bg text-danger'
             }`}
           >

@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Info, X } from './DuoIcons';
 
 export default function AdminToast({ toast, onClose }) {
   useEffect(() => {

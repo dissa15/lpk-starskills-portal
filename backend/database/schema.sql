@@ -74,6 +74,7 @@ CREATE TABLE training_programs (
     cover_image_url VARCHAR(500) NULL,
     registration_type ENUM('internal', 'gform') NOT NULL DEFAULT 'internal',
     gform_url VARCHAR(500) NULL,
+    is_open BOOLEAN NOT NULL DEFAULT TRUE,
     is_recommended BOOLEAN NOT NULL DEFAULT FALSE,
     recommendation_order INT NOT NULL DEFAULT 0,
     status ENUM('draft', 'published', 'archived') NOT NULL DEFAULT 'draft',

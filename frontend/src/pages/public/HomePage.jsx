@@ -1,12 +1,17 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useLayoutEffect } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
-import { ArrowRight, Quote, Calendar } from 'lucide-react';
+import { ArrowRight, Calendar, ExternalLink } from 'lucide-react';
 import { publicApi } from '../../api/portalApi';
 import { readDemoStore } from '../../services/adminStorage';
 import { useMediaUrl } from '../../hooks/useMediaUrl';
+import { useLoopCarousel } from '../../hooks/useLoopCarousel';
 import { formatDateId } from '../../utils/formatters';
 import ParticipantTrendChart from '../../components/public/ParticipantTrendChart';
 import NewsDetailModal from '../../components/public/NewsDetailModal';
+import CarouselDots from '../../components/public/CarouselDots';
+import TestimonialMarquee from '../../components/public/TestimonialMarquee';
+import { HERO_CTA_ID, RETURN_TO_HERO_KEY } from '../../utils/returnToHero';
+import { applyAutoStats, formatStatValue, parseStatSetting, programSectionTitle } from '../../utils/homeStats';
 
 import flyerMekanik from '../../assets/lpk/flyer-mekanik.jpg';
 import flyerTeknisiAc from '../../assets/lpk/flyer-teknisi-ac.jpg';
@@ -54,30 +59,29 @@ function LpkImage({ src, fallback, alt, className }) {
 }
 
 export default function HomePage() {
-  const { settings, partners = [] } = useOutletContext() || {
+  const { settings, partners = [], partnersSynced = false } = useOutletContext() || {
     settings: {},
     partners: [],
   };
   const [storeData, setStoreData] = useState(() => readDemoStore());
 
   const [programs, setPrograms] = useState([]);
+  // true setelah daftar program terbit berhasil diambil dari API (dipakai untuk angka otomatis)
+  const [programsSynced, setProgramsSynced] = useState(false);
   const [news, setNews] = useState([]);
-  const [, setArticles] = useState([]);
+  const [articles, setArticles] = useState([]);
   const [testimonials, setTestimonials] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [openedNews, setOpenedNews] = useState(null);
   const closeNews = useCallback(() => setOpenedNews(null), []);
 
-  const newsTrackRef = useRef(null);
-  const newsCardRefs = useRef([]);
-  const prevScrollLeftRef = useRef(0);
-  const scrollStopTimerRef = useRef(null);
-  const hasInitializedCenterRef = useRef(false);
-
-  const [centeredNewsIdx, setCenteredNewsIdx] = useState(0);
-  // 'idle' | 'right' | 'left'
-  const [scrollDirection, setScrollDirection] = useState('idle');
+  // Kembali dari /rekomendasi: tampilkan tombol "Cek Rekomendasi Jurusan" di tengah layar
+  useLayoutEffect(() => {
+    if (!sessionStorage.getItem(RETURN_TO_HERO_KEY)) return;
+    sessionStorage.removeItem(RETURN_TO_HERO_KEY);
+    document.getElementById(HERO_CTA_ID)?.scrollIntoView({ block: 'center', behavior: 'instant' });
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -109,6 +113,7 @@ export default function HomePage() {
 
         if (Array.isArray(apiPrograms)) {
           setPrograms(apiPrograms);
+          setProgramsSynced(true);
           setStoreData((prev) => ({
             ...prev,
             programs: apiPrograms,
@@ -178,9 +183,12 @@ export default function HomePage() {
 
   const activePrograms = (programs.length > 0 ? programs : storeData.programs || []).slice(0, 6);
   const activeNews = news.length > 0 ? news : storeData.news || [];
-  const activeTestimonials = (
-    testimonials.length > 0 ? testimonials : storeData.testimonials || []
-  ).slice(0, 3);
+  const activeArticles = (articles.length > 0 ? articles : storeData.articles || []).slice(0, 3);
+  // Hanya testimoni yang tampil/terbit, tanpa data uji "[TES]"
+  const isTestEntry = (item) => /^\s*\[TES\]/i.test(item?.alumni_name || '') || /^\s*\[TES\]/i.test(item?.title || '');
+  const activeTestimonials = (testimonials.length > 0 ? testimonials : storeData.testimonials || [])
+    .filter((item) => item && item.is_published !== false && item.is_published !== 0 && !isTestEntry(item))
+    .slice(0, 9);
 
   const isLegacySeedTitle =
     settings.hero_title === 'Tingkatkan Kompetensi Kerja Bersama LPK Star Skills Innovations';
@@ -221,25 +229,30 @@ export default function HomePage() {
         ? storeData.partners.filter((p) => p.is_active !== false).length
         : 0;
 
-  const rawStats =
-    Array.isArray(homeCms.statistik) && homeCms.statistik.length === 4
+  // Sumber utama: pengaturan home_statistik di server (diubah dari admin); urutan mengikuti data
+  const serverStats = parseStatSetting(settings.home_statistik);
+  const rawStats = serverStats
+    ? serverStats
+    : Array.isArray(homeCms.statistik) && homeCms.statistik.length > 0
       ? homeCms.statistik
       : [
           { id: 's1', value: '2', label: 'Program Pelatihan' },
-          { id: 's2', value: '10', label: 'Staf Operasional' },
           { id: 's3', value: String(activePartnersCount), label: 'Mitra Disnaker' },
           { id: 's4', value: '100%', label: 'Gratis & Bersertifikat BNSP' },
         ];
 
-  const ribbonStats = rawStats.map((stat, idx) => {
-    if (idx === 0) {
-      return {
-        ...stat,
-        value: !loading && programs.length > 0 ? String(programs.length) : stat.value,
-      };
+  // "Staf Operasional" tidak ditampilkan lagi (data CMS lama tetap utuh, hanya disaring).
+  // Program Pelatihan & Mitra Disnaker dihitung otomatis dari data yang tampil di website.
+  const ribbonStats = applyAutoStats(
+    rawStats.filter((stat) => !/staf\s*operasional/i.test(stat.label || '')),
+    {
+      programs: programsSynced ? programs.length : null,
+      partners: partnersSynced ? partners.length : null,
     }
-    return stat;
-  });
+  );
+  const programSectionHeading = programsSynced
+    ? programSectionTitle(programs.length)
+    : programSecCms.judul_bagian || '';
 
   const DEFAULT_LPK_DRIVE_URL =
     'https://drive.google.com/drive/folders/1D1cKygHbotpmwS_N8OvRy99zWUtRERxh';
@@ -255,137 +268,7 @@ export default function HomePage() {
   const galleryUrl = isValidCustomGallery ? rawGalleryUrl : DEFAULT_LPK_DRIVE_URL;
   const isExternalGallery = /^https?:\/\//i.test(galleryUrl);
 
-  const cycleCount = activeNews.length;
-  const loopedNews = cycleCount > 0 ? [...activeNews, ...activeNews, ...activeNews] : [];
-
-  const updateCenteredCard = useCallback(() => {
-    const track = newsTrackRef.current;
-    if (!track || cycleCount === 0) return;
-
-    const trackCenter = track.scrollLeft + track.clientWidth / 2;
-    let closestIdx = 0;
-    let minDistance = Infinity;
-
-    newsCardRefs.current.forEach((card, idx) => {
-      if (!card) return;
-      const cardCenter = card.offsetLeft + card.offsetWidth / 2;
-      const distance = Math.abs(trackCenter - cardCenter);
-      if (distance < minDistance) {
-        minDistance = distance;
-        closestIdx = idx;
-      }
-    });
-
-    setCenteredNewsIdx(closestIdx);
-  }, [cycleCount]);
-
-  useEffect(() => {
-    hasInitializedCenterRef.current = false;
-    if (cycleCount === 0) return;
-
-    const frame = window.requestAnimationFrame(() => {
-      const track = newsTrackRef.current;
-      if (!track) return;
-
-      const singleCycleWidth = track.scrollWidth / 3;
-      if (singleCycleWidth > 0) {
-        const middleCard = newsCardRefs.current[cycleCount];
-        if (middleCard) {
-          track.scrollLeft =
-            middleCard.offsetLeft - (track.clientWidth - middleCard.offsetWidth) / 2;
-        } else {
-          track.scrollLeft = singleCycleWidth;
-        }
-      }
-
-      prevScrollLeftRef.current = track.scrollLeft;
-      hasInitializedCenterRef.current = true;
-      updateCenteredCard();
-    });
-
-    return () => window.cancelAnimationFrame(frame);
-  }, [cycleCount, updateCenteredCard]);
-
-  useEffect(() => {
-    return () => {
-      if (scrollStopTimerRef.current) {
-        window.clearTimeout(scrollStopTimerRef.current);
-      }
-    };
-  }, []);
-
-  const handleNewsScroll = useCallback(() => {
-    const track = newsTrackRef.current;
-    if (!track || cycleCount === 0) return;
-
-    const currentLeft = track.scrollLeft;
-    const delta = currentLeft - prevScrollLeftRef.current;
-
-    if (hasInitializedCenterRef.current && Math.abs(delta) > 0.5) {
-      setScrollDirection(delta > 0 ? 'right' : 'left');
-    }
-
-    const singleCycleWidth = track.scrollWidth / 3;
-    if (singleCycleWidth > 0) {
-      if (track.scrollLeft <= singleCycleWidth * 0.2) {
-        track.scrollLeft += singleCycleWidth;
-      } else if (track.scrollLeft >= singleCycleWidth * 1.8) {
-        track.scrollLeft -= singleCycleWidth;
-      }
-    }
-
-    prevScrollLeftRef.current = track.scrollLeft;
-    updateCenteredCard();
-
-    if (scrollStopTimerRef.current) {
-      window.clearTimeout(scrollStopTimerRef.current);
-    }
-
-    scrollStopTimerRef.current = window.setTimeout(() => {
-      setScrollDirection('idle');
-      updateCenteredCard();
-    }, 140);
-  }, [cycleCount, updateCenteredCard]);
-
-  const handleNewsStep = useCallback(
-    (stepDelta) => {
-      const track = newsTrackRef.current;
-      if (!track || cycleCount === 0) return;
-
-      const baseIdx = centeredNewsIdx > 0 ? centeredNewsIdx : cycleCount;
-      const targetIdx = Math.min(
-        Math.max(baseIdx + stepDelta, 0),
-        loopedNews.length - 1
-      );
-      const targetCard = newsCardRefs.current[targetIdx];
-      if (!targetCard) return;
-
-      setScrollDirection(stepDelta >= 0 ? 'right' : 'left');
-      const targetLeft =
-        targetCard.offsetLeft - (track.clientWidth - targetCard.offsetWidth) / 2;
-      track.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
-    },
-    [centeredNewsIdx, cycleCount, loopedNews.length]
-  );
-
-  const handleIndicatorClick = (dotIndex) => {
-    if (dotIndex === 0) handleNewsStep(-1);
-    else if (dotIndex === 2) handleNewsStep(1);
-    else updateCenteredCard();
-  };
-
-  const indicatorDots = [0, 1, 2].map((dotIndex) => {
-    const isHiddenWhileScrolling =
-      (scrollDirection === 'right' && dotIndex === 2) ||
-      (scrollDirection === 'left' && dotIndex === 0);
-    const isCenterActive = scrollDirection === 'idle' && dotIndex === 1;
-
-    return {
-      dotIndex,
-      isHiddenWhileScrolling,
-      isCenterActive,
-    };
-  });
+  const newsCarousel = useLoopCarousel(activeNews);
 
   return (
     <div className="overflow-x-hidden">
@@ -445,7 +328,9 @@ export default function HomePage() {
               )}
 
               <Link
+                id={HERO_CTA_ID}
                 to="/rekomendasi"
+                state={{ from: 'home-hero' }}
                 className="rounded-full bg-white px-6 py-2.5 text-xs font-bold text-espresso shadow-md transition hover:bg-amber-50 sm:text-sm"
               >
                 {homeCms.tombol_3_teks || 'Cek Rekomendasi Jurusan'}
@@ -505,7 +390,7 @@ export default function HomePage() {
               className="lpk-dot-amber anim-move-d pointer-events-none absolute top-52 left-2 z-0 h-20 w-20 rounded-full blur-lg"
             />
 
-            <div className="absolute top-2 left-0 z-10 w-60 -rotate-6 overflow-hidden rounded-2xl border-4 border-white shadow-lg transition-all duration-300 ease-out hover:z-30 hover:-translate-y-1.5 hover:rotate-0 hover:scale-[1.03] hover:border-amber-100 hover:shadow-[0_14px_30px_rgba(191,142,99,0.35)] sm:w-64">
+            <div className="absolute top-2 left-0 z-10 w-60 -rotate-6 overflow-hidden rounded-2xl border-4 border-white shadow-lg transition-all duration-300 ease-out hover:z-30 hover:-translate-y-1.5 hover:rotate-0 hover:scale-[1.03] hover:border-khaki-soft hover:shadow-[0_14px_30px_rgba(191,142,99,0.35)] sm:w-64">
               <LpkImage
                 src={collagePhotos[0].src}
                 fallback={collagePhotos[0].fallback}
@@ -514,7 +399,7 @@ export default function HomePage() {
               />
             </div>
 
-            <div className="absolute top-28 right-0 z-20 w-60 rotate-3 overflow-hidden rounded-2xl border-4 border-white shadow-xl transition-all duration-300 ease-out hover:z-30 hover:-translate-y-1.5 hover:rotate-0 hover:scale-[1.03] hover:border-amber-100 hover:shadow-[0_14px_30px_rgba(191,142,99,0.35)] sm:w-68">
+            <div className="absolute top-28 right-0 z-20 w-60 rotate-3 overflow-hidden rounded-2xl border-4 border-white shadow-xl transition-all duration-300 ease-out hover:z-30 hover:-translate-y-1.5 hover:rotate-0 hover:scale-[1.03] hover:border-khaki-soft hover:shadow-[0_14px_30px_rgba(191,142,99,0.35)] sm:w-68">
               <LpkImage
                 src={collagePhotos[1].src}
                 fallback={collagePhotos[1].fallback}
@@ -523,7 +408,7 @@ export default function HomePage() {
               />
             </div>
 
-            <div className="absolute bottom-2 left-8 z-20 w-60 -rotate-3 overflow-hidden rounded-2xl border-4 border-white shadow-lg transition-all duration-300 ease-out hover:z-30 hover:-translate-y-1.5 hover:rotate-0 hover:scale-[1.03] hover:border-amber-100 hover:shadow-[0_14px_30px_rgba(191,142,99,0.35)] sm:w-64">
+            <div className="absolute bottom-2 left-8 z-20 w-60 -rotate-3 overflow-hidden rounded-2xl border-4 border-white shadow-lg transition-all duration-300 ease-out hover:z-30 hover:-translate-y-1.5 hover:rotate-0 hover:scale-[1.03] hover:border-khaki-soft hover:shadow-[0_14px_30px_rgba(191,142,99,0.35)] sm:w-64">
               <LpkImage
                 src={collagePhotos[2].src}
                 fallback={collagePhotos[2].fallback}
@@ -629,10 +514,16 @@ export default function HomePage() {
 
       {/* 4. PITA STATISTIK COKLAT */}
       <section className="relative z-10 bg-primary py-9 text-white">
-        <div className="mx-auto grid max-w-5xl grid-cols-2 gap-6 px-4 text-center sm:grid-cols-4">
+        <div
+          className={`relative z-30 mx-auto grid max-w-6xl gap-x-6 gap-y-6 px-4 text-center sm:px-6 lg:px-8 ${
+            ribbonStats.length === 3
+              ? 'grid-cols-3'
+              : 'grid-cols-2 sm:grid-cols-[repeat(4,minmax(0,1fr))]'
+          }`}
+        >
           {ribbonStats.map((stat) => (
             <div key={stat.id}>
-              <p className="text-3xl font-extrabold sm:text-4xl">{stat.value}</p>
+              <p className="text-3xl font-extrabold sm:text-4xl">{formatStatValue(stat.value)}</p>
               <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-amber-100">
                 {stat.label}
               </p>
@@ -650,7 +541,7 @@ export default function HomePage() {
       <section id="program-unggulan" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-14 sm:px-6 lg:px-8">
         <div className="text-center">
           <h2 className="text-2xl font-extrabold uppercase text-ink sm:text-3xl">
-            {programSecCms.judul_bagian || '6 PROGRAM UNGGULAN'}
+            {programSectionHeading}
           </h2>
           <p className="mx-auto mt-2 max-w-xl text-xs text-ink-muted sm:text-sm">
             {programSecCms.subjudul}
@@ -735,28 +626,22 @@ export default function HomePage() {
           </p>
         </div>
 
-        {loading && cycleCount === 0 ? (
+        {loading && newsCarousel.count === 0 ? (
           <p className="mt-10 text-center text-sm text-ink-muted">Memuat berita acara...</p>
-        ) : cycleCount === 0 ? (
+        ) : newsCarousel.count === 0 ? (
           <div className="mt-10 rounded-2xl border border-dashed border-border bg-surface p-10 text-center text-sm text-ink-muted">
             Belum ada berita acara yang dipublikasikan.
           </div>
         ) : (
           <>
-            <style>{`
-              #berita-acara-track::-webkit-scrollbar {
-                display: none;
-              }
-            `}</style>
             <div
               id="berita-acara-track"
-              ref={newsTrackRef}
-              onScroll={handleNewsScroll}
-              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-              className="mt-10 flex gap-6 overflow-x-auto px-[10%] py-6 sm:px-[22%]"
+              ref={newsCarousel.trackRef}
+              onScroll={newsCarousel.handleScroll}
+              className="no-scrollbar mt-10 flex gap-6 overflow-x-auto px-[10%] py-6 sm:px-[22%]"
             >
-              {loopedNews.map((item, idx) => {
-                const isCentered = idx === centeredNewsIdx;
+              {newsCarousel.loopedItems.map((item, idx) => {
+                const isCentered = idx === newsCarousel.centeredIdx;
                 const fallbackImg = PROGRAM_FLYER_POOL[idx % PROGRAM_FLYER_POOL.length];
                 const imgSrc = item.cover_image_url || item.image_url || item.image || '';
                 const dateLabel = item.published_at
@@ -766,9 +651,7 @@ export default function HomePage() {
                 return (
                   <article
                     key={`${item.id ?? idx}-${idx}`}
-                    ref={(el) => {
-                      newsCardRefs.current[idx] = el;
-                    }}
+                    ref={newsCarousel.setCardRef(idx)}
                     onClick={() => setOpenedNews({ item, fallback: fallbackImg })}
                     className={`flex w-[310px] shrink-0 cursor-pointer flex-col overflow-hidden rounded-2xl border bg-surface transition-all duration-300 ease-out sm:w-[360px] ${
                       isCentered
@@ -815,30 +698,7 @@ export default function HomePage() {
               })}
             </div>
 
-            {/* 3 indikator titik yang merespons arah scroll dan berhenti */}
-            <div className="mt-4 flex h-6 items-center justify-center gap-3">
-              {indicatorDots.map(({ dotIndex, isHiddenWhileScrolling, isCenterActive }) => (
-                <button
-                  key={dotIndex}
-                  type="button"
-                  aria-label={
-                    dotIndex === 0
-                      ? 'Geser berita ke kiri'
-                      : dotIndex === 2
-                        ? 'Geser berita ke kanan'
-                        : 'Berita di tengah'
-                  }
-                  onClick={() => handleIndicatorClick(dotIndex)}
-                  className={`rounded-full bg-primary transition-all duration-200 ${
-                    isHiddenWhileScrolling
-                      ? 'pointer-events-none h-2 w-2 scale-0 opacity-0'
-                      : isCenterActive
-                        ? 'h-3 w-8 opacity-100'
-                        : 'h-2.5 w-2.5 opacity-60 hover:opacity-100'
-                  }`}
-                />
-              ))}
-            </div>
+            <CarouselDots carousel={newsCarousel} label="berita" />
           </>
         )}
 
@@ -850,36 +710,104 @@ export default function HomePage() {
         />
       </section>
 
-      {/* 8. TESTIMONI ALUMNI */}
+      {/* 8. ARTIKEL TERKINI (Kosong bila belum diisi Admin) */}
+      <section
+        id="informasi-terkini"
+        className="relative mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8"
+      >
+        <div className="relative grid items-center gap-8 lg:grid-cols-12">
+          {/* Kolom kiri: Teks + 3 bola blur aktif sedikit lebih besar & 20% lebih jelas */}
+          <div className="relative lg:col-span-4">
+            {/* Bola 1: Karamel (#BF8E63) */}
+            <div
+              aria-hidden="true"
+              className="lpk-dot-gold anim-move-a pointer-events-none absolute -top-5 left-1 z-0 h-20 w-20 rounded-full blur-lg"
+            />
+            {/* Bola 2: Emas Terang (#E8BC7E) */}
+            <div
+              aria-hidden="true"
+              className="lpk-dot-amber anim-move-c pointer-events-none absolute top-9 left-28 z-0 h-16 w-16 rounded-full blur-lg"
+            />
+            {/* Bola 3: Cokelat Tua (#8E6735) */}
+            <div
+              aria-hidden="true"
+              className="lpk-dot-brown anim-move-b pointer-events-none absolute -bottom-4 left-14 z-0 h-20 w-20 rounded-full blur-lg"
+            />
+
+            <div className="relative z-10">
+              <h2 className="text-2xl font-extrabold leading-snug text-ink sm:text-3xl">
+                Temukan Informasi Terkini Seputar
+                <span className="mt-0.5 block font-bold italic text-[#BF8E63]">
+                  Star Skills Innovations
+                </span>
+              </h2>
+              <p className="mt-3 text-xs leading-relaxed text-ink-muted sm:text-sm">
+                Dokumentasi uji kompetensi, liputan kerja sama industri, hingga informasi kebijakan
+                pelatihan vokasi nasional.
+              </p>
+            </div>
+          </div>
+
+          {/* Kolom kanan: Daftar artikel */}
+          <div className="relative z-10 lg:col-span-8">
+            {activeArticles.length === 0 ? (
+              <div className="rounded-2xl border border-dashed border-border bg-surface p-10 text-center text-sm text-ink-muted">
+                Belum ada artikel terkini yang ditambahkan.
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-3">
+                {activeArticles.map((art, idx) => (
+                  <a
+                    key={art.id}
+                    href={art.external_url || '#'}
+                    target={art.external_url ? '_blank' : undefined}
+                    rel="noreferrer"
+                    className="group flex flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+                  >
+                    <div className="h-32 overflow-hidden bg-surface-muted">
+                      <LpkImage
+                        src={art.cover_image_url}
+                        fallback={PROGRAM_FLYER_POOL[(idx + 2) % PROGRAM_FLYER_POOL.length]}
+                        alt={art.title}
+                        className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="flex flex-1 flex-col p-3.5">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
+                        {art.category || 'Berita Nasional'}
+                      </span>
+                      <h3 className="mt-1 line-clamp-2 flex-1 text-xs font-bold leading-snug text-ink">
+                        {art.title}
+                      </h3>
+                      <span className="mt-2.5 inline-flex items-center gap-1 text-[11px] font-medium text-ink-muted">
+                        <ExternalLink className="h-3 w-3 text-primary" />
+                        {art.source_name || 'Sumber Eksternal'}
+                      </span>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 9. TESTIMONI ALUMNI: marquee dua baris */}
       {activeTestimonials.length > 0 && (
-        <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <h2 className="text-2xl font-extrabold uppercase text-ink sm:text-3xl">
-              CERITA ALUMNI
+        <section id="testimoni" className="scroll-mt-[100px] overflow-hidden bg-cream pt-[64px] pb-[72px]">
+          {/* scroll-mt: tinggi navbar (top 20px + 56px) + 24px */}
+          <div className="mx-auto max-w-6xl px-[16px] text-center sm:px-[24px] lg:px-[32px]">
+            <span className="inline-block rounded-full bg-surface-muted px-[16px] py-[6px] text-[13px] font-bold tracking-[.06em] text-primary uppercase">
+              Testimoni
+            </span>
+            <h2 className="mt-[12px] text-[28px] leading-[1.15] font-extrabold text-ink md:text-[34px]">
+              Cerita <span className="text-gold-deep italic">Alumni</span>
             </h2>
-            <p className="mx-auto mt-2 max-w-xl text-xs text-ink-muted sm:text-sm">
+            <p className="mx-auto mt-[8px] max-w-[560px] text-[15px] leading-[1.6] text-ink-muted">
               Pengalaman peserta pelatihan yang telah tersertifikasi dan berkarya.
             </p>
           </div>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {activeTestimonials.map((item) => (
-              <div
-                key={item.id}
-                className="flex flex-col justify-between rounded-2xl border border-border bg-surface p-6 shadow-xs"
-              >
-                <div>
-                  <Quote className="h-6 w-6 text-primary/40" />
-                  <p className="mt-3 text-xs leading-relaxed text-ink-muted">{item.story}</p>
-                </div>
-                <div className="mt-5 border-t border-border/70 pt-3">
-                  <p className="text-xs font-bold text-ink">{item.alumni_name}</p>
-                  <p className="text-[11px] text-ink-muted">
-                    {item.title || item.program_title || 'Alumni LPK Star Skills'}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <TestimonialMarquee items={activeTestimonials} />
         </section>
       )}
     </div>

@@ -70,3 +70,24 @@ export function logoutAdmin() {
   localStorage.removeItem(USER_KEY);
   localStorage.setItem(MODE_KEY, 'logged_out');
 }
+
+// Perbarui akun admin. Mode API: PUT /auth/me (wajib kata sandi saat ini).
+// Mode demo: hanya nama & email yang disimpan di localStorage.
+export async function updateAdminAccount({ name, email, currentPassword, newPassword }) {
+  if (!hasBackendToken()) {
+    const user = { ...getCurrentAdminUser(), name, email };
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    return user;
+  }
+  const response = await api.put('/auth/me', {
+    name,
+    email,
+    current_password: currentPassword,
+    new_password: newPassword || undefined,
+  });
+  const user = response.data?.data;
+  if (user) {
+    localStorage.setItem(USER_KEY, JSON.stringify(user));
+  }
+  return user || getCurrentAdminUser();
+}

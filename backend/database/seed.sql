@@ -25,7 +25,9 @@ VALUES
     ('whatsapp_number', '6285551500993', 'contact', @admin_id),
     ('company_email', 'info@lpkstarskills.id', 'contact', @admin_id),
     ('hero_title', 'Tingkatkan Kompetensi Kerja Bersama LPK Star Skills Innovations', 'home', @admin_id),
-    ('hero_subtitle', 'Lembaga pelatihan kerja berbasis praktik industri untuk mencetak talenta siap kerja dan berdaya saing.', 'home', @admin_id);
+    ('hero_subtitle', 'Lembaga pelatihan kerja berbasis praktik industri untuk mencetak talenta siap kerja dan berdaya saing.', 'home', @admin_id),
+    -- Pita statistik beranda (urutan tampil). Program Pelatihan & Mitra Disnaker dihitung otomatis di website.
+    ('home_statistik', '[{"id":"st-lulusan","value":1650,"label":"Lulusan"},{"id":"s1","value":"0","label":"Program Pelatihan"},{"id":"s3","value":"0","label":"Mitra Disnaker"},{"id":"s4","value":"100%","label":"Gratis & Bersertifikat BNSP"}]', 'home', @admin_id);
 
 -- 3. Katalog program pelatihan awal (status published untuk tampil di halaman publik)
 INSERT INTO training_programs (

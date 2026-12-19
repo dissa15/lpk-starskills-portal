@@ -189,7 +189,7 @@ export default function SikaChatWidget({ whatsappNumber = DEFAULT_LPK_WHATSAPP }
   }
 
   return (
-    <div className="fixed right-5 bottom-5 z-50 flex flex-col items-end gap-3">
+    <div className="fixed right-3 bottom-3 z-50 flex flex-col items-end gap-2 sm:right-5 sm:bottom-5 sm:gap-3">
       {isOpen && (
         <div className="mb-1 flex h-[470px] w-[340px] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl sm:w-[380px]">
           <div className="flex items-center justify-between bg-espresso px-4 py-3 text-white">
@@ -318,7 +318,7 @@ export default function SikaChatWidget({ whatsappNumber = DEFAULT_LPK_WHATSAPP }
         onClick={() => setIsOpen((prev) => !prev)}
         title="Tanya Chatbot SIKA"
         aria-label="Tanya Chatbot SIKA"
-        className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full shadow-lg transition hover:scale-105"
+        className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full shadow-lg transition hover:scale-105 sm:h-12 sm:w-12"
       >
         <img src={logoSika} alt="Chatbot SIKA" className="h-full w-full object-cover" />
       </button>
@@ -330,7 +330,7 @@ export default function SikaChatWidget({ whatsappNumber = DEFAULT_LPK_WHATSAPP }
         rel="noopener noreferrer"
         title="Tanya Admin via WhatsApp"
         aria-label="Tanya Admin via WhatsApp"
-        className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full shadow-lg transition hover:scale-105"
+        className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full shadow-lg transition hover:scale-105 sm:h-12 sm:w-12"
       >
         <img src={logoWa} alt="WhatsApp" className="h-full w-full object-cover" />
       </a>

@@ -132,7 +132,7 @@ export default function ParticipantTrendChart() {
               y1={padTop}
               x2={getX(hoveredYearIdx)}
               y2={padTop + plotH}
-              stroke="#8e6735"
+              stroke="#845a24"
               strokeOpacity="0.35"
               strokeDasharray="4 4"
               strokeWidth="1.5"
@@ -240,7 +240,7 @@ export default function ParticipantTrendChart() {
                         key={year}
                         className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 transition ${
                           isHighlightedYear
-                            ? 'bg-amber-100 font-bold text-espresso'
+                            ? 'bg-khaki-soft font-bold text-espresso'
                             : 'text-ink-muted'
                         }`}
                       >

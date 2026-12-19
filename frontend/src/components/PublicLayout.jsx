@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { publicApi } from '../api/portalApi';
@@ -21,17 +21,55 @@ export default function PublicLayout() {
   const [settings, setSettings] = useState({});
   const [partners, setPartners] = useState([]);
   const [partnersLoaded, setPartnersLoaded] = useState(false);
+  // true hanya jika daftar mitra aktif berhasil diambil dari API (dipakai untuk angka otomatis)
+  const [partnersSynced, setPartnersSynced] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
   const location = useLocation();
   const navigate = useNavigate();
   const isHome = location.pathname === '/';
+  // Di atas section pertama (hero) menu "Profil" dianggap aktif
+  const activeId = isHome ? activeSection || NAV_ITEMS[0].id : '';
+
+  const navPillRef = useRef(null);
+  const navItemRefs = useRef({});
+  // Kapsul coklat penanda menu aktif: { x, width, instant }
+  const [indicator, setIndicator] = useState(null);
+
+  // Selama smooth scroll hasil klik, scroll-spy dikunci supaya kapsul tidak
+  // ikut berpindah ke setiap section yang dilewati.
+  const spyLockedRef = useRef(false);
+  const unlockTimerRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const measure = (instant) => {
+      const el = navItemRefs.current[activeId];
+      if (!el || !el.offsetWidth) {
+        setIndicator(null);
+        return;
+      }
+      setIndicator((prev) => ({
+        x: el.offsetLeft,
+        width: el.offsetWidth,
+        // Pengukuran pertama dan saat resize tidak dianimasikan
+        instant: instant || !prev,
+      }));
+    };
+    const onResize = () => measure(true);
+    measure(false);
+    document.fonts?.ready.then(() => measure(true));
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [activeId]);
 
   useEffect(() => {
     Promise.all([publicApi.getSettings(), publicApi.getPartners()])
       .then(([setRes, partRes]) => {
         if (setRes.data?.data) setSettings(setRes.data.data);
-        if (partRes.data?.data) setPartners(partRes.data.data);
+        if (Array.isArray(partRes.data?.data)) {
+          setPartners(partRes.data.data);
+          setPartnersSynced(true);
+        }
       })
       .catch(() => {
         // Fallback otomatis memakai data default apabila backend lokal belum dijalankan
@@ -45,7 +83,7 @@ export default function PublicLayout() {
   useEffect(() => {
     if (!isHome) return undefined;
 
-    const handleScroll = () => {
+    const spy = () => {
       const scrollBottom = window.scrollY + window.innerHeight;
       const docHeight = document.documentElement.scrollHeight;
       if (docHeight - scrollBottom <= 20) {
@@ -69,10 +107,58 @@ export default function PublicLayout() {
       setActiveSection(current);
     };
 
+    const handleScroll = () => {
+      if (spyLockedRef.current) {
+        // Buka kunci 150 ms setelah event scroll terakhir (scroll benar-benar berhenti)
+        window.clearTimeout(unlockTimerRef.current);
+        unlockTimerRef.current = window.setTimeout(() => {
+          spyLockedRef.current = false;
+          spy();
+        }, 150);
+        return;
+      }
+      spy();
+    };
+
+    // User menggulir sendiri di tengah animasi: kembalikan kendali ke scroll-spy
+    const releaseLock = () => {
+      spyLockedRef.current = false;
+    };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('wheel', releaseLock, { passive: true });
+    window.addEventListener('touchstart', releaseLock, { passive: true });
+    window.addEventListener('keydown', releaseLock);
+    spy();
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('wheel', releaseLock);
+      window.removeEventListener('touchstart', releaseLock);
+      window.removeEventListener('keydown', releaseLock);
+      window.clearTimeout(unlockTimerRef.current);
+    };
   }, [isHome]);
+
+  // Gulir ke awal konten section: konten (setelah padding atas section) berhenti
+  // 20px di bawah navbar, sama untuk semua menu.
+  const scrollToSection = (sectionId) => {
+    let top = 0;
+    if (sectionId) {
+      const el = document.getElementById(sectionId);
+      if (!el) return;
+      const paddingTop = parseFloat(window.getComputedStyle(el).paddingTop) || 0;
+      const navBottom = navPillRef.current?.getBoundingClientRect().bottom ?? 80;
+      top = el.getBoundingClientRect().top + window.scrollY + paddingTop - (navBottom + 20);
+    }
+
+    spyLockedRef.current = true;
+    window.clearTimeout(unlockTimerRef.current);
+    // Jika halaman sudah di posisi tujuan (tidak ada event scroll), tetap buka kunci
+    unlockTimerRef.current = window.setTimeout(() => {
+      spyLockedRef.current = false;
+    }, 400);
+    window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  };
 
   const handleNavClick = (sectionId) => {
     setMobileMenuOpen(false);
@@ -80,13 +166,11 @@ export default function PublicLayout() {
 
     if (!isHome) {
       navigate('/');
-      setTimeout(() => {
-        document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
-      }, 150);
+      setTimeout(() => scrollToSection(sectionId), 300);
       return;
     }
 
-    document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth' });
+    scrollToSection(sectionId);
   };
 
   const siteName = settings.company_name || settings.site_name || 'LPK Star Skills Innovations';
@@ -105,13 +189,16 @@ export default function PublicLayout() {
           isHome ? 'fixed top-5 inset-x-0' : 'sticky top-0 pt-4 pb-2 bg-cream/90 backdrop-blur'
         } z-40 px-4 sm:px-6 lg:px-8`}
       >
-        <div className="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-stone-200/80 bg-white/95 px-5 py-2 shadow-lg backdrop-blur">
+        <div
+          ref={navPillRef}
+          className="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-khaki/30 bg-white/95 px-5 py-2 shadow-lg backdrop-blur"
+        >
           <Link
             to="/"
             onClick={() => {
               setMobileMenuOpen(false);
               setActiveSection('');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              if (isHome) scrollToSection('');
             }}
             className="flex items-center gap-2.5"
           >
@@ -120,24 +207,40 @@ export default function PublicLayout() {
               alt="Logo Star Skills Innovations"
               className="h-9 w-9 shrink-0 object-contain"
             />
-            <span className="text-sm font-bold italic tracking-tight text-[#BF8E63] sm:text-base">
+            <span className="text-sm font-bold whitespace-nowrap italic tracking-tight text-gold-deep sm:text-base md:hidden lg:inline">
               {cleanSiteName}
             </span>
           </Link>
 
           {/* Menu Desktop */}
-          <nav className="hidden items-center gap-5 text-xs font-semibold md:flex lg:gap-6 lg:text-[13px]">
+          <nav className="relative hidden items-center p-1 text-xs font-medium md:flex lg:text-[13px]">
+            {indicator && (
+              <span
+                aria-hidden="true"
+                className={`absolute top-1 bottom-1 left-0 rounded-full bg-primary shadow-[0_4px_12px_-4px_rgba(132,90,36,0.7)] will-change-transform ${
+                  indicator.instant
+                    ? ''
+                    : 'transition-[transform,width] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+                }`}
+                style={{
+                  transform: `translateX(${indicator.x}px)`,
+                  width: indicator.width,
+                }}
+              />
+            )}
             {NAV_ITEMS.map((item) => {
-              const isActive = isHome && activeSection === item.id;
+              const isActive = activeId === item.id;
               return (
                 <button
                   key={item.id}
+                  ref={(el) => {
+                    navItemRefs.current[item.id] = el;
+                  }}
                   type="button"
                   onClick={() => handleNavClick(item.id)}
-                  className={`cursor-pointer transition ${
-                    isActive
-                      ? 'font-bold text-[#BF8E63]'
-                      : 'text-stone-700 hover:text-[#BF8E63]'
+                  aria-current={isActive ? 'true' : undefined}
+                  className={`relative z-10 cursor-pointer rounded-full px-2.5 py-1.5 whitespace-nowrap transition-colors duration-300 lg:px-4 ${
+                    isActive ? 'text-white' : 'text-stone-500 hover:text-primary'
                   }`}
                 >
                   {item.label}
@@ -160,7 +263,7 @@ export default function PublicLayout() {
         {mobileMenuOpen && (
           <div className="mx-auto mt-2 max-w-6xl space-y-1 rounded-2xl border border-stone-200 bg-white p-4 shadow-xl md:hidden">
             {NAV_ITEMS.map((item) => {
-              const isActive = isHome && activeSection === item.id;
+              const isActive = activeId === item.id;
               return (
                 <button
                   key={item.id}
@@ -168,8 +271,8 @@ export default function PublicLayout() {
                   onClick={() => handleNavClick(item.id)}
                   className={`block w-full rounded-xl px-3 py-2 text-left text-sm font-medium ${
                     isActive
-                      ? 'bg-warning-bg font-bold text-[#BF8E63]'
-                      : 'text-stone-700 hover:bg-amber-50'
+                      ? 'bg-primary text-white'
+                      : 'text-stone-600 hover:bg-surface-muted hover:text-primary'
                   }`}
                 >
                   {item.label}
@@ -182,7 +285,7 @@ export default function PublicLayout() {
 
       {/* Konten Halaman */}
       <main className="flex-1">
-        <Outlet context={{ settings, partners, partnersLoaded }} />
+        <Outlet context={{ settings, partners, partnersLoaded, partnersSynced }} />
       </main>
 
       {/* Footer Sesuai Desain Referensi */}
