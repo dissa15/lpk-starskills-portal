@@ -191,7 +191,7 @@ export default function PublicLayout() {
       >
         <div
           ref={navPillRef}
-          className="mx-auto flex max-w-6xl items-center justify-between rounded-full border border-khaki/30 bg-white/95 px-5 py-2 shadow-lg backdrop-blur"
+          className="mx-auto flex max-w-7xl items-center justify-between rounded-full border border-khaki/30 bg-white/95 px-5 py-2 shadow-lg backdrop-blur"
         >
           <Link
             to="/"
@@ -261,7 +261,7 @@ export default function PublicLayout() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="mx-auto mt-2 max-w-6xl space-y-1 rounded-2xl border border-stone-200 bg-white p-4 shadow-xl md:hidden">
+          <div className="mx-auto mt-2 max-w-7xl space-y-1 rounded-2xl border border-stone-200 bg-white p-4 shadow-xl md:hidden">
             {NAV_ITEMS.map((item) => {
               const isActive = activeId === item.id;
               return (
@@ -301,7 +301,7 @@ export default function PublicLayout() {
           }}
         />
 
-        <div className="relative mx-auto max-w-6xl px-4 pt-14 pb-8 sm:px-6 lg:px-8">
+        <div className="relative mx-auto max-w-7xl px-4 pt-14 pb-8 sm:px-6 lg:px-8">
           <div className="grid gap-10 md:grid-cols-12">
             {/* Kolom 1: Logo + Nama + Sosmed + Mitra */}
             <div className="md:col-span-5">

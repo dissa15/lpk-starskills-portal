@@ -257,9 +257,10 @@ export default function AdminProgramsPage() {
         onSubmit={handleSaveHeader}
         className="rounded-2xl border border-border bg-surface p-5 shadow-[0_2px_10px_rgba(27,19,13,0.03)]"
       >
-        <div className="grid items-end gap-4 lg:grid-cols-12">
+        {/* Rata atas: label & isian setinggi sama di semua kolom, petunjuk di bawah tidak menggeser isian */}
+        <div className="grid items-start gap-4 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <label htmlFor="prog-sec-title" className="flex items-center gap-2 text-xs font-semibold text-ink">
+            <label htmlFor="prog-sec-title" className="flex h-5 items-center gap-2 text-xs font-semibold text-ink">
               Judul bagian
               <span className="rounded-full bg-success-bg px-2 py-0.5 text-[10px] font-semibold text-success-text">
                 Otomatis
@@ -272,7 +273,7 @@ export default function AdminProgramsPage() {
               value={autoSectionTitle}
               title="Mengikuti jumlah program yang terbit"
               aria-describedby="prog-sec-title-hint"
-              className="mt-1.5 w-full cursor-not-allowed rounded-xl border border-border bg-surface-muted px-4 py-2.5 text-sm font-semibold text-ink outline-none"
+              className="mt-1.5 h-11 w-full cursor-not-allowed rounded-xl border border-border bg-surface-muted px-4 text-sm font-semibold text-ink outline-none"
             />
             <p id="prog-sec-title-hint" className="mt-1 text-[11px] text-ink-muted">
               Mengikuti jumlah program yang terbit.
@@ -280,7 +281,7 @@ export default function AdminProgramsPage() {
           </div>
 
           <div className="lg:col-span-6">
-            <label htmlFor="prog-sec-sub" className="block text-xs font-semibold text-ink">
+            <label htmlFor="prog-sec-sub" className="flex h-5 items-center text-xs font-semibold text-ink">
               Subjudul
             </label>
             <input
@@ -290,15 +291,17 @@ export default function AdminProgramsPage() {
               onChange={(e) =>
                 setSectionHeader((prev) => ({ ...prev, subjudul: e.target.value }))
               }
-              className="mt-1.5 w-full rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-primary"
+              className="mt-1.5 h-11 w-full rounded-xl border border-border bg-surface px-4 text-sm text-ink outline-none focus:border-primary"
             />
           </div>
 
           <div className="lg:col-span-2">
+            {/* Pengganti label agar tombol sejajar dengan isian */}
+            <span aria-hidden="true" className="hidden h-5 lg:block" />
             <button
               type="submit"
               disabled={savingHeader}
-              className="btn-secondary w-full rounded-full px-4 py-2.5 text-xs font-semibold disabled:opacity-50"
+              className="btn-secondary h-11 w-full rounded-full px-4 text-xs font-semibold disabled:opacity-50 lg:mt-1.5"
             >
               {savingHeader ? 'Menyimpan...' : 'Simpan judul'}
             </button>
