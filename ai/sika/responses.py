@@ -22,7 +22,6 @@ def whatsapp_url(draft: Optional[str] = None) -> str:
 def static_reply(action: str) -> Optional[str]:
     """Teks balasan untuk aksi non-RAG. Mengembalikan None untuk 'answer_with_rag'
     (jawabannya dibuat oleh RAG + Gemini)."""
-    wa = whatsapp_url()
     replies = {
         'greet': GREETING,
         'refuse_politely': (
@@ -35,13 +34,13 @@ def static_reply(action: str) -> Optional[str]:
             f'di sini: {config.QUIZ_URL}'
         ),
         'show_contact_whatsapp': (
-            f'Kamu bisa menghubungi admin LPK lewat WhatsApp: {wa}\n'
+            'Kamu bisa menghubungi admin LPK lewat tombol WhatsApp di bawah ini.\n'
             f'Alamat: {config.ADDRESS}\n'
             f'Instagram: {config.INSTAGRAM}'
         ),
         'handoff_admin': (
             'Aku belum punya informasi yang pasti untuk pertanyaan itu, jadi supaya tidak keliru '
-            f'kamu bisa tanya langsung ke admin LPK lewat WhatsApp: {wa}'
+            'kamu bisa tanya langsung ke admin LPK lewat tombol WhatsApp di bawah ini.'
         ),
         'invalid_input': (
             'Pesanmu masih kosong. Silakan ketik pertanyaan tentang program pelatihan, '
