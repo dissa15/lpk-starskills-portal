@@ -10,7 +10,7 @@ import { getHomeSettings, saveHomeSettings } from '../../services/adminHomeServi
 import { getProgramsData } from '../../services/adminProgramService';
 import { getPartners } from '../../services/adminPartnerService';
 import { formatDateTimeId } from '../../utils/formatters';
-import { isRequired, isValidUrlOrPath } from '../../utils/validation';
+import { isRequired } from '../../utils/validation';
 import {
   applyAutoStats,
   autoStatKind,
@@ -125,17 +125,8 @@ export default function AdminHomePage() {
     if (!isRequired(form.kalimat_pembuka)) {
       nextErrors.kalimat_pembuka = 'Kalimat pembuka wajib diisi.';
     }
-    if (!isRequired(form.tombol_1_teks)) {
-      nextErrors.tombol_1_teks = 'Teks tombol 1 wajib diisi.';
-    }
-    if (!isValidUrlOrPath(form.tombol_1_tautan, { allowEmpty: false })) {
-      nextErrors.tombol_1_tautan = 'Tautan harus berupa rute (/) atau URL (https://).';
-    }
     if (!isRequired(form.tombol_2_teks)) {
-      nextErrors.tombol_2_teks = 'Teks tombol 2 wajib diisi.';
-    }
-    if (!isValidUrlOrPath(form.tombol_2_tautan, { allowEmpty: false })) {
-      nextErrors.tombol_2_tautan = 'Tautan harus berupa rute (/) atau URL (https://).';
+      nextErrors.tombol_2_teks = 'Teks tombol Daftar Sekarang wajib diisi.';
     }
     setErrors(nextErrors);
     return Object.keys(nextErrors).length === 0;
@@ -252,76 +243,28 @@ export default function AdminHomePage() {
                 />
               </div>
 
-              {/* Tombol 1 & Tombol 2 */}
-              <div className="grid gap-4 pt-1 sm:grid-cols-2">
-                <div className="space-y-3 rounded-2xl border border-border bg-surface-subtle p-4">
-                  <p className="text-xs font-bold text-ink">Tombol 1</p>
-                  <div>
-                    <label htmlFor="btn1-text" className="block text-xs font-semibold text-ink">
-                      Teks tombol
-                    </label>
-                    <input
-                      id="btn1-text"
-                      type="text"
-                      value={form.tombol_1_teks}
-                      onChange={(e) => updateField('tombol_1_teks', e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-ink outline-none focus:border-primary"
-                    />
-                    {errors.tombol_1_teks && (
-                      <p className="mt-1 text-xs text-danger">{errors.tombol_1_teks}</p>
-                    )}
-                  </div>
-                  <div>
-                    <label htmlFor="btn1-url" className="block text-xs font-semibold text-ink">
-                      Tautan tujuan
-                    </label>
-                    <input
-                      id="btn1-url"
-                      type="text"
-                      value={form.tombol_1_tautan}
-                      onChange={(e) => updateField('tombol_1_tautan', e.target.value)}
-                      placeholder="/programs"
-                      className="mt-1 w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-ink outline-none focus:border-primary"
-                    />
-                    {errors.tombol_1_tautan && (
-                      <p className="mt-1 text-xs text-danger">{errors.tombol_1_tautan}</p>
-                    )}
-                  </div>
+              {/* Tombol Daftar Sekarang (menggulir ke section Program Unggulan) */}
+              <div className="space-y-3 rounded-2xl border border-border bg-surface-subtle p-4 pt-3">
+                <div>
+                  <p className="text-xs font-bold text-ink">Tombol Daftar Sekarang</p>
+                  <p className="mt-0.5 text-[11px] text-ink-muted">
+                    Saat diklik, halaman menggulir ke section Program Unggulan.
+                  </p>
                 </div>
-
-                <div className="space-y-3 rounded-2xl border border-border bg-surface-subtle p-4">
-                  <p className="text-xs font-bold text-ink">Tombol 2</p>
-                  <div>
-                    <label htmlFor="btn2-text" className="block text-xs font-semibold text-ink">
-                      Teks tombol
-                    </label>
-                    <input
-                      id="btn2-text"
-                      type="text"
-                      value={form.tombol_2_teks}
-                      onChange={(e) => updateField('tombol_2_teks', e.target.value)}
-                      className="mt-1 w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-ink outline-none focus:border-primary"
-                    />
-                    {errors.tombol_2_teks && (
-                      <p className="mt-1 text-xs text-danger">{errors.tombol_2_teks}</p>
-                    )}
-                  </div>
-                  <div>
-                    <label htmlFor="btn2-url" className="block text-xs font-semibold text-ink">
-                      Tautan Google Form (Daftar Sekarang)
-                    </label>
-                    <input
-                      id="btn2-url"
-                      type="text"
-                      value={form.tombol_2_tautan}
-                      onChange={(e) => updateField('tombol_2_tautan', e.target.value)}
-                      placeholder="https://forms.gle/..."
-                      className="mt-1 w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-ink outline-none focus:border-primary"
-                    />
-                    {errors.tombol_2_tautan && (
-                      <p className="mt-1 text-xs text-danger">{errors.tombol_2_tautan}</p>
-                    )}
-                  </div>
+                <div>
+                  <label htmlFor="btn2-text" className="block text-xs font-semibold text-ink">
+                    Teks tombol
+                  </label>
+                  <input
+                    id="btn2-text"
+                    type="text"
+                    value={form.tombol_2_teks}
+                    onChange={(e) => updateField('tombol_2_teks', e.target.value)}
+                    className="mt-1 w-full rounded-xl border border-border bg-surface px-3.5 py-2 text-sm text-ink outline-none focus:border-primary sm:max-w-sm"
+                  />
+                  {errors.tombol_2_teks && (
+                    <p className="mt-1 text-xs text-danger">{errors.tombol_2_teks}</p>
+                  )}
                 </div>
               </div>
             </div>
@@ -411,10 +354,10 @@ export default function AdminHomePage() {
                 </p>
                 <div className="mt-4 flex flex-col items-start gap-2">
                   <span className="rounded-full bg-primary px-3.5 py-1.5 text-[11px] font-semibold text-on-primary">
-                    {form.tombol_1_teks || 'Lihat Program'}
+                    {form.tombol_2_teks || 'Daftar Sekarang'}
                   </span>
                   <span className="rounded-full bg-white px-3.5 py-1.5 text-[11px] font-semibold text-espresso">
-                    {form.tombol_2_teks || 'Cek Rekomendasi Jurusan'}
+                    Cek Rekomendasi Jurusan
                   </span>
                 </div>
               </div>

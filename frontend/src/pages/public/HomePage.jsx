@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useLayoutEffect } from 'react';
-import { Link, useOutletContext } from 'react-router-dom';
+import { Link, useLocation, useOutletContext } from 'react-router-dom';
 import { ArrowRight, Calendar, ExternalLink } from 'lucide-react';
 import { publicApi } from '../../api/portalApi';
 import { readDemoStore } from '../../services/adminStorage';
@@ -75,6 +75,16 @@ export default function HomePage() {
 
   const [openedNews, setOpenedNews] = useState(null);
   const closeNews = useCallback(() => setOpenedNews(null), []);
+
+  // Dibuka lewat link seperti "/#program-unggulan" dari halaman lain: gulir ke section itu
+  const { hash } = useLocation();
+  useEffect(() => {
+    if (!hash) return undefined;
+    const timer = setTimeout(() => {
+      document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [hash]);
 
   // Kembali dari /rekomendasi: tampilkan tombol "Cek Rekomendasi Jurusan" di tengah layar
   useLayoutEffect(() => {
@@ -207,8 +217,6 @@ export default function HomePage() {
       : homeCms.kalimat_pembuka ||
         'Pelatihan kerja gratis bersertifikat BNSP. Siapkan dirimu menjadi tenaga kerja terampil dan profesional siap kerja di dunia industri.';
 
-  const gformHref = (homeCms.tombol_2_tautan || '').trim();
-  const hasValidGform = gformHref.startsWith('http') && gformHref !== 'https://forms.gle/';
 
   const collagePhotos =
     profileCms.foto_profil && profileCms.foto_profil.length >= 3
@@ -250,9 +258,8 @@ export default function HomePage() {
       partners: partnersSynced ? partners.length : null,
     }
   );
-  const programSectionHeading = programsSynced
-    ? programSectionTitle(programs.length)
-    : programSecCms.judul_bagian || '';
+  // Judul tetap "PROGRAM UNGGULAN" (tidak memakai judul lama dari CMS)
+  const programSectionHeading = programSectionTitle();
 
   const DEFAULT_LPK_DRIVE_URL =
     'https://drive.google.com/drive/folders/1D1cKygHbotpmwS_N8OvRy99zWUtRERxh';
@@ -302,30 +309,13 @@ export default function HomePage() {
             </p>
 
             <div className="mt-7 flex flex-wrap items-center gap-3">
+              {/* Daftar Sekarang: gulir ke section Program Unggulan di halaman ini */}
               <a
                 href="#program-unggulan"
                 className="rounded-full bg-primary px-6 py-2.5 text-xs font-bold text-white shadow-md transition hover:bg-primary-dark sm:text-sm"
               >
-                {homeCms.tombol_1_teks || 'Lihat Program'}
+                {homeCms.tombol_2_teks || 'Daftar Sekarang'}
               </a>
-
-              {hasValidGform ? (
-                <a
-                  href={gformHref}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="rounded-full border border-[#BF8E63] bg-primary/65 px-6 py-2.5 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-primary sm:text-sm"
-                >
-                  {homeCms.tombol_2_teks || 'Daftar Sekarang'}
-                </a>
-              ) : (
-                <Link
-                  to="/programs"
-                  className="rounded-full border border-[#BF8E63] bg-primary/65 px-6 py-2.5 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-primary sm:text-sm"
-                >
-                  {homeCms.tombol_2_teks || 'Daftar Sekarang'}
-                </Link>
-              )}
 
               <Link
                 id={HERO_CTA_ID}

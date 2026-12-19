@@ -2,7 +2,6 @@ import { Suspense, lazy } from 'react';
 import { RouterProvider, createBrowserRouter, Navigate } from 'react-router-dom';
 import PublicLayout from './components/PublicLayout';
 import HomePage from './pages/public/HomePage';
-import ProgramsPage from './pages/public/ProgramsPage';
 import ProgramDetailPage from './pages/public/ProgramDetailPage';
 import { hasBackendToken } from './services/adminAuthService';
 
@@ -44,7 +43,8 @@ const router = createBrowserRouter([
     element: <PublicLayout />,
     children: [
       { path: '/', element: <HomePage /> },
-      { path: '/programs', element: <ProgramsPage /> },
+      // Halaman daftar program sudah dihapus: link lama diarahkan ke section Program Unggulan
+      { path: '/programs', element: <Navigate to={{ pathname: '/', hash: '#program-unggulan' }} replace /> },
       { path: '/programs/:slug', element: <ProgramDetailPage /> },
       { path: '/rekomendasi', element: withSuspense(<RecommendationPage />) },
       { path: '/rekomendasi-jurusan', element: withSuspense(<RecommendationPage />) },
