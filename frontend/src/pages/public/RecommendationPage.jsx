@@ -787,7 +787,7 @@ export default function RecommendationPage() {
           <div className="space-y-4">
             {(result.rekomendasi_teratas || []).map((item, idx) => {
               const matchedHref =
-                findMatchedProgramSlug(item.program, activePrograms) || '/programs';
+                findMatchedProgramSlug(item.program, activePrograms) || '/#program-unggulan';
               const scorePct = Math.max(0, Math.min(100, Number(item.skor_akhir) || 0));
 
               return (

@@ -12,7 +12,7 @@ import {
   saveProgramSectionHeader,
   updateProgram,
 } from '../../services/adminProgramService';
-import { countPublishedPrograms, programSectionTitle } from '../../utils/homeStats';
+import { programSectionTitle } from '../../utils/homeStats';
 import { isRequired, isValidUrlOrPath } from '../../utils/validation';
 
 const EMPTY_FORM = {
@@ -70,8 +70,8 @@ export default function AdminProgramsPage() {
     };
   }, [showToast]);
 
-  // Judul bagian otomatis: "<jumlah program terbit> PROGRAM UNGGULAN" (sama dengan website publik)
-  const autoSectionTitle = programSectionTitle(countPublishedPrograms(items));
+  // Judul bagian tetap "PROGRAM UNGGULAN" (sama dengan website publik)
+  const autoSectionTitle = programSectionTitle();
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -263,7 +263,7 @@ export default function AdminProgramsPage() {
             <label htmlFor="prog-sec-title" className="flex h-5 items-center gap-2 text-xs font-semibold text-ink">
               Judul bagian
               <span className="rounded-full bg-success-bg px-2 py-0.5 text-[10px] font-semibold text-success-text">
-                Otomatis
+                Tetap
               </span>
             </label>
             <input
@@ -271,12 +271,12 @@ export default function AdminProgramsPage() {
               type="text"
               readOnly
               value={autoSectionTitle}
-              title="Mengikuti jumlah program yang terbit"
+              title="Judul bagian ini tetap"
               aria-describedby="prog-sec-title-hint"
               className="mt-1.5 h-11 w-full cursor-not-allowed rounded-xl border border-border bg-surface-muted px-4 text-sm font-semibold text-ink outline-none"
             />
             <p id="prog-sec-title-hint" className="mt-1 text-[11px] text-ink-muted">
-              Mengikuti jumlah program yang terbit.
+              Judul bagian ini tetap dan tidak bisa diubah.
             </p>
           </div>
 

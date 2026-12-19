@@ -5,7 +5,7 @@
  * - "Program Pelatihan" = jumlah program berstatus terbit (published), sama dengan
  *   program yang tampil di website publik.
  * - "Mitra Disnaker"    = jumlah mitra aktif (is_active), sama dengan logo mitra di website.
- * - Judul bagian program = "<jumlah program terbit> PROGRAM UNGGULAN".
+ * - Judul bagian program = "PROGRAM UNGGULAN" (tetap, tanpa angka).
  * Nilai-nilai ini tidak bisa diubah manual dari admin.
  */
 
@@ -29,8 +29,8 @@ export function countActivePartners(items) {
   return Array.isArray(items) ? items.filter((p) => p && p.is_active !== false && p.is_active !== 0).length : 0;
 }
 
-export function programSectionTitle(count) {
-  return `${count} PROGRAM UNGGULAN`;
+export function programSectionTitle() {
+  return 'PROGRAM UNGGULAN';
 }
 
 /** Ganti nilai statistik otomatis; counts berisi { programs, partners } (null = belum dimuat). */
