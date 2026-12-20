@@ -19,6 +19,7 @@ export default function AdminLoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isExpired = searchParams.get('expired') === '1';
+  const isIdleLogout = searchParams.get('reason') === 'idle';
 
   const [email, setEmail] = useState('admin@lpkstarskills.id');
   const [password, setPassword] = useState('');
@@ -105,7 +106,16 @@ export default function AdminLoginPage() {
           <h2 className="login-b-heading">Masuk Panel Admin</h2>
           <p className="login-b-sub">Gunakan akun admin yang terdaftar.</p>
 
-          {isExpired && (
+          {isIdleLogout && (
+            <div
+              role="status"
+              className="mt-5 rounded-2xl border border-[#E8C9A0] bg-[#FEF3C6] px-4 py-3 text-[13px] font-medium text-[#72480C]"
+            >
+              Anda keluar otomatis karena tidak aktif.
+            </div>
+          )}
+
+          {isExpired && !isIdleLogout && (
             <div
               role="status"
               className="mt-5 rounded-2xl border border-[#E8C9A0] bg-[#FEF3C6] px-4 py-3 text-[13px] font-medium text-[#72480C]"
