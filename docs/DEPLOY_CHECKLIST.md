@@ -26,8 +26,30 @@ Centang semua butir sebelum website dipasang di hosting.
 ## Database
 - [ ] Buat **user database khusus** (bukan `root`) dengan kata sandi kuat dan hak hanya untuk
       database `lpk_starskills_db`; isi `DB_USER`/`DB_PASS` di backend hosting.
-- [ ] Jalankan migrasi di `backend/database/migrations/` yang belum dijalankan.
 - [ ] Jadwalkan backup database berkala.
+
+### Urutan migrasi database di hosting
+Jalankan dari folder `backend/` (contoh perintah memakai klien `mysql`; sesuaikan user & nama database).
+
+**A. Database baru (kosong)** — cukup dua langkah, migrasi di bawah tidak perlu karena
+`schema.sql` sudah memuat semua perubahan:
+1. [ ] `mysql -u USER -p lpk_starskills_db < database/schema.sql`
+2. [ ] `mysql -u USER -p lpk_starskills_db < database/seed.sql` — **ganti dulu** hash kata sandi admin
+       di `seed.sql` (lihat komentar di file itu).
+
+**B. Database lama (sudah berisi data sebelum Desember 2026)** — urut dari atas, satu per satu:
+1. [ ] **Backup seluruh database** (mis. `mysqldump -u USER -p lpk_starskills_db > backup-awal.sql`).
+2. [ ] `database/migrations/2026-12-20-hapus-registrations.sql` — menghapus tabel `registrations`
+       (form pendaftaran internal tidak dipakai). Backup tabel itu dulu bila berisi data.
+3. [ ] `database/migrations/2026-12-20-session-version.sql` — menambah kolom
+       `users.session_version` (semua admin akan diminta login ulang satu kali).
+4. [ ] Saring ulang HTML berita lama: `node scripts/sanitize-existing-news.js` (uji coba, hanya
+       menampilkan yang akan berubah), periksa hasilnya, backup tabel `news_articles`, lalu
+       `node scripts/sanitize-existing-news.js --apply`.
+5. [ ] Setelah website berjalan: pindahkan isi profil ke server (lihat butir "Apa itu" &
+       "Visi Misi" di bagian Data).
+
+Migrasi baru berikutnya ditambahkan ke daftar B sesuai urutan nama filenya (tanggal di depan).
 
 ## Server & jaringan
 - [ ] Website, backend, dan layanan AI memakai **HTTPS**.
@@ -35,3 +57,9 @@ Centang semua butir sebelum website dipasang di hosting.
 - [ ] Bila backend di balik proxy/hosting, setel `app.set('trust proxy', ...)` agar batas percobaan
       login membaca IP pengunjung dengan benar.
 - [ ] Aktifkan header keamanan di hosting frontend (CSP, HSTS).
+
+## Catatan
+- `npm audit` di backend menunjukkan 2 temuan tingkat sedang dari `minimatch` milik `nodemon`.
+  nodemon hanya alat pengembangan (tidak dipakai di server online) dan versi terbarunya belum
+  memperbaiki ini — aman diabaikan; cek ulang saat nodemon merilis versi baru. Di hosting cukup
+  `npm install --omit=dev` dan jalankan `node server.js`.
