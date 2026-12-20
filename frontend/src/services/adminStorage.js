@@ -165,7 +165,7 @@ const DEFAULT_DEMO_STORE = {
     company_name: 'LPK Star Skills Innovations',
     company_address:
       'Gedung LPK Star Skills Innovations, Berbek, Kec. Waru, Kabupaten Sidoarjo, Jawa Timur',
-    whatsapp_number: '6281907035915',
+    whatsapp_number: '6285551500993',
     company_email: 'LPKSSIHebat@gmail.com',
     instagram_url: 'https://instagram.com/starskillsinnovation',
     operational_hours: 'Senin - Sabtu, 08.00 - 16.00 WIB',

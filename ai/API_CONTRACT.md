@@ -106,13 +106,13 @@ Contoh `handoff_admin` (info tidak ada di Knowledge Base, Gemini tidak dipanggil
 {
   "status": "success",
   "data": {
-    "reply": "Aku belum punya informasi yang pasti untuk pertanyaan itu, jadi supaya tidak keliru kamu bisa tanya langsung ke admin LPK lewat WhatsApp: https://wa.me/6281907035915?text=Halo%20admin%20...",
+    "reply": "Aku belum punya informasi yang pasti untuk pertanyaan itu, jadi supaya tidak keliru kamu bisa tanya langsung ke admin LPK lewat WhatsApp: https://wa.me/6285551500993?text=Halo%20admin%20...",
     "intent": "tanya_program",
     "intent_category": "tanya_program",
     "action": "handoff_admin",
     "confidence": 0.278,
     "handoff": true,
-    "whatsapp_url": "https://wa.me/6281907035915?text=Halo%20admin%20LPK%20Star%20Skills%2C%20saya%20ingin%20bertanya%20lebih%20lanjut.",
+    "whatsapp_url": "https://wa.me/6285551500993?text=Halo%20admin%20LPK%20Star%20Skills%2C%20saya%20ingin%20bertanya%20lebih%20lanjut.",
     "sources": [],
     "needs_confirmation": false,
     "ai_model": "sika-intent",
@@ -197,7 +197,7 @@ Layanan di paket gratis biasanya **tidur** setelah beberapa menit tanpa lalu lin
 
 ## Temuan pada `chatController.js` (usulan, kode Back-End tidak diubah)
 1. **Tombol WhatsApp tidak akan muncul.** Back-End hanya mengisi `whatsapp_url` jika `action === 'handoff_whatsapp'`, padahal AI Service tidak pernah mengirim nama itu (adanya `handoff_admin` dan `show_contact_whatsapp`). Usulan: pakai `aiData.whatsapp_url` dari AI Service, atau samakan nama action. Tautan WhatsApp tetap ada di dalam teks `reply`, jadi pengunjung tidak buntu.
-2. **Dua sumber nomor WhatsApp.** Back-End memakai `site_settings.whatsapp_number` (di `seed.sql` bernilai `6281234567890`, tampak seperti placeholder), sedangkan AI Service memakai `6281907035915` dari profil LPK. Usulan: satu sumber saja.
+2. **Satu nomor WhatsApp.** Back-End (`site_settings.whatsapp_number`) dan AI Service (`SIKA_WHATSAPP_NUMBER`) sama-sama memakai `6285551500993`.
 3. **Kode 503 dan 504 belum dimanfaatkan.** Back-End menangkap semua kegagalan AI dan membuat balasan cadangan sendiri. Itu aman. Jika mau memakai balasan dari AI Service, datanya ada di `error.response.data.data`.
 4. **Batas waktu:** Back-End menunggu 15 detik, Gemini dibatasi 10 detik. Selisih ini sengaja disisakan.
 5. **Rute kuis.** Balasan `redirect_quiz` berisi alamat kuis sebagai teks. Nilai bawaan di kode `/rekomendasi-jurusan`, sedangkan rute Front-End menurut Full Stack `/rekomendasi`. Sesuaikan lewat `SIKA_QUIZ_URL` di `ai/.env` atau pengaturan hosting.
