@@ -6,10 +6,11 @@ import AdminErrorState from '../../components/admin/AdminErrorState';
 import MediaDropzone from '../../components/admin/MediaDropzone';
 import MediaPreview from '../../components/admin/MediaPreview';
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
-import { getProfileData, saveProfileData } from '../../services/adminProfileService';
+import { discardLocalProfile, getProfileData, saveProfileData } from '../../services/adminProfileService';
 import { generateDemoId } from '../../services/adminStorage';
 import { uploadAdminImage } from '../../services/adminUploadService';
 import { formatDateTimeId } from '../../utils/formatters';
+import { MAX_PROFILE_MISSIONS, MAX_PROFILE_PHOTOS } from '../../utils/profileContent';
 import { isRequired, isValidUrlOrPath, validateImageFile } from '../../utils/validation';
 
 export default function AdminProfilePage() {
@@ -23,6 +24,9 @@ export default function AdminProfilePage() {
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [loadError, setLoadError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+  // Isi profil lama di browser ini yang bisa dipindahkan ke server (sekali saja)
+  const [migration, setMigration] = useState(null);
+  const [migrating, setMigrating] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -31,7 +35,11 @@ export default function AdminProfilePage() {
         if (!active) return;
         setForm(res.data);
         setInitialJson(JSON.stringify(res.data));
+        setMigration(res.migration || null);
         setLoadError('');
+        if (res.clearedLocal) {
+          showToast('Data profil lama di browser ini dibersihkan. Yang dipakai adalah isi dari server.');
+        }
       })
       .catch((err) => {
         if (active) {
@@ -72,6 +80,11 @@ export default function AdminProfilePage() {
 
   const handleAddGalleryPhoto = async (file) => {
     if (!file) return;
+    if (form.foto_profil.length >= MAX_PROFILE_PHOTOS) {
+      showToast(`Foto profil maksimal ${MAX_PROFILE_PHOTOS} buah. Hapus salah satu foto dulu.`, 'error');
+      if (galleryInputRef.current) galleryInputRef.current.value = '';
+      return;
+    }
     const errMsg = validateImageFile(file, { maxSizeMB: 3 });
     if (errMsg) {
       showToast(errMsg, 'error');
@@ -104,6 +117,10 @@ export default function AdminProfilePage() {
   };
 
   const handleAddMission = () => {
+    if (form.misi.length >= MAX_PROFILE_MISSIONS) {
+      showToast(`Misi maksimal ${MAX_PROFILE_MISSIONS} butir.`, 'error');
+      return;
+    }
     setForm((prev) => ({
       ...prev,
       misi: [
@@ -151,16 +168,69 @@ export default function AdminProfilePage() {
       const res = await saveProfileData(form);
       setForm(res.data);
       setInitialJson(JSON.stringify(res.data));
+      setMigration(null);
       showToast('Profil & Visi Misi berhasil disimpan.');
-    } catch {
-      showToast('Gagal menyimpan profil LPK.', 'error');
+    } catch (err) {
+      showToast(err?.response?.data?.message || 'Gagal menyimpan profil LPK.', 'error');
     } finally {
       setSaving(false);
     }
   };
 
+  const handleMigrate = async () => {
+    if (!migration) return;
+    setMigrating(true);
+    try {
+      const res = await saveProfileData(migration.profile);
+      setForm(res.data);
+      setInitialJson(JSON.stringify(res.data));
+      setMigration(null);
+      showToast('Isi profil dari browser ini berhasil disimpan ke server.');
+    } catch (err) {
+      showToast(err?.response?.data?.message || 'Gagal menyimpan isi profil ke server.', 'error');
+    } finally {
+      setMigrating(false);
+    }
+  };
+
+  const handleDiscardMigration = () => {
+    discardLocalProfile();
+    setMigration(null);
+    showToast('Isi profil lama di browser ini diabaikan dan dihapus.');
+  };
+
   return (
     <>
+      {migration && (
+        <div
+          role="status"
+          className="mb-6 flex flex-col gap-3 rounded-2xl border border-gold/40 bg-warning-bg px-5 py-4 text-sm text-primary-dark sm:flex-row sm:items-center sm:justify-between"
+        >
+          <p>
+            <strong>Ditemukan isi profil yang tersimpan di browser ini</strong>
+            {migration.updatedAt ? ` (terakhir diubah ${formatDateTimeId(migration.updatedAt)})` : ''}. Isi ini
+            belum ada di server sehingga belum tampil untuk pengunjung. Simpan ke server?
+          </p>
+          <div className="flex shrink-0 gap-2">
+            <button
+              type="button"
+              onClick={handleDiscardMigration}
+              disabled={migrating}
+              className="rounded-full border border-border bg-surface px-4 py-2 text-xs font-semibold text-ink disabled:opacity-60"
+            >
+              Abaikan
+            </button>
+            <button
+              type="button"
+              onClick={handleMigrate}
+              disabled={migrating}
+              className="btn-primary rounded-full px-4 py-2 text-xs font-semibold disabled:opacity-60"
+            >
+              {migrating ? 'Menyimpan…' : 'Simpan ke server'}
+            </button>
+          </div>
+        </div>
+      )}
       <form onSubmit={handleSave} className="grid items-start gap-6 lg:grid-cols-12">
         {/* Main Column */}
         <div className="space-y-6 lg:col-span-8">

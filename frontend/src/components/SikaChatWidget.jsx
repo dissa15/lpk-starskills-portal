@@ -8,6 +8,7 @@ import ContactFab from './public/ContactFab';
 const DEFAULT_LPK_WHATSAPP = '6285551500993';
 const WA_ACTIONS = new Set(['handoff_whatsapp', 'handoff_admin', 'show_contact_whatsapp']);
 const QUIZ_ACTIONS = new Set(['open_recommendation', 'redirect_quiz']);
+const MAX_MESSAGE_LENGTH = 500; // sama dengan batas di backend
 
 function buildDefaultWaUrl(whatsappNumber) {
   const cleanWa =
@@ -133,7 +134,7 @@ export default function SikaChatWidget({ whatsappNumber = DEFAULT_LPK_WHATSAPP, 
   }, [messages, isOpen]);
 
   async function handleSend(textToSend) {
-    const cleanText = (textToSend ?? input).trim().slice(0, 500);
+    const cleanText = (textToSend ?? input).trim().slice(0, MAX_MESSAGE_LENGTH);
     if (!cleanText || isLoading) return;
 
     setMessages((prev) => [
@@ -174,16 +175,22 @@ export default function SikaChatWidget({ whatsappNumber = DEFAULT_LPK_WHATSAPP, 
           whatsapp_url: needsWa ? data.whatsapp_url || defaultWaUrl : null,
         },
       ]);
-    } catch {
+    } catch (err) {
+      // Penolakan dari server (terlalu banyak pesan / pesan tidak valid) ditampilkan apa adanya
+      // sebagai balasan SIKA; gangguan lain memakai pesan cadangan.
+      const status = err?.response?.status;
+      const serverMessage = err?.response?.data?.message;
+      const isRejected = (status === 429 || status === 400) && typeof serverMessage === 'string';
       setMessages((prev) => [
         ...prev,
         {
           id: `err-${Date.now()}`,
           sender_type: 'bot',
-          message_text:
-            'Maaf, layanan chatbot AI sedang sibuk. Anda dapat langsung bertanya ke admin kami melalui WhatsApp.',
+          message_text: isRejected
+            ? serverMessage
+            : 'Maaf, layanan chatbot AI sedang sibuk. Anda dapat langsung bertanya ke admin kami melalui WhatsApp.',
           action: 'handoff_whatsapp',
-          whatsapp_url: defaultWaUrl,
+          whatsapp_url: status === 400 ? null : defaultWaUrl,
         },
       ]);
     } finally {
@@ -301,24 +308,41 @@ export default function SikaChatWidget({ whatsappNumber = DEFAULT_LPK_WHATSAPP, 
               e.preventDefault();
               handleSend();
             }}
-            className="flex items-center gap-2 border-t border-stone-200 bg-white p-3"
+            className="border-t border-stone-200 bg-white px-3 pt-3 pb-2"
           >
-            <input
-              type="text"
-              maxLength={500}
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              placeholder="Tanya seputar LPK Star Skills..."
-              className="flex-1 rounded-full border border-stone-300 px-3.5 py-2 text-sm focus:border-primary focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={isLoading || !input.trim()}
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white hover:bg-primary-dark disabled:opacity-50"
-              aria-label="Kirim pesan"
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                maxLength={MAX_MESSAGE_LENGTH}
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Tanya seputar LPK Star Skills..."
+                aria-label="Tulis pesan untuk SIKA"
+                aria-describedby="sika-char-count"
+                className="flex-1 rounded-full border border-stone-300 px-3.5 py-2 text-sm focus:border-primary focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={isLoading || !input.trim()}
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-white hover:bg-primary-dark disabled:opacity-50"
+                aria-label="Kirim pesan"
+              >
+                <Send className="h-4 w-4" />
+              </button>
+            </div>
+            {/* Penghitung karakter (batas sama dengan server) */}
+            <p
+              id="sika-char-count"
+              className={`mt-1 pr-12 text-right text-[11px] tabular-nums ${
+                input.length >= MAX_MESSAGE_LENGTH
+                  ? 'font-semibold text-red-700'
+                  : input.length >= MAX_MESSAGE_LENGTH - 50
+                    ? 'text-amber-700'
+                    : 'text-stone-500'
+              }`}
             >
-              <Send className="h-4 w-4" />
-            </button>
+              {input.length}/{MAX_MESSAGE_LENGTH} karakter
+            </p>
           </form>
         </div>
       )}

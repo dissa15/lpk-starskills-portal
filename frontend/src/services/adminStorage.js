@@ -3,6 +3,8 @@
  * dan penyimpanan file gambar permanen menggunakan IndexedDB.
  */
 
+import { DEFAULT_PROFILE } from '../utils/profileContent';
+
 const STORAGE_KEY = 'lpk_cms_demo_store_v2';
 const DB_NAME = 'lpk_cms_media_db';
 const DB_VERSION = 1;
@@ -30,47 +32,8 @@ const DEFAULT_DEMO_STORE = {
     ],
     updated_at: '2026-12-06T09:00:00.000Z',
   },
-  profile: {
-    judul: 'Apa itu',
-    kata_beraksen: 'Star Skills Innovations?',
-    paragraf_1:
-      'LPK Star Skills Innovations adalah lembaga pelatihan kerja terdepan di Kab. Sidoarjo yang menampung dan mewadahi masyarakat luas dalam mengembangkan minat, bakat, serta keterampilan kompetensi dasar maupun lanjutan yang sesuai dengan kebutuhan industri.',
-    paragraf_2:
-      'LPK Star Skills Innovations selalu terbuka bagi seluruh masyarakat yang ingin mengembangkan kemampuannya melalui program pelatihan gratis untuk menjadi sumber daya manusia yang unggul, kreatif, dan siap bersaing di era global.',
-    paragraf_3:
-      'Kami berdedikasi untuk mencetak tenaga kerja yang terampil, kompeten, dan siap pakai. Seluruh peserta yang menyelesaikan program pelatihan akan diarahkan untuk mengikuti uji kompetensi demi memperoleh sertifikat resmi BNSP',
-    kutipan:
-      'LPK Star Skills selalu terbuka bagi masyarakat luas yang ingin mengembangkan bakat, meningkatkan kompetensi, dan siap menghadapi dunia kerja maupun kewirausahaan.',
-    tombol_teks: 'Lihat Galeri Kegiatan',
-    tombol_tautan: 'https://drive.google.com/',
-    foto_profil: [],
-    logo_url: '',
-    visi_kalimat: 'Menjadi perusahaan pengembangan',
-    visi_aksen: 'keterampilan dan inovasi terdepan',
-    visi_lanjutan:
-      'yang mampu mencetak sumber daya manusia unggul, kreatif, dan siap bersaing di era global.',
-    misi: [
-      {
-        id: 'misi-1',
-        judul: 'Pelatihan Berbasis Kebutuhan Industri',
-        deskripsi:
-          'Menyediakan program pelatihan keterampilan yang berkualitas, relevan, dan berbasis kebutuhan industri.',
-      },
-      {
-        id: 'misi-2',
-        judul: 'Pengembangan Inovasi dan Potensi Berkelanjutan',
-        deskripsi:
-          'Mendorong inovasi, kreativitas, dan pengembangan potensi individu secara berkelanjutan.',
-      },
-      {
-        id: 'misi-3',
-        judul: 'Peningkatan Kesiapan Kerja dan Kewirausahaan',
-        deskripsi:
-          'Membantu peningkatan kompetensi peserta agar siap menghadapi dunia kerja dan kewirausahaan.',
-      },
-    ],
-    updated_at: '2026-12-06T09:00:00.000Z',
-  },
+  // Isi profil kini disimpan di server (site_settings `home_profil`); ini hanya untuk Mode Demo
+  profile: { ...DEFAULT_PROFILE, updated_at: '2026-12-06T09:00:00.000Z' },
   programSection: {
     judul_bagian: '6 PROGRAM UNGGULAN',
     subjudul:
@@ -204,6 +167,29 @@ export function updateDemoSection(sectionKey, updater) {
   store[sectionKey] = nextVal;
   writeDemoStore(store);
   return nextVal;
+}
+
+/** Bagian store apa adanya di browser (tanpa diisi nilai bawaan); null bila tidak ada. */
+export function readRawDemoSection(sectionKey) {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? (JSON.parse(raw)[sectionKey] ?? null) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Hapus satu bagian store dari browser (mis. data profil lama setelah pindah ke server). */
+export function removeDemoSection(sectionKey) {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const store = JSON.parse(raw);
+    delete store[sectionKey];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch {
+    // abaikan data rusak
+  }
 }
 
 export function generateDemoId(prefix = 'item') {

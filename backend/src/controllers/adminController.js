@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const { pool } = require('../config/db');
+const { validateProfileSetting } = require('../utils/profileValidation');
 
 // Helper untuk membuat slug URL otomatis dari judul
 function generateSlug(text) {
@@ -309,6 +310,16 @@ async function updateSettingsAdmin(req, res) {
         status: 'error',
         message: `Kunci pengaturan tidak valid: ${invalidKey[0]}`,
       });
+    }
+
+    // Isi profil beranda ("Apa itu" & "Visi Misi") divalidasi khusus sebelum disimpan
+    const profileIndex = entries.findIndex(([key]) => key === 'home_profil');
+    if (profileIndex !== -1) {
+      const checked = validateProfileSetting(entries[profileIndex][1]);
+      if (checked.error) {
+        return res.status(400).json({ status: 'error', message: checked.error });
+      }
+      entries[profileIndex] = ['home_profil', checked.value];
     }
 
     // Upsert: kunci yang belum ada (mis. home_statistik) dibuat, yang sudah ada diperbarui
