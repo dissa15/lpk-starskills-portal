@@ -4,13 +4,13 @@ import { fotoBersama } from '../shared/constants';
 import { HERO_CTA_ID } from '../../../utils/returnToHero';
 
 /** Hero versi mobile: foto penuh, gradasi gelap vertikal, dua tombol bertumpuk. */
-export default function HeroMobile({ settings, homeCms, heroLine1, heroLine2Accent, heroSubtitle, onRegister }) {
+export default function HeroMobile({ homeCms, heroLine1, heroLine2Accent, heroSubtitle, onRegister }) {
   return (
     <section data-hero className="relative overflow-hidden bg-hero pt-[104px] pb-[76px] text-white">
       <div className="absolute inset-0">
         {/* Foto hero tidak lazy (langsung terlihat) */}
         <LpkImage
-          src={settings.hero_image_url || homeCms.foto_latar_url}
+          src={homeCms.foto_latar_url}
           fallback={fotoBersama}
           alt="Kegiatan pelatihan LPK Star Skills Innovations"
           className="h-full w-full object-cover object-[center_40%]"

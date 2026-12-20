@@ -67,8 +67,12 @@ export default function AdminHomePage() {
 
         const normalizedForm = { ...baseForm, statistik };
         setForm(normalizedForm);
-        setInitialJson(JSON.stringify(normalizedForm));
+        // Isian lama dari browser dimuat: tandai belum tersimpan agar admin menyimpannya ke server
+        setInitialJson(res.fromBrowser ? '' : JSON.stringify(normalizedForm));
         setLoadError('');
+        if (res.fromBrowser) {
+          showToast('Isian beranda lama dari browser ini dimuat. Klik Simpan agar tersimpan di server dan terlihat pengunjung.');
+        }
       })
       .catch((err) => {
         if (active) {

@@ -32,10 +32,6 @@ export const publicApi = {
         ...extraParams,
       })
     ),
-  getNewsBySlug: (slug) => api.get(`/public/news/${slug}`, noCacheConfig()),
-  getStatistics: () => api.get('/public/statistics', noCacheConfig()),
-  getInstructors: () => api.get('/public/instructors', noCacheConfig()),
-  getDocumentations: () => api.get('/public/documentations', noCacheConfig()),
   getPartners: () => api.get('/public/partners', noCacheConfig()),
 };
 

@@ -4,14 +4,14 @@ import { fotoBersama } from '../shared/constants';
 import { HERO_CTA_ID } from '../../../utils/returnToHero';
 
 // Section desktop (dipindah apa adanya dari HomePage lama)
-export default function HeroSection({ settings, homeCms, heroLine1, heroLine2Accent, heroSubtitle }) {
+export default function HeroSection({ homeCms, heroLine1, heroLine2Accent, heroSubtitle }) {
   return (
     <>
       {/* 1. HERO SECTION */}
       <section className="relative bg-[#2b1c10] pt-32 pb-24 text-white sm:pt-40 sm:pb-32">
         <div className="absolute inset-0 overflow-hidden">
           <LpkImage
-            src={settings.hero_image_url || homeCms.foto_latar_url}
+            src={homeCms.foto_latar_url}
             fallback={fotoBersama}
             alt="Kegiatan pelatihan LPK Star Skills Innovations"
             className="h-full w-full object-cover object-[center_62%] opacity-85"

@@ -10,6 +10,13 @@ Centang semua butir sebelum website dipasang di hosting.
       dulu dipakai mengedit profil, lalu klik **"Simpan ke server"** pada pemberitahuan yang muncul.
       (Sebelumnya isi ini hanya tersimpan di browser admin dan tidak terlihat pengunjung.)
 
+- [ ] Pindahkan isian Beranda, Program, dan Kuis ke server: di browser yang dulu dipakai mengedit,
+      buka **Admin → Halaman Beranda**, **Admin → Program Unggulan**, dan **Admin → Kuis Rekomendasi**.
+      Bila muncul pemberitahuan "…lama dari browser ini dimuat", periksa isinya lalu klik **Simpan**
+      (di Program: **Simpan judul bagian**). Yang dipindahkan: kata beraksen, foto latar & teks tombol
+      "Daftar Sekarang" di hero; sub-judul Program Unggulan; teks pertanyaan kuis.
+      Tidak muncul pemberitahuan = tidak ada yang perlu dipindahkan.
+
 ## Akun & rahasia
 - [ ] Kata sandi admin sudah diganti dan tidak memakai hash contoh dari `backend/database/seed.sql`.
 - [ ] **Cabut (revoke) token bot Telegram lama** lewat @BotFather (`/revoke`), lalu isi token baru
@@ -48,6 +55,11 @@ Jalankan dari folder `backend/` (contoh perintah memakai klien `mysql`; sesuaika
        `node scripts/sanitize-existing-news.js --apply`.
 5. [ ] Setelah website berjalan: pindahkan isi profil ke server (lihat butir "Apa itu" &
        "Visi Misi" di bagian Data).
+6. [ ] Setelah website berjalan: pindahkan isian Beranda, Program, dan Kuis ke server (lihat butir
+       di bagian Data). Tidak ada file SQL untuk langkah ini — kunci baru di tabel `site_settings`
+       (`hero_accent`, `hero_image_url`, `hero_cta_text`, `program_section_subtitle`,
+       `ds_quiz_config`) dibuat otomatis saat admin menekan Simpan. Selama kosong, website memakai
+       teks bawaan.
 
 Migrasi baru berikutnya ditambahkan ke daftar B sesuai urutan nama filenya (tanggal di depan).
 
