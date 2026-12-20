@@ -6,6 +6,10 @@ Centang semua butir sebelum website dipasang di hosting.
 - [ ] Hapus testimoni contoh: 9 testimoni berlabel **"[TES]"** dan 7 testimoni fiktif
       (urutan tampil 901–907) di Admin → Testimoni. Simpan dulu cadangan database.
 
+- [ ] Pindahkan isi "Apa itu" & "Visi Misi" ke server: buka **Admin → Profil** di browser yang
+      dulu dipakai mengedit profil, lalu klik **"Simpan ke server"** pada pemberitahuan yang muncul.
+      (Sebelumnya isi ini hanya tersimpan di browser admin dan tidak terlihat pengunjung.)
+
 ## Akun & rahasia
 - [ ] Kata sandi admin sudah diganti dan tidak memakai hash contoh dari `backend/database/seed.sql`.
 - [ ] **Cabut (revoke) token bot Telegram lama** lewat @BotFather (`/revoke`), lalu isi token baru

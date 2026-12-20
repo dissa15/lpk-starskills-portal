@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { publicApi } from '../../../api/portalApi';
 import { readDemoStore } from '../../../services/adminStorage';
+import { DEFAULT_PROFILE, parseProfileSetting } from '../../../utils/profileContent';
 import {
   programSectionTitle,
   selectCollagePhotos,
@@ -123,7 +124,8 @@ export function useHomeData() {
   }, []);
 
   const homeCms = storeData.home || {};
-  const profileCms = storeData.profile || {};
+  // Isi "Apa itu" & "Visi Misi" dari server (sama untuk semua pengunjung); cadangan teks bawaan
+  const profileCms = parseProfileSetting(settings.home_profil) || DEFAULT_PROFILE;
   const programSecCms = storeData.programSection || {};
 
   return {
