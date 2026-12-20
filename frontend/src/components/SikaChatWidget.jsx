@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 import { X, Send, ExternalLink, Sparkles } from 'lucide-react';
 import { chatApi } from '../api/portalApi';
 import logoSika from '../assets/lpk/logo-sika.png';
-import logoWa from '../assets/lpk/logo-wa.png';
+import ContactFab from './public/ContactFab';
 
-const DEFAULT_LPK_WHATSAPP = '6281907035915';
+const DEFAULT_LPK_WHATSAPP = '6285551500993';
 const WA_ACTIONS = new Set(['handoff_whatsapp', 'handoff_admin', 'show_contact_whatsapp']);
 const QUIZ_ACTIONS = new Set(['open_recommendation', 'redirect_quiz']);
 
@@ -85,7 +85,10 @@ function getOrCreateVisitorKey() {
   return generated;
 }
 
-export default function SikaChatWidget({ whatsappNumber = DEFAULT_LPK_WHATSAPP }) {
+// variant "mobile" | "desktop": posisi tombol kontak & panel chat mengikuti versi tampilan.
+// telegramUrl: tautan t.me bot Telegram SIKA (dari Admin > Kontak); pilihan Telegram disembunyikan bila kosong
+export default function SikaChatWidget({ whatsappNumber = DEFAULT_LPK_WHATSAPP, telegramUrl = '', variant = 'desktop' }) {
+  const mobile = variant === 'mobile';
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -189,9 +192,17 @@ export default function SikaChatWidget({ whatsappNumber = DEFAULT_LPK_WHATSAPP }
   }
 
   return (
-    <div className="fixed right-3 bottom-3 z-50 flex flex-col items-end gap-2 sm:right-5 sm:bottom-5 sm:gap-3">
+    <>
       {isOpen && (
-        <div className="mb-1 flex h-[470px] w-[340px] flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl sm:w-[380px]">
+        <div
+          role="dialog"
+          aria-label="Chat dengan SIKA"
+          className={`fixed z-50 flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl ${
+            mobile
+              ? 'right-4 bottom-[calc(144px+env(safe-area-inset-bottom))] h-[min(470px,calc(100dvh-170px))] w-[min(340px,calc(100vw-32px))]'
+              : 'right-6 bottom-[92px] h-[min(470px,calc(100vh-120px))] w-[380px]'
+          }`}
+        >
           <div className="flex items-center justify-between bg-espresso px-4 py-3 text-white">
             <div className="flex items-center gap-2.5">
               <img
@@ -312,28 +323,13 @@ export default function SikaChatWidget({ whatsappNumber = DEFAULT_LPK_WHATSAPP }
         </div>
       )}
 
-      {/* 1. Tombol Tanya Chatbot SIKA */}
-      <button
-        type="button"
-        onClick={() => setIsOpen((prev) => !prev)}
-        title="Tanya Chatbot SIKA"
-        aria-label="Tanya Chatbot SIKA"
-        className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full shadow-lg transition hover:scale-105 sm:h-12 sm:w-12"
-      >
-        <img src={logoSika} alt="Chatbot SIKA" className="h-full w-full object-cover" />
-      </button>
-
-      {/* 2. Tombol Tanya Admin ke WhatsApp */}
-      <a
-        href={defaultWaUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        title="Tanya Admin via WhatsApp"
-        aria-label="Tanya Admin via WhatsApp"
-        className="flex h-11 w-11 items-center justify-center overflow-hidden rounded-full shadow-lg transition hover:scale-105 sm:h-12 sm:w-12"
-      >
-        <img src={logoWa} alt="WhatsApp" className="h-full w-full object-cover" />
-      </a>
-    </div>
+      {/* Tombol kontak gabungan: Telegram, WhatsApp, Tanya Chatbot */}
+      <ContactFab
+        variant={variant}
+        whatsappUrl={defaultWaUrl}
+        telegramUrl={telegramUrl}
+        onOpenChat={() => setIsOpen(true)}
+      />
+    </>
   );
 }
