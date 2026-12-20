@@ -263,21 +263,14 @@ export default function AdminNewsFormPage() {
               </div>
 
               <div className="space-y-2 pt-1">
+                {/* Satu tombol Simpan: status mengikuti pilihan dropdown di atas (Draf/Terbit) */}
                 <button
                   type="button"
                   disabled={saving}
-                  onClick={() => handleSave('published')}
+                  onClick={() => handleSave()}
                   className="btn-primary w-full rounded-full py-2.5 text-xs font-semibold disabled:opacity-60"
                 >
-                  {saving ? 'Menyimpan...' : 'Terbitkan'}
-                </button>
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => handleSave('draft')}
-                  className="btn-secondary w-full rounded-full py-2.5 text-xs font-semibold disabled:opacity-60"
-                >
-                  Simpan sebagai draf
+                  {saving ? 'Menyimpan...' : 'Simpan'}
                 </button>
                 <button
                   type="button"
