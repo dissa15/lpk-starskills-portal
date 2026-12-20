@@ -32,3 +32,6 @@ backend/uploads/*
 
 # Backup database (bisa berisi data pribadi)
 backend/database/backup/
+
+# Paket unggahan ke hosting (berisi ekspor database & catatan .env) — jangan di-commit
+deploy-paket/
