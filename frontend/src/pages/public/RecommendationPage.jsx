@@ -607,6 +607,7 @@ export default function RecommendationPage() {
                 title="Unggah CV (PDF)"
                 description="Kami membaca pengalaman, pendidikan, dan keahlian dari CV kamu."
               />
+              <p className="mt-2 text-xs text-ink-muted">CV diproses AI hanya untuk memberi rekomendasi jurusan.</p>
 
               <input
                 ref={fileInputRef}
