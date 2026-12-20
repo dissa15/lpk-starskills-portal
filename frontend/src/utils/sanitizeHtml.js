@@ -11,8 +11,9 @@ const ALLOWED_TAGS = new Set([
 // Tag yang dibuang beserta seluruh isinya (bukan hanya dibuka bungkusnya)
 const DROP_WITH_CONTENT = new Set(['SCRIPT', 'STYLE', 'IFRAME', 'OBJECT', 'EMBED', 'TEMPLATE', 'NOSCRIPT']);
 
-const SAFE_LINK = /^(https?:|mailto:|tel:|\/|#)/i;
-const SAFE_IMG = /^(https?:|\/|data:image\/(png|jpe?g|gif|webp);)/i;
+// '/' = rute internal; '//' (protokol-relatif ke situs lain) tidak diizinkan
+const SAFE_LINK = /^(https?:|mailto:|tel:|\/(?!\/)|#)/i;
+const SAFE_IMG = /^(https?:|\/(?!\/)|data:image\/(png|jpe?g|gif|webp);)/i;
 
 function cleanNode(node) {
   [...node.childNodes].forEach((child) => {

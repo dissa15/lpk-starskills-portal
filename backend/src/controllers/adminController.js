@@ -1,5 +1,6 @@
 const bcrypt = require('bcryptjs');
 const { pool } = require('../config/db');
+const { sanitizeNewsHtml } = require('../utils/sanitizeNewsHtml');
 const { validateProfileSetting } = require('../utils/profileValidation');
 
 // Helper untuk membuat slug URL otomatis dari judul
@@ -405,7 +406,7 @@ async function createNews(req, res) {
         finalSlug,
         category || null,
         excerpt || null,
-        content || null,
+        sanitizeNewsHtml(content) || null, // HTML disaring sebelum disimpan
         external_url || null,
         source_name || null,
         cover_image_url || null,
@@ -461,7 +462,7 @@ async function updateNews(req, res) {
         slug ? generateSlug(slug) : cur.slug,
         category !== undefined ? category : cur.category,
         excerpt !== undefined ? excerpt : cur.excerpt,
-        content !== undefined ? content : cur.content,
+        content !== undefined ? sanitizeNewsHtml(content) : cur.content,
         external_url !== undefined ? external_url : cur.external_url,
         source_name !== undefined ? source_name : cur.source_name,
         cover_image_url !== undefined ? cover_image_url : cur.cover_image_url,
