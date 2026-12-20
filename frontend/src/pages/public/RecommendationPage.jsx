@@ -25,10 +25,10 @@ import {
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
 import ConfirmModal from '../../components/admin/ConfirmModal';
 import { RETURN_TO_HERO_KEY } from '../../utils/returnToHero';
+import { CV_TOO_LARGE_MESSAGE, MAX_CV_BYTES, validateCvFile } from '../../utils/cvFile';
 
 const MIN_AGE = 15;
 const MAX_AGE = 60;
-const MAX_CV_BYTES = 5 * 1024 * 1024;
 
 const STEPS = [
   { id: 'langkah-profil', label: 'Profil' },
@@ -298,18 +298,13 @@ export default function RecommendationPage() {
     else navigate('/');
   };
 
-  const handlePickedFile = (file) => {
+  const handlePickedFile = async (file) => {
     if (fileInputRef.current) fileInputRef.current.value = '';
     if (!file) return;
-    const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
-    if (!isPdf) {
-      setCvError(`"${file.name}" bukan file PDF. Simpan atau ekspor CV kamu sebagai PDF lalu coba lagi.`);
-      return;
-    }
-    if (file.size > MAX_CV_BYTES) {
-      setCvError(
-        `Ukuran "${file.name}" ${formatFileSize(file.size)}, melebihi batas 5 MB. Kecilkan dulu ukuran PDF-nya.`
-      );
+    // Hanya PDF, maks. 2 MB; file yang ditolak tidak disimpan sehingga tidak ikut terkirim
+    const error = await validateCvFile(file);
+    if (error) {
+      setCvError(error);
       return;
     }
     setCvError('');
@@ -329,6 +324,12 @@ export default function RecommendationPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (submittingRef.current) return;
+    // Pengaman terakhir: CV di atas 2 MB tidak pernah dikirim
+    if (cvFile && cvFile.size > MAX_CV_BYTES) {
+      setCvFile(null);
+      setCvError(CV_TOO_LARGE_MESSAGE);
+      return;
+    }
 
     if (missingFields.length > 0) {
       setShowErrors(true);
@@ -359,9 +360,12 @@ export default function RecommendationPage() {
       setResult(data);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err) {
+      const status = err?.response?.status;
       const detail = err?.response?.data?.detail;
       setErrorMsg(
-        (typeof detail === 'string' && detail) ||
+        (status === 429 && 'Terlalu banyak percobaan, coba lagi dalam 1 menit.') ||
+          (status === 413 && CV_TOO_LARGE_MESSAGE) ||
+          (typeof detail === 'string' && detail) ||
           'Gagal menganalisis rekomendasi. Pastikan PDF CV berisi teks (bukan hasil scan gambar), lalu coba lagi.'
       );
     } finally {
@@ -612,7 +616,7 @@ export default function RecommendationPage() {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept="application/pdf,.pdf"
+                accept="application/pdf"
                 className="hidden"
                 onChange={(e) => handlePickedFile(e.target.files?.[0])}
               />
@@ -645,7 +649,7 @@ export default function RecommendationPage() {
                       Seret file CV ke sini atau pilih dari perangkat
                     </p>
                     <p className="mt-1 text-xs text-ink-muted">
-                      Format PDF berisi teks (bukan foto/scan), maksimal 5 MB.
+                      PDF, maks. 2 MB · berisi teks (bukan foto/scan).
                     </p>
                     <button
                       ref={(el) => {
