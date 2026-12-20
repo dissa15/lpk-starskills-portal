@@ -3,6 +3,8 @@ const axios = require('axios');
 const { pool } = require('../config/db');
 
 const DEFAULT_LPK_WHATSAPP = '6285551500993';
+const MAX_MESSAGE_LENGTH = 500;
+const asText = (value) => (typeof value === 'string' ? value.trim() : '');
 
 function buildWhatsappUrl(whatsappNumber, customText) {
   const cleanNumber = String(whatsappNumber || DEFAULT_LPK_WHATSAPP).replace(/\D/g, '') || DEFAULT_LPK_WHATSAPP;
@@ -15,20 +17,27 @@ function buildWhatsappUrl(whatsappNumber, customText) {
 // Mengirim pesan ke Chatbot SIKA dan menyimpan riwayat ke MySQL (POST /api/v1/chat)
 async function sendMessage(req, res) {
   try {
-    const { session_id, visitor_key, message } = req.body;
+    // Hanya terima teks (bukan objek/angka); kunci pengunjung & id sesi dibatasi panjangnya
+    const cleanMessage = asText(req.body?.message);
+    const visitor_key = asText(req.body?.visitor_key).slice(0, 100);
+    const session_id = asText(req.body?.session_id).slice(0, 36);
 
-    if (!message || !message.trim()) {
+    if (!cleanMessage) {
       return res.status(400).json({
         status: 'error',
+        code: 'EMPTY_MESSAGE',
         message: 'Pesan tidak boleh kosong.',
       });
     }
+    if (cleanMessage.length > MAX_MESSAGE_LENGTH) {
+      return res.status(400).json({
+        status: 'error',
+        code: 'MESSAGE_TOO_LONG',
+        message: `Pesan terlalu panjang. Maksimal ${MAX_MESSAGE_LENGTH} karakter, ya.`,
+      });
+    }
 
-    const cleanMessage = message.trim();
-    const activeVisitorKey =
-      visitor_key && visitor_key.trim()
-        ? visitor_key.trim()
-        : `visitor-${crypto.randomUUID().slice(0, 8)}`;
+    const activeVisitorKey = visitor_key || `visitor-${crypto.randomUUID().slice(0, 8)}`;
 
     // 1. Cek sesi chat yang ada atau buat sesi baru di chat_sessions
     let activeSessionId = null;

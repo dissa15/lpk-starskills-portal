@@ -23,8 +23,11 @@ Thumbs.db
 
 # Model ML/AI terlatih (dilatih lokal per perangkat)
 *.joblib
-*.pklbackend/uploads/* 
-!backend/uploads/.gitkeep 
+*.pkl
+
+# File upload dari admin (gambar CMS) — disimpan di server, bukan di git
+backend/uploads/*
+!backend/uploads/.gitkeep
 
 # Backup database (bisa berisi data pribadi)
 backend/database/backup/
