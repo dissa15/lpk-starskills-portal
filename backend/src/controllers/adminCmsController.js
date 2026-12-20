@@ -667,7 +667,15 @@ async function toggleUserActiveAdmin(req, res) {
     if (id === req.user.id) {
       return res.status(400).json({ status: 'error', message: 'Tidak dapat menonaktifkan akun sendiri.' });
     }
-    await pool.query('UPDATE users SET is_active = NOT is_active WHERE id = ?', [id]);
+    // Menonaktifkan akun juga menaikkan versi sesi → token akun itu langsung ditolak.
+    // (MySQL mengevaluasi SET dari kiri: is_active di ekspresi pertama masih nilai lama.)
+    const [result] = await pool.query(
+      'UPDATE users SET session_version = session_version + (is_active = 1), is_active = NOT is_active WHERE id = ?',
+      [id]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ status: 'error', message: 'Akun admin tidak ditemukan.' });
+    }
     return res.json({ status: 'success', message: 'Status aktif akun admin berhasil diubah.' });
   } catch (error) {
     return res.status(500).json({ status: 'error', message: 'Gagal mengubah status akun admin.' });

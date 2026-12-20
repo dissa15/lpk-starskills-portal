@@ -22,7 +22,7 @@ async function login(req, res) {
     }
 
     const [rows] = await pool.query(
-      'SELECT id, name, email, password_hash, role, is_active FROM users WHERE email = ? LIMIT 1',
+      'SELECT id, name, email, password_hash, role, is_active, session_version FROM users WHERE email = ? LIMIT 1',
       [email.trim()]
     );
 
@@ -44,10 +44,12 @@ async function login(req, res) {
 
     resetLoginFailures(req, email);
 
+    // sv = versi sesi; token ditolak bila versi di database sudah dinaikkan (logout, ganti sandi, nonaktif)
     const payload = {
       id: user.id,
       email: user.email,
       role: user.role,
+      sv: user.session_version,
     };
 
     const token = jwt.sign(payload, process.env.JWT_SECRET, {
@@ -141,9 +143,21 @@ async function updateMe(req, res) {
       return res.status(409).json({ status: 'error', message: 'Email sudah dipakai akun lain.' });
     }
 
+    let newToken = null;
     if (newPassword) {
+      // Ganti kata sandi: naikkan versi sesi → semua token lama akun ini (di perangkat lain) ditolak.
+      // Perangkat yang sedang dipakai mendapat token baru agar tidak ikut keluar.
       const passwordHash = await bcrypt.hash(newPassword, 10);
-      await pool.query('UPDATE users SET name = ?, email = ?, password_hash = ? WHERE id = ?', [name, email, passwordHash, req.user.id]);
+      await pool.query(
+        'UPDATE users SET name = ?, email = ?, password_hash = ?, session_version = session_version + 1 WHERE id = ?',
+        [name, email, passwordHash, req.user.id]
+      );
+      const [[fresh]] = await pool.query('SELECT id, email, role, session_version FROM users WHERE id = ? LIMIT 1', [req.user.id]);
+      newToken = jwt.sign(
+        { id: fresh.id, email: fresh.email, role: fresh.role, sv: fresh.session_version },
+        process.env.JWT_SECRET,
+        { expiresIn: process.env.JWT_EXPIRES_IN || '8h' }
+      );
     } else {
       await pool.query('UPDATE users SET name = ?, email = ? WHERE id = ?', [name, email, req.user.id]);
     }
@@ -152,11 +166,27 @@ async function updateMe(req, res) {
       'SELECT id, name, email, role, is_active, created_at FROM users WHERE id = ? LIMIT 1',
       [req.user.id]
     );
-    return res.json({ status: 'success', message: 'Akun admin berhasil diperbarui.', data: updated[0] });
+    return res.json({
+      status: 'success',
+      message: 'Akun admin berhasil diperbarui.',
+      data: updated[0],
+      ...(newToken ? { token: newToken } : {}),
+    });
   } catch (error) {
     console.error('Error pada authController.updateMe:', error);
     return res.status(500).json({ status: 'error', message: 'Gagal memperbarui akun admin.' });
   }
 }
 
-module.exports = { login, getMe, updateMe };
+// Keluar (POST /api/v1/auth/logout): naikkan versi sesi agar token ini & token lain akun ini tidak berlaku
+async function logout(req, res) {
+  try {
+    await pool.query('UPDATE users SET session_version = session_version + 1 WHERE id = ?', [req.user.id]);
+    return res.json({ status: 'success', message: 'Berhasil keluar.' });
+  } catch (error) {
+    console.error('Error pada authController.logout:', error);
+    return res.status(500).json({ status: 'error', message: 'Gagal memproses keluar.' });
+  }
+}
+
+module.exports = { login, getMe, updateMe, logout };

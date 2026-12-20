@@ -29,12 +29,22 @@ async function verifyToken(req, res, next) {
   }
 
   try {
-    const [rows] = await pool.query('SELECT id, email, role, is_active FROM users WHERE id = ? LIMIT 1', [decoded.id]);
+    const [rows] = await pool.query(
+      'SELECT id, email, role, is_active, session_version FROM users WHERE id = ? LIMIT 1',
+      [decoded.id]
+    );
     const user = rows[0];
     if (!user || !user.is_active) {
       return res.status(401).json({
         status: 'error',
         message: 'Akun admin tidak aktif atau sudah dihapus. Silakan masuk kembali.',
+      });
+    }
+    // Versi sesi berbeda = token sudah dicabut (admin keluar, ganti kata sandi, atau dinonaktifkan)
+    if (decoded.sv !== user.session_version) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Sesi login sudah berakhir. Silakan masuk kembali.',
       });
     }
     // Data terbaru dari database (bukan dari isi token)
