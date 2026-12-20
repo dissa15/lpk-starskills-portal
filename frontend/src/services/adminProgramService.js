@@ -1,7 +1,8 @@
 import api from '../api/axiosInstance';
 import { slugify } from '../utils/validation';
 import { hasBackendToken } from './adminAuthService';
-import { generateDemoId, readDemoStore, updateDemoSection } from './adminStorage';
+import { generateDemoId, readDemoStore, readRawDemoSection, removeDemoSection, updateDemoSection } from './adminStorage';
+import { DEFAULT_PROGRAM_SUBTITLE, programSectionFromSettings } from '../utils/siteContent';
 
 function normalizeBoolean(value, fallback = false) {
   if (value === undefined || value === null || value === '') return fallback;
@@ -55,6 +56,24 @@ function notifyProgramsUpdated() {
   }
 }
 
+// Sub-judul bagian Program Unggulan dari server. Bila server kosong dan browser ini menyimpan
+// sub-judul lama yang diubah, nilai itu dimuat (fromBrowser) agar admin bisa menyimpannya ke server.
+async function readProgramSection() {
+  const res = await api.get('/admin/settings');
+  const map = {};
+  for (const row of res.data?.data || []) map[row.setting_key] = row.setting_value;
+  const section = { judul_bagian: 'PROGRAM UNGGULAN', ...programSectionFromSettings(map), fromBrowser: false };
+  const local = readRawDemoSection('programSection');
+  const localSub = typeof local?.subjudul === 'string' ? local.subjudul.trim() : '';
+  if (!String(map.program_section_subtitle || '').trim() && localSub && localSub !== DEFAULT_PROGRAM_SUBTITLE) {
+    section.subjudul = localSub;
+    section.fromBrowser = true;
+  } else if (local) {
+    removeDemoSection('programSection');
+  }
+  return section;
+}
+
 export async function getProgramsData() {
   const store = readDemoStore();
   if (hasBackendToken()) {
@@ -67,12 +86,8 @@ export async function getProgramsData() {
       ? res.data.data.items
       : [];
     const items = normalizeProgramsList(rawItems);
-    const section = res.data?.section || res.data?.data?.section || store.programSection;
-
+    const section = await readProgramSection();
     updateDemoSection('programs', items);
-    if (section) {
-      updateDemoSection('programSection', section);
-    }
 
     return {
       mode: 'api',
@@ -88,25 +103,14 @@ export async function getProgramsData() {
   };
 }
 
+/** Simpan sub-judul bagian Program Unggulan ke server (site_settings program_section_subtitle). */
 export async function saveProgramSectionHeader(sectionPayload) {
-  const saved = updateDemoSection('programSection', sectionPayload);
-  if (hasBackendToken()) {
-    try {
-      await api.put('/admin/settings', {
-        settings: {
-          program_section_title: sectionPayload.judul_bagian || '',
-          program_section_subtitle: sectionPayload.subjudul || '',
-        },
-      });
-    } catch {
-      // Pertahankan penyimpanan lokal jika endpoint settings tidak memakai key ini
-    }
-    notifyProgramsUpdated();
-    return { mode: 'api', data: saved };
-  }
-
+  await api.put('/admin/settings', {
+    settings: { program_section_subtitle: String(sectionPayload.subjudul || '').trim() },
+  });
+  removeDemoSection('programSection');
   notifyProgramsUpdated();
-  return { mode: 'demo', data: saved };
+  return { mode: 'api', data: sectionPayload };
 }
 
 export async function createProgram(payload) {

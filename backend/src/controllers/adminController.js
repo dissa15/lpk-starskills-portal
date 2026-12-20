@@ -1,7 +1,7 @@
 const bcrypt = require('bcryptjs');
 const { pool } = require('../config/db');
 const { sanitizeNewsHtml } = require('../utils/sanitizeNewsHtml');
-const { validateProfileSetting } = require('../utils/profileValidation');
+const { validateSettingValue } = require('../utils/settingsValidation');
 
 // Helper untuk membuat slug URL otomatis dari judul
 function generateSlug(text) {
@@ -313,14 +313,14 @@ async function updateSettingsAdmin(req, res) {
       });
     }
 
-    // Isi profil beranda ("Apa itu" & "Visi Misi") divalidasi khusus sebelum disimpan
-    const profileIndex = entries.findIndex(([key]) => key === 'home_profil');
-    if (profileIndex !== -1) {
-      const checked = validateProfileSetting(entries[profileIndex][1]);
+    // Pengaturan yang tampil di website publik divalidasi sebelum disimpan (utils/settingsValidation)
+    for (let i = 0; i < entries.length; i += 1) {
+      const [key, raw] = entries[i];
+      const checked = validateSettingValue(key, raw);
       if (checked.error) {
         return res.status(400).json({ status: 'error', message: checked.error });
       }
-      entries[profileIndex] = ['home_profil', checked.value];
+      entries[i] = [key, checked.value];
     }
 
     // Upsert: kunci yang belum ada (mis. home_statistik) dibuat, yang sudah ada diperbarui

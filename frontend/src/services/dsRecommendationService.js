@@ -1,9 +1,13 @@
 import axios from 'axios';
+import api from '../api/axiosInstance';
 
 export const DS_API_BASE_URL =
   import.meta.env.VITE_DS_API_URL || 'https://lpk-rekomendasi-api-production.up.railway.app';
 
-const DS_CONFIG_STORAGE_KEY = 'lpk_ds_recommendation_config_v1';
+// Kunci lama di browser admin (sebelum teks kuis disimpan di server)
+const LEGACY_CONFIG_STORAGE_KEY = 'lpk_ds_recommendation_config_v1';
+// Kunci server (site_settings)
+export const DS_CONFIG_SETTING_KEY = 'ds_quiz_config';
 
 export const DS_MAJOR_CATALOG = {
   'Teknik Pendingin AC':
@@ -69,32 +73,80 @@ export const DEFAULT_DS_CONFIG = {
   ],
 };
 
-export function getDsRecommendationConfig() {
+const text = (value, fallback) => (typeof value === 'string' && value.trim() ? value : fallback);
+
+/**
+ * Teks halaman/kuis rekomendasi dari pengaturan server (JSON) digabung dengan nilai bawaan.
+ * Kunci & nama field ML tiap pertanyaan selalu dari nilai bawaan (tidak bisa diubah admin).
+ */
+export function parseDsConfig(raw) {
+  let parsed = null;
   try {
-    const raw = localStorage.getItem(DS_CONFIG_STORAGE_KEY);
-    if (!raw) return DEFAULT_DS_CONFIG;
-    const parsed = JSON.parse(raw);
-    return {
-      ...DEFAULT_DS_CONFIG,
-      ...parsed,
-      dimensions:
-        Array.isArray(parsed.dimensions) && parsed.dimensions.length === 4
-          ? parsed.dimensions
-          : DEFAULT_DS_CONFIG.dimensions,
-    };
+    parsed = typeof raw === 'string' && raw.trim() ? JSON.parse(raw) : raw && typeof raw === 'object' ? raw : null;
   } catch {
-    return DEFAULT_DS_CONFIG;
+    parsed = null;
   }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return DEFAULT_DS_CONFIG;
+  const dims = Array.isArray(parsed.dimensions) ? parsed.dimensions : [];
+  return {
+    subtitle: text(parsed.subtitle, DEFAULT_DS_CONFIG.subtitle),
+    pakai_llm_default:
+      typeof parsed.pakai_llm_default === 'boolean' ? parsed.pakai_llm_default : DEFAULT_DS_CONFIG.pakai_llm_default,
+    allow_user_llm_toggle:
+      typeof parsed.allow_user_llm_toggle === 'boolean'
+        ? parsed.allow_user_llm_toggle
+        : DEFAULT_DS_CONFIG.allow_user_llm_toggle,
+    dimensions: DEFAULT_DS_CONFIG.dimensions.map((base) => {
+      const saved = dims.find((d) => d && d.key === base.key) || {};
+      return {
+        ...base,
+        title: text(saved.title, base.title),
+        question: text(saved.question, base.question),
+        leftLabel: text(saved.leftLabel, base.leftLabel),
+        rightLabel: text(saved.rightLabel, base.rightLabel),
+      };
+    }),
+    ...(typeof parsed.updated_at === 'string' ? { updated_at: parsed.updated_at } : {}),
+  };
 }
 
-export function saveDsRecommendationConfig(config) {
-  const next = {
-    ...DEFAULT_DS_CONFIG,
-    ...config,
-    updated_at: new Date().toISOString(),
-  };
-  localStorage.setItem(DS_CONFIG_STORAGE_KEY, JSON.stringify(next));
+/** Admin: baca teks kuis dari server. `fromBrowser` = isian lama di browser ini dipakai karena server kosong. */
+export async function getAdminDsConfig() {
+  const res = await api.get('/admin/settings');
+  const row = (res.data?.data || []).find((item) => item.setting_key === DS_CONFIG_SETTING_KEY);
+  if (row?.setting_value) {
+    clearLegacyDsConfig();
+    return { config: parseDsConfig(row.setting_value), fromBrowser: false };
+  }
+  let legacy = null;
+  try {
+    legacy = localStorage.getItem(LEGACY_CONFIG_STORAGE_KEY);
+  } catch {
+    legacy = null;
+  }
+  if (legacy) {
+    const config = parseDsConfig(legacy);
+    const changed = JSON.stringify({ ...config, updated_at: undefined }) !== JSON.stringify({ ...DEFAULT_DS_CONFIG, updated_at: undefined });
+    if (changed) return { config, fromBrowser: true };
+    clearLegacyDsConfig();
+  }
+  return { config: DEFAULT_DS_CONFIG, fromBrowser: false };
+}
+
+/** Admin: simpan teks kuis ke server. */
+export async function saveAdminDsConfig(config) {
+  const next = { ...parseDsConfig(config), updated_at: new Date().toISOString() };
+  await api.put('/admin/settings', { settings: { [DS_CONFIG_SETTING_KEY]: JSON.stringify(next) } });
+  clearLegacyDsConfig();
   return next;
+}
+
+function clearLegacyDsConfig() {
+  try {
+    localStorage.removeItem(LEGACY_CONFIG_STORAGE_KEY);
+  } catch {
+    // abaikan
+  }
 }
 
 export async function checkDsApiHealth() {

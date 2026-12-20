@@ -57,6 +57,9 @@ export default function AdminProgramsPage() {
         if (!active) return;
         const nextItems = Array.isArray(res.items) ? res.items : [];
         setSectionHeader(res.section || { judul_bagian: '', subjudul: '' });
+        if (res.section?.fromBrowser) {
+          showToast('Sub-judul lama dari browser ini dimuat. Klik Simpan judul bagian agar tersimpan di server.');
+        }
         setItems(nextItems);
         setForm((prev) => ({ ...prev, recommendation_order: nextItems.length + 1 }));
       })
@@ -90,8 +93,8 @@ export default function AdminProgramsPage() {
     try {
       await saveProgramSectionHeader({ ...sectionHeader, judul_bagian: autoSectionTitle });
       showToast('Judul bagian program berhasil disimpan.');
-    } catch {
-      showToast('Gagal menyimpan judul bagian.', 'error');
+    } catch (err) {
+      showToast(err?.response?.data?.message || 'Gagal menyimpan judul bagian.', 'error');
     } finally {
       setSavingHeader(false);
     }

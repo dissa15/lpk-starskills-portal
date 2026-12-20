@@ -1,17 +1,37 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { Activity, CheckCircle2, ExternalLink, RefreshCw, Sparkles } from '../../components/admin/DuoIcons';
 import {
   DS_API_BASE_URL,
   checkDsApiHealth,
-  getDsRecommendationConfig,
-  saveDsRecommendationConfig,
+  DEFAULT_DS_CONFIG,
+  getAdminDsConfig,
+  saveAdminDsConfig,
 } from '../../services/dsRecommendationService';
 
 export default function AdminQuizPage() {
   const { showToast } = useOutletContext();
-  const [config, setConfig] = useState(() => getDsRecommendationConfig());
+  // Teks kuis disimpan di server (site_settings ds_quiz_config), sama untuk semua pengunjung
+  const [config, setConfig] = useState(DEFAULT_DS_CONFIG);
+  const [loaded, setLoaded] = useState(false);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    getAdminDsConfig()
+      .then((res) => {
+        if (!active) return;
+        setConfig(res.config);
+        if (res.fromBrowser) {
+          showToast('Teks kuis lama dari browser ini dimuat. Klik Simpan agar tersimpan di server dan terlihat pengunjung.');
+        }
+      })
+      .catch(() => showToast('Gagal memuat pengaturan kuis dari server.', 'error'))
+      .finally(() => active && setLoaded(true));
+    return () => {
+      active = false;
+    };
+  }, [showToast]);
   const [checkingApi, setCheckingApi] = useState(false);
   const [apiStatus, setApiStatus] = useState(null);
 
@@ -42,15 +62,16 @@ export default function AdminQuizPage() {
     }));
   };
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
+    if (!loaded) return;
     setSaving(true);
     try {
-      const saved = saveDsRecommendationConfig(config);
+      const saved = await saveAdminDsConfig(config);
       setConfig(saved);
       showToast('Pengaturan halaman rekomendasi DS berhasil disimpan.');
-    } catch {
-      showToast('Gagal menyimpan pengaturan rekomendasi.', 'error');
+    } catch (err) {
+      showToast(err?.response?.data?.message || 'Gagal menyimpan pengaturan rekomendasi.', 'error');
     } finally {
       setSaving(false);
     }

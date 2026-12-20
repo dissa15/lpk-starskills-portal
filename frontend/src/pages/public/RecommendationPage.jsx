@@ -19,7 +19,7 @@ import { publicApi } from '../../api/portalApi';
 import {
   DS_INTEREST_OPTIONS,
   DS_MAJOR_CATALOG,
-  getDsRecommendationConfig,
+  parseDsConfig,
   predictProgramRecommendation,
 } from '../../services/dsRecommendationService';
 import { useUnsavedChanges } from '../../hooks/useUnsavedChanges';
@@ -189,7 +189,8 @@ export default function RecommendationPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const { settings } = useOutletContext() || {};
-  const [config] = useState(() => getDsRecommendationConfig());
+  // Teks kuis dari server (pengaturan publik), cadangan teks bawaan
+  const config = parseDsConfig(settings?.ds_quiz_config);
   const [activePrograms, setActivePrograms] = useState([]);
   const [age, setAge] = useState('');
   const [ageTouched, setAgeTouched] = useState(false);
@@ -207,6 +208,14 @@ export default function RecommendationPage() {
   const [cvFile, setCvFile] = useState(null);
   const [cvError, setCvError] = useState('');
   const [pakaiLlm, setPakaiLlm] = useState(() => Boolean(config.pakai_llm_default));
+  // Pengaturan server dimuat setelah halaman tampil: ikuti nilai bawaan admin selama pengunjung
+  // belum mengubah pilihan sendiri (penyesuaian state saat render, tanpa effect)
+  const [llmDefaultSeen, setLlmDefaultSeen] = useState(config.pakai_llm_default);
+  const [llmTouched, setLlmTouched] = useState(false);
+  if (llmDefaultSeen !== config.pakai_llm_default) {
+    setLlmDefaultSeen(config.pakai_llm_default);
+    if (!llmTouched) setPakaiLlm(Boolean(config.pakai_llm_default));
+  }
   const [dragActive, setDragActive] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
@@ -712,7 +721,10 @@ export default function RecommendationPage() {
                   <input
                     type="checkbox"
                     checked={pakaiLlm}
-                    onChange={(e) => setPakaiLlm(e.target.checked)}
+                    onChange={(e) => {
+                      setLlmTouched(true);
+                      setPakaiLlm(e.target.checked);
+                    }}
                     className="h-4 w-4 rounded accent-primary"
                   />
                   <span>Analisis CV lebih detail (proses sedikit lebih lama)</span>

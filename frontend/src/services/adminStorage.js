@@ -141,18 +141,19 @@ function clone(obj) {
   return JSON.parse(JSON.stringify(obj));
 }
 
-export function readDemoStore() {
+function readStoredSections() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) {
-      const seeded = clone(DEFAULT_DEMO_STORE);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(seeded));
-      return seeded;
-    }
-    return { ...clone(DEFAULT_DEMO_STORE), ...JSON.parse(raw) };
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
   } catch {
-    return clone(DEFAULT_DEMO_STORE);
+    return {};
   }
+}
+
+/** Data Mode Demo: isi browser digabung nilai bawaan (nilai bawaan tidak ditulis ke browser). */
+export function readDemoStore() {
+  return { ...clone(DEFAULT_DEMO_STORE), ...readStoredSections() };
 }
 
 export function writeDemoStore(nextStore) {
@@ -161,11 +162,11 @@ export function writeDemoStore(nextStore) {
 }
 
 export function updateDemoSection(sectionKey, updater) {
-  const store = readDemoStore();
-  const nextVal =
-    typeof updater === 'function' ? updater(store[sectionKey]) : updater;
-  store[sectionKey] = nextVal;
-  writeDemoStore(store);
+  const stored = readStoredSections();
+  const current = sectionKey in stored ? stored[sectionKey] : clone(DEFAULT_DEMO_STORE[sectionKey]);
+  const nextVal = typeof updater === 'function' ? updater(current) : updater;
+  stored[sectionKey] = nextVal;
+  writeDemoStore(stored);
   return nextVal;
 }
 
