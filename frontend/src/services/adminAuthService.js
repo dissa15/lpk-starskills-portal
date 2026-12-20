@@ -64,7 +64,15 @@ export function enterDemoMode() {
   return DEFAULT_DEMO_USER;
 }
 
-export function logoutAdmin() {
+/** Keluar: server menaikkan versi sesi (token lama ditolak), lalu sesi di browser dihapus. */
+export async function logoutAdmin() {
+  if (getAdminToken()) {
+    try {
+      await api.post('/auth/logout');
+    } catch {
+      // Tetap keluar di browser walau server tidak bisa dihubungi
+    }
+  }
   clearAdminSession();
 }
 
@@ -83,7 +91,10 @@ export async function updateAdminAccount({ name, email, currentPassword, newPass
     new_password: newPassword || undefined,
   });
   const user = response.data?.data;
-  if (user) {
+  // Ganti kata sandi membatalkan semua token lama; server memberi token baru untuk perangkat ini
+  if (response.data?.token) {
+    saveAdminSession(response.data.token, user || getCurrentAdminUser());
+  } else if (user) {
     localStorage.setItem(USER_KEY, JSON.stringify(user));
   }
   return user || getCurrentAdminUser();

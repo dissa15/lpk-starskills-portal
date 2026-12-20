@@ -11,6 +11,7 @@ import {
 } from './DuoIcons';
 import { uploadAdminImage } from '../../services/adminUploadService';
 import { isValidExternalUrl, validateImageFile } from '../../utils/validation';
+import { sanitizeHtml } from '../../utils/sanitizeHtml';
 
 /**
  * Editor rich text berbasis contentEditable yang benar-benar mengeksekusi seluruh
@@ -44,7 +45,9 @@ export default function RichTextEditor({
     const el = editorRef.current;
     if (!el) return;
     if (el.innerHTML !== (value || '')) {
-      el.innerHTML = value || '';
+      // HTML dari database disaring dulu (daftar izin yang sama dengan halaman publik)
+      // agar skrip/atribut berbahaya tidak berjalan di browser admin
+      el.innerHTML = sanitizeHtml(value || '');
     }
   }, [value]);
 

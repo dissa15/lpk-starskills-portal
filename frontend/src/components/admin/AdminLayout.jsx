@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useIdleLogout } from '../../hooks/useIdleLogout';
+import { clearAdminSession } from '../../services/adminSession';
+import IdleWarningDialog from './IdleWarningDialog';
 import { useAdminTheme } from '../../hooks/useAdminTheme';
 import {
   fetchCurrentAdmin,
@@ -359,11 +362,18 @@ export default function AdminLayout() {
     return results.slice(0, 6);
   }, [searchQuery, location.pathname]);
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
     setLogoutConfirmOpen(false);
-    logoutAdmin();
+    await logoutAdmin();
     navigate('/admin/login');
   };
+
+  // Keluar otomatis setelah 30 menit tidak aktif (dihitung lintas tab admin)
+  const { secondsLeft: idleSecondsLeft, stayLoggedIn } = useIdleLogout(async ({ fromOtherTab }) => {
+    if (fromOtherTab) clearAdminSession();
+    else await logoutAdmin();
+    navigate('/admin/login?reason=idle', { replace: true });
+  });
 
   const adminName = adminUser?.name || 'Admin LPK';
   const adminEmail = adminUser?.email || 'admin@gmail.com';
@@ -747,6 +757,11 @@ export default function AdminLayout() {
         cancelLabel="Batal"
         onConfirm={handleLogout}
         onCancel={() => setLogoutConfirmOpen(false)}
+      />
+      <IdleWarningDialog
+        secondsLeft={idleSecondsLeft}
+        onStay={stayLoggedIn}
+        onLogout={handleLogout}
       />
 
       <AdminToast toast={toast} onClose={() => setToast(null)} />

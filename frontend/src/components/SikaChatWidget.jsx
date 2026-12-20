@@ -288,6 +288,12 @@ export default function SikaChatWidget({ whatsappNumber = DEFAULT_LPK_WHATSAPP, 
             <div ref={messagesEndRef} />
           </div>
 
+          {/* Pemberitahuan privasi singkat */}
+          <p className="border-t border-stone-100 bg-stone-50 px-3 py-1.5 text-[11px] leading-snug text-stone-600">
+            Percakapan diproses AI dan disimpan untuk meningkatkan layanan. Jangan kirim data pribadi seperti NIK
+            atau kata sandi.
+          </p>
+
           {messages.length <= 2 && (
             <div className="flex gap-1.5 overflow-x-auto border-t border-stone-100 bg-white px-3 py-2">
               {QUICK_PROMPTS.map((prompt) => (

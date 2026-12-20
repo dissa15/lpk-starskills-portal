@@ -1,4 +1,5 @@
 const { pool } = require('../config/db');
+const { sanitizeNewsHtml } = require('../utils/sanitizeNewsHtml');
 
 function generateSlug(text) {
   return text
@@ -69,7 +70,7 @@ async function createNews(req, res) {
         finalSlug,
         category || null,
         excerpt || null,
-        content || null,
+        sanitizeNewsHtml(content) || null, // HTML disaring sebelum disimpan
         external_url || null,
         source_name || null,
         cover_image_url || null,
@@ -125,7 +126,7 @@ async function updateNews(req, res) {
         slug ? generateSlug(slug) : cur.slug,
         category !== undefined ? category : cur.category,
         excerpt !== undefined ? excerpt : cur.excerpt,
-        content !== undefined ? content : cur.content,
+        content !== undefined ? sanitizeNewsHtml(content) : cur.content,
         external_url !== undefined ? external_url : cur.external_url,
         source_name !== undefined ? source_name : cur.source_name,
         cover_image_url !== undefined ? cover_image_url : cur.cover_image_url,
@@ -667,7 +668,15 @@ async function toggleUserActiveAdmin(req, res) {
     if (id === req.user.id) {
       return res.status(400).json({ status: 'error', message: 'Tidak dapat menonaktifkan akun sendiri.' });
     }
-    await pool.query('UPDATE users SET is_active = NOT is_active WHERE id = ?', [id]);
+    // Menonaktifkan akun juga menaikkan versi sesi → token akun itu langsung ditolak.
+    // (MySQL mengevaluasi SET dari kiri: is_active di ekspresi pertama masih nilai lama.)
+    const [result] = await pool.query(
+      'UPDATE users SET session_version = session_version + (is_active = 1), is_active = NOT is_active WHERE id = ?',
+      [id]
+    );
+    if (result.affectedRows === 0) {
+      return res.status(404).json({ status: 'error', message: 'Akun admin tidak ditemukan.' });
+    }
     return res.json({ status: 'success', message: 'Status aktif akun admin berhasil diubah.' });
   } catch (error) {
     return res.status(500).json({ status: 'error', message: 'Gagal mengubah status akun admin.' });
