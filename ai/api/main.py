@@ -91,16 +91,19 @@ def _ambil_service(request: Request) -> ChatService:
 
 
 def periksa_kunci(request: Request) -> None:
-    """Kunci rahasia antar-layanan. Hanya berlaku bila INTERNAL_API_KEY diisi di lingkungan
-    (.env atau pengaturan hosting). Kosong = tidak ada pemeriksaan, jadi uji lokal tetap mudah.
-    Express mengirimnya lewat header X-Internal-Key. /health tidak memeriksa kunci."""
+    """Kunci rahasia antar-layanan, dikirim Express lewat header X-Internal-Key.
+    Jika INTERNAL_API_KEY kosong: mode dev (SIKA_ENV selain production) tidak memeriksa
+    kunci supaya uji lokal mudah, tetapi mode production menolak semua permintaan (503)
+    agar layanan tidak terbuka karena lupa mengisi kunci. /health tidak memeriksa kunci."""
     kunci = os.getenv("INTERNAL_API_KEY", "").strip()
     if not kunci:
+        if os.getenv("SIKA_ENV", "dev").strip().lower() == "production":
+            raise ApiError(503, "KEY_NOT_CONFIGURED",
+                           "Kunci layanan belum dikonfigurasi di server.")
         return
     dikirim = request.headers.get("X-Internal-Key", "")
     if not hmac.compare_digest(dikirim.encode(), kunci.encode()):
         raise ApiError(401, "UNAUTHORIZED", "Kunci layanan tidak valid atau tidak dikirim.")
-
 
 # ---------- Rute ----------
 ERR_401 = {401: {"model": ErrorResponse, "description": "Header X-Internal-Key salah atau tidak ada"}}
