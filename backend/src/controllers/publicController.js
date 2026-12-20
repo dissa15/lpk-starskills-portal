@@ -242,72 +242,6 @@ async function getPublishedPartners(req, res) {
   }
 }
 
-async function submitRegistration(req, res) {
-  try {
-    const {
-      training_program_id,
-      full_name,
-      email,
-      phone,
-      education_level,
-      motivation,
-    } = req.body;
-
-    if (!training_program_id || !full_name || !email || !phone) {
-      return res.status(400).json({
-        status: 'error',
-        message: 'Program pelatihan, nama lengkap, email, dan nomor WhatsApp wajib diisi.',
-      });
-    }
-
-    const [programs] = await pool.query(
-      `SELECT id, title, registration_type, status, is_open
-       FROM training_programs
-       WHERE id = ? LIMIT 1`,
-      [training_program_id]
-    );
-
-    if (programs.length === 0 || programs[0].status !== 'published') {
-      return res.status(404).json({
-        status: 'error',
-        message: 'Program pelatihan tidak valid atau belum dipublikasikan.',
-      });
-    }
-
-    if (!programs[0].is_open) {
-      return res.status(400).json({
-        status: 'error',
-        message: 'Pendaftaran untuk program ini belum dibuka.',
-      });
-    }
-
-    await pool.query(
-      `INSERT INTO registrations
-       (training_program_id, full_name, email, phone, education_level, motivation)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [
-        training_program_id,
-        full_name.trim(),
-        email.trim(),
-        phone.trim(),
-        education_level ? education_level.trim() : null,
-        motivation ? motivation.trim() : null,
-      ]
-    );
-
-    return res.status(201).json({
-      status: 'success',
-      message: 'Pendaftaran berhasil dikirim. Tim admin akan segera menghubungi Anda.',
-    });
-  } catch (error) {
-    console.error('Error pada submitRegistration:', error);
-    return res.status(500).json({
-      status: 'error',
-      message: 'Terjadi kesalahan saat menyimpan pendaftaran.',
-    });
-  }
-}
-
 module.exports = {
   getSiteSettings,
   getPublishedPrograms,
@@ -319,5 +253,4 @@ module.exports = {
   getPublishedInstructors,
   getPublishedDocumentations,
   getPublishedPartners,
-  submitRegistration,
 };

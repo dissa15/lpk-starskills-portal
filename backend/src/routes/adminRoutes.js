@@ -12,8 +12,6 @@ const {
   updateSettingsAdmin,
 } = require('../controllers/adminController');
 const {
-  getAllRegistrations,
-  updateRegistrationStatus,
   getAllNewsAdmin,
   createNews,
   updateNews,
@@ -74,10 +72,6 @@ router.get('/programs', getAllProgramsAdmin);
 router.post('/programs', createProgram);
 router.put('/programs/:id', updateProgram);
 router.delete('/programs/:id', deleteProgram);
-
-// Pendaftar Pelatihan
-router.get('/registrations', getAllRegistrations);
-router.put('/registrations/:id/status', updateRegistrationStatus);
 
 // Berita & Artikel
 router.get('/news', getAllNewsAdmin);

@@ -12,7 +12,7 @@ DROP TABLE IF EXISTS program_pelatihan;
 DROP TABLE IF EXISTS chat_messages;
 DROP TABLE IF EXISTS chat_sessions;
 DROP TABLE IF EXISTS testimonials;
-DROP TABLE IF EXISTS registrations;
+DROP TABLE IF EXISTS registrations; -- tabel lama (sudah tidak dipakai, lihat migrations/2026-12-20-hapus-registrations.sql)
 DROP TABLE IF EXISTS yearly_statistics;
 DROP TABLE IF EXISTS partners;
 DROP TABLE IF EXISTS documentations;
@@ -89,27 +89,9 @@ CREATE TABLE training_programs (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ==========================================================
--- 5. FORM PENDAFTARAN PESERTA PUBLIK
+-- 5. (Dihapus) Form pendaftaran peserta publik
+--    Pendaftaran resmi lewat Google Form; tabel `registrations` tidak dibuat lagi.
 -- ==========================================================
-CREATE TABLE registrations (
-    id CHAR(36) NOT NULL DEFAULT (UUID()),
-    training_program_id CHAR(36) NOT NULL,
-    full_name VARCHAR(150) NOT NULL,
-    email VARCHAR(150) NOT NULL,
-    phone VARCHAR(25) NOT NULL,
-    education_level VARCHAR(100) NULL,
-    motivation TEXT NULL,
-    notes TEXT NULL,
-    status ENUM('pending', 'reviewed', 'accepted', 'rejected') NOT NULL DEFAULT 'pending',
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    INDEX idx_registrations_program (training_program_id),
-    INDEX idx_registrations_status (status),
-    CONSTRAINT fk_registrations_program
-        FOREIGN KEY (training_program_id) REFERENCES training_programs(id)
-        ON DELETE RESTRICT ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ==========================================================
 -- 6. TESTIMONI & KISAH ALUMNI

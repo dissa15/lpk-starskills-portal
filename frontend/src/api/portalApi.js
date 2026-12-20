@@ -37,7 +37,6 @@ export const publicApi = {
   getInstructors: () => api.get('/public/instructors', noCacheConfig()),
   getDocumentations: () => api.get('/public/documentations', noCacheConfig()),
   getPartners: () => api.get('/public/partners', noCacheConfig()),
-  submitRegistration: (payload) => api.post('/public/registrations', payload),
 };
 
 export const chatApi = {

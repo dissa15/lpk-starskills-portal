@@ -38,7 +38,8 @@ function buildProgramBody(payload) {
     slug: slugify(payload.title),
     description: payload.description.trim(),
     cover_image_url: payload.cover_image_url || '',
-    registration_type: payload.gform_url ? 'gform' : 'internal',
+    // Pendaftaran selalu lewat Google Form (cadangan WhatsApp di website bila tautan kosong)
+    registration_type: 'gform',
     gform_url: payload.gform_url ? payload.gform_url.trim() : '',
     recommendation_order: Number(payload.recommendation_order) || 1,
     is_recommended: isRecommended,
@@ -155,6 +156,7 @@ export async function updateProgram(id, payload) {
   return { mode: 'demo', data: updatedItem };
 }
 
+// force = true: hapus permanen walau program sudah punya pendaftar (data pendaftar ikut terhapus)
 export async function deleteProgram(id) {
   if (hasBackendToken()) {
     await api.delete(`/admin/programs/${id}`);

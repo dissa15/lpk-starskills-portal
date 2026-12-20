@@ -13,7 +13,8 @@ import {
   updateProgram,
 } from '../../services/adminProgramService';
 import { programSectionTitle } from '../../utils/homeStats';
-import { isRequired, isValidUrlOrPath } from '../../utils/validation';
+import { isRequired } from '../../utils/validation';
+import { registrationLinkError } from '../../utils/registrationTarget';
 
 const EMPTY_FORM = {
   title: '',
@@ -120,9 +121,8 @@ export default function AdminProgramsPage() {
     const next = {};
     if (!isRequired(form.title)) next.title = 'Nama program wajib diisi.';
     if (!isRequired(form.description)) next.description = 'Deskripsi singkat wajib diisi.';
-    if (!isValidUrlOrPath(form.gform_url, { allowEmpty: true, allowInternalPath: false })) {
-      next.gform_url = 'Masukkan tautan valid diawali https:// atau http://.';
-    }
+    const linkError = registrationLinkError(form.gform_url, resolveIsOpen(form.is_open));
+    if (linkError) next.gform_url = linkError;
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -200,6 +200,13 @@ export default function AdminProgramsPage() {
     const prevIsOpen = resolveIsOpen(item.is_open);
     const nextIsOpen = !prevIsOpen;
 
+    // Membuka pendaftaran wajib punya tautan Google Form (https)
+    const linkError = registrationLinkError(item.gform_url, nextIsOpen);
+    if (linkError) {
+      showToast(`${linkError} Isi tautannya lewat tombol edit program.`, 'error');
+      return;
+    }
+
     setItems((prev) =>
       prev.map((row) => (row.id === item.id ? { ...row, is_open: nextIsOpen } : row))
     );
@@ -227,25 +234,30 @@ export default function AdminProgramsPage() {
           ? 'Pendaftaran program dibuka ("Daftar Sekarang!").'
           : 'Pendaftaran program ditutup ("Pendaftaran Belum Dibuka!").'
       );
-    } catch {
+    } catch (err) {
       setItems((prev) =>
         prev.map((row) => (row.id === item.id ? { ...row, is_open: prevIsOpen } : row))
       );
-      showToast('Gagal mengubah status pendaftaran program.', 'error');
+      showToast(err?.response?.data?.message || 'Gagal mengubah status pendaftaran program.', 'error');
     }
+  };
+
+  const removeFromList = (item) => {
+    if (editingId === item.id) resetForm();
+    setItems((prev) => prev.filter((row) => row.id !== item.id));
   };
 
   const confirmDelete = async () => {
     if (!deleteTarget) return;
+    const target = deleteTarget;
     setDeleting(true);
     try {
-      await deleteProgram(deleteTarget.id);
-      if (editingId === deleteTarget.id) resetForm();
-      setItems((prev) => prev.filter((row) => row.id !== deleteTarget.id));
+      await deleteProgram(target.id);
+      removeFromList(target);
       setDeleteTarget(null);
       showToast('Program unggulan berhasil dihapus.');
-    } catch {
-      showToast('Gagal menghapus program.', 'error');
+    } catch (err) {
+      showToast(err?.response?.data?.message || 'Gagal menghapus program.', 'error');
     } finally {
       setDeleting(false);
     }
@@ -465,6 +477,7 @@ export default function AdminProgramsPage() {
             <div>
               <label htmlFor="prog-gform" className="block text-xs font-semibold text-ink">
                 Tautan pendaftaran
+                {resolveIsOpen(form.is_open) && <span className="text-danger"> *</span>}
               </label>
               <input
                 id="prog-gform"
@@ -475,10 +488,13 @@ export default function AdminProgramsPage() {
                   if (errors.gform_url) setErrors((p) => ({ ...p, gform_url: '' }));
                 }}
                 placeholder="https://forms.gle/..."
+                aria-required={resolveIsOpen(form.is_open)}
+                aria-invalid={errors.gform_url ? 'true' : undefined}
+                aria-describedby="prog-gform-help"
                 className="mt-1.5 w-full rounded-xl border border-border bg-surface px-3.5 py-2.5 text-sm text-ink outline-none focus:border-primary"
               />
-              <p className="mt-1 text-xs text-ink-muted">
-                Tujuan tombol Daftar Sekarang (Google Form).
+              <p id="prog-gform-help" className="mt-1 text-xs text-ink-muted">
+                Tujuan tombol Daftar Sekarang (Google Form, diawali https://). Wajib diisi jika pendaftaran dibuka.
               </p>
               {errors.gform_url && (
                 <p className="mt-1 text-xs text-danger">{errors.gform_url}</p>
