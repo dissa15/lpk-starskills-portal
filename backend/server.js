@@ -11,6 +11,19 @@ const chatRoutes = require('./src/routes/chatRoutes');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+// Jangan umumkan teknologi server
+app.disable('x-powered-by');
+
+// Header keamanan standar untuk setiap respons
+app.use((req, res, next) => {
+  res.set({
+    'X-Content-Type-Options': 'nosniff', // browser tidak boleh menebak jenis file
+    'X-Frame-Options': 'DENY', // tidak boleh dimuat di dalam frame situs lain
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+  });
+  next();
+});
+
 // Middleware global
 app.use(cors());
 app.use(express.json());
@@ -54,9 +67,11 @@ app.use((err, req, res, next) => {
       message: 'Ukuran gambar maksimal 5MB.',
     });
   }
-  return res.status(err.status || 500).json({
+  const status = err.status || err.statusCode || 500;
+  // Detail error tak terduga hanya dicatat di server, tidak dikirim ke pengguna
+  return res.status(status).json({
     status: 'error',
-    message: err.message || 'Terjadi kesalahan internal pada server.',
+    message: status < 500 && err.message ? err.message : 'Terjadi kesalahan internal pada server.',
   });
 });
 

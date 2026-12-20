@@ -1,4 +1,5 @@
 import api from '../api/axiosInstance';
+import { clearAdminSession, getAdminToken, saveAdminSession } from './adminSession';
 
 const TOKEN_KEY = 'lpk_admin_token';
 const USER_KEY = 'lpk_admin_user';
@@ -12,7 +13,7 @@ const DEFAULT_DEMO_USER = {
 };
 
 export function hasBackendToken() {
-  return Boolean(localStorage.getItem(TOKEN_KEY));
+  return Boolean(getAdminToken());
 }
 
 export function getAdminMode() {
@@ -40,9 +41,7 @@ export async function loginAdmin({ email, password }) {
   if (!data?.token) {
     throw new Error('Respons login tidak memuat token autentikasi.');
   }
-  localStorage.setItem(TOKEN_KEY, data.token);
-  localStorage.setItem(USER_KEY, JSON.stringify(data.user || DEFAULT_DEMO_USER));
-  localStorage.setItem(MODE_KEY, 'api');
+  saveAdminSession(data.token, data.user || DEFAULT_DEMO_USER);
   return data;
 }
 
@@ -66,9 +65,7 @@ export function enterDemoMode() {
 }
 
 export function logoutAdmin() {
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(USER_KEY);
-  localStorage.setItem(MODE_KEY, 'logged_out');
+  clearAdminSession();
 }
 
 // Perbarui akun admin. Mode API: PUT /auth/me (wajib kata sandi saat ini).

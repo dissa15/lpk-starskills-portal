@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { clearAdminSession, getAdminToken } from '../services/adminSession';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api/v1',
@@ -9,7 +10,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('lpk_admin_token');
+    const token = getAdminToken();
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -26,9 +27,7 @@ api.interceptors.response.use(
     const isAdminRequest = url.includes('/admin') || url.includes('/auth/me');
 
     if (status === 401 && isAdminRequest) {
-      localStorage.removeItem('lpk_admin_token');
-      localStorage.removeItem('lpk_admin_user');
-      localStorage.setItem('lpk_admin_mode', 'logged_out');
+      clearAdminSession();
       if (
         typeof window !== 'undefined' &&
         !window.location.pathname.startsWith('/admin/login')

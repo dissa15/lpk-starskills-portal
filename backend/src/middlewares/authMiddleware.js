@@ -1,7 +1,15 @@
 const jwt = require('jsonwebtoken');
+const { pool } = require('../config/db');
 
-// Middleware untuk memverifikasi token JWT pada rute khusus admin
-function verifyToken(req, res, next) {
+const SESSION_INVALID = {
+  status: 'error',
+  message: 'Token tidak valid atau sudah kedaluwarsa.',
+};
+
+// Middleware untuk memverifikasi token JWT pada rute khusus admin.
+// Selain token, status akun dicek ulang di database pada setiap permintaan:
+// akun yang dinonaktifkan/dihapus langsung kehilangan akses walau tokennya belum kedaluwarsa.
+async function verifyToken(req, res, next) {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -13,14 +21,30 @@ function verifyToken(req, res, next) {
 
   const token = authHeader.split(' ')[1];
 
+  let decoded;
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
+    decoded = jwt.verify(token, process.env.JWT_SECRET, { algorithms: ['HS256'] });
+  } catch {
+    return res.status(401).json(SESSION_INVALID);
+  }
+
+  try {
+    const [rows] = await pool.query('SELECT id, email, role, is_active FROM users WHERE id = ? LIMIT 1', [decoded.id]);
+    const user = rows[0];
+    if (!user || !user.is_active) {
+      return res.status(401).json({
+        status: 'error',
+        message: 'Akun admin tidak aktif atau sudah dihapus. Silakan masuk kembali.',
+      });
+    }
+    // Data terbaru dari database (bukan dari isi token)
+    req.user = { id: user.id, email: user.email, role: user.role };
     return next();
   } catch (error) {
-    return res.status(401).json({
+    console.error('Error pada verifyToken:', error);
+    return res.status(503).json({
       status: 'error',
-      message: 'Token tidak valid atau sudah kedaluwarsa.',
+      message: 'Layanan sedang tidak dapat memeriksa sesi. Coba lagi sebentar.',
     });
   }
 }
