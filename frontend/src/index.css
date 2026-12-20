@@ -1213,3 +1213,328 @@ html.is-resizing [class*='anim-move-'] {
     animation: none !important;
   }
 }
+
+
+/* =====================================================================
+   LOGIN ADMIN (/admin/login) — versi B "kartu menjulang"
+   ===================================================================== */
+.login-b {
+  --login-photo: url('./assets/lpk/login-admin.webp');
+  --login-shade: linear-gradient(100deg, rgb(38 23 11 / 0.95) 0%, rgb(43 28 16 / 0.86) 34%,
+      rgb(61 38 20 / 0.62) 60%, rgb(92 58 29 / 0.5) 100%);
+  position: relative;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background: #fff;
+  color: #1b130d;
+}
+.login-b-hero {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: max(34vh, 220px);
+  padding: 24px 20px 48px; /* 48px = 24px jarak + 24px tertutup sheet */
+  background-color: #2b1c10;
+  /* HP/tablet: tambahan gradasi atas-bawah agar logo & nama terbaca di atas langit-langit foto yang terang */
+  background-image: var(--login-shade),
+    linear-gradient(180deg, rgb(38 23 11 / 0.7) 0%, rgb(38 23 11 / 0.25) 45%, rgb(38 23 11 / 0.45) 100%),
+    var(--login-photo);
+  background-size: cover;
+  background-position: center 45%;
+  color: #fff;
+}
+.login-b-logo {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  padding: 6px;
+  border-radius: 9999px;
+  background: #f9f8f6;
+  box-shadow: 0 0 0 3px rgb(193 142 95 / 0.5);
+}
+.login-b-brand {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #fff;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.35);
+}
+.login-b-title {
+  margin-top: auto;
+  padding-top: 20px;
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.05;
+  color: #fff;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 0.3);
+}
+.login-b-welcome {
+  margin-top: 8px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #ebe4d9;
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.35);
+}
+.login-b-desc { display: none; }
+
+.login-b-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  margin-top: -24px;
+  min-height: calc(100dvh - max(34vh, 220px) + 24px);
+  padding: 14px 20px calc(24px + env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0;
+  background: #fff;
+  box-shadow: 0 -10px 40px rgb(27 19 13 / 0.25);
+  animation: login-card-in 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.login-b-handle {
+  align-self: center;
+  width: 44px;
+  height: 5px;
+  margin-bottom: 18px;
+  border-radius: 9999px;
+  background: #e8e0d4;
+}
+.login-b-inner {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+.login-b-heading {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #1b130d;
+}
+.login-b-sub {
+  margin-top: 6px;
+  font-size: 15px;
+  color: #6e6256;
+}
+.login-b-divider { display: none; }
+.login-b-note { display: none; }
+.login-b-note-mobile {
+  display: flex;
+  gap: 10px;
+  margin-top: 28px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #6e6256;
+}
+.login-b-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  align-self: center;
+  margin-top: auto;
+  padding-top: 32px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #845a24;
+  transition: color 200ms ease;
+}
+.login-b-back:hover { color: #5c3a1d; }
+.login-b-back:focus-visible { outline: 2px solid #845a24; outline-offset: 4px; border-radius: 6px; }
+@keyframes login-card-in {
+  from { opacity: 0; transform: translateY(40px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Desktop ≥ 1024px: foto penuh layar, sapaan kiri, kartu menjulang di kanan */
+@media (min-width: 1024px) {
+  .login-b {
+    display: flex;
+    align-items: center;
+    height: 100dvh;
+    min-height: 560px;
+    overflow: hidden;
+    background-color: #2b1c10;
+    background-image: var(--login-shade), var(--login-photo);
+    background-size: cover;
+    background-position: center 45%;
+  }
+  .login-b-hero {
+    min-height: 0;
+    max-width: 600px;
+    padding: 0 0 0 clamp(48px, 8vw, 112px);
+    background: none;
+  }
+  .login-b-logo { width: 56px; height: 56px; }
+  .login-b-brand { font-size: 26px; }
+  .login-b-title {
+    margin-top: 44px;
+    padding-top: 0;
+    font-size: 52px;
+  }
+  .login-b-welcome { margin-top: 14px; font-size: 19px; }
+  .login-b-desc {
+    display: block;
+    max-width: 460px;
+    margin-top: 14px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: #c9b9a3;
+  }
+  .login-b-card {
+    position: absolute;
+    top: 96px;
+    right: clamp(40px, 8vw, 120px);
+    bottom: 0;
+    width: 440px;
+    min-height: 0;
+    margin-top: 0;
+    padding: 48px 40px 32px;
+    overflow-y: auto; /* layar pendek: isi kartu bisa digulir, tidak terpotong */
+    border-radius: 32px 32px 0 0;
+    box-shadow: 0 -10px 60px rgb(27 19 13 / 0.35);
+  }
+  .login-b-handle { display: none; }
+  .login-b-inner { max-width: none; }
+  .login-b-heading { text-align: center; font-size: 30px; }
+  .login-b-sub { text-align: center; }
+  .login-b-divider {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 32px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a89a8a;
+  }
+  .login-b-divider::before,
+  .login-b-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e8e0d4;
+  }
+  .login-b-note {
+    display: block;
+    margin-top: 14px;
+    text-align: center;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #6e6256;
+  }
+  .login-b-note-mobile { display: none; }
+}
+@media (min-width: 1280px) {
+  .login-b-title { font-size: 64px; }
+  .login-b-card { width: 500px; padding: 64px 56px 40px; }
+}
+
+/* Field kapsul */
+.login-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 54px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid #e8e0d4;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+.login-field-password { padding: 0 8px 0 22px; }
+.login-field:focus-within {
+  border-color: #845a24;
+  box-shadow: 0 0 0 4px rgb(132 90 36 / 0.14);
+}
+.login-field.is-invalid { border-color: #c64545; }
+.login-field.is-invalid:focus-within { box-shadow: 0 0 0 4px rgb(198 69 69 / 0.14); }
+.login-field-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: #946436;
+}
+.login-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 500;
+  color: #1b130d;
+}
+.login-input::placeholder { color: #a89a8a; }
+.login-eye {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 9999px;
+  color: #6e6256;
+  transition: background-color 200ms ease, color 200ms ease;
+}
+.login-eye.is-on { color: #845a24; }
+.login-eye:hover { background: #f4efe8; }
+.login-eye:focus-visible {
+  outline: 2px solid #845a24;
+  outline-offset: 0;
+}
+.login-error {
+  font-size: 13px;
+  font-weight: 600;
+  color: #c64545;
+}
+.login-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 54px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  background: radial-gradient(circle at 30% 0%, #a87638 0%, #845a24 45%, #5c3a1d 100%);
+  border: 1px solid rgb(191 142 99 / 0.55);
+  box-shadow: inset 0 1.5px 2px rgb(255 255 255 / 0.35), 0 8px 18px rgb(114 72 12 / 0.25);
+  transition: filter 200ms ease, box-shadow 200ms ease, transform 150ms ease;
+}
+.login-submit:hover:not(:disabled) {
+  filter: brightness(1.06);
+  box-shadow: inset 0 1.5px 2px rgb(255 255 255 / 0.35), 0 12px 24px rgb(114 72 12 / 0.33);
+}
+.login-submit:active:not(:disabled) { transform: scale(0.985); }
+.login-submit:disabled { cursor: progress; filter: saturate(0.85); }
+.login-submit:focus-visible {
+  outline: 2px solid #845a24;
+  outline-offset: 3px;
+}
+.login-spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  border: 2px solid rgb(255 255 255 / 0.35);
+  border-top-color: #fff;
+  animation: login-spin 0.8s linear infinite;
+}
+@keyframes login-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .login-b-card { animation: none; }
+  .login-field,
+  .login-eye,
+  .login-submit,
+  .login-b-back {
+    transition: none !important;
+  }
+  .login-spinner { animation-duration: 2.4s; }
+}
