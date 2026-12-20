@@ -1,7 +1,9 @@
 USE lpk_starskills_db;
 
--- Asumsi: Password default untuk login awal admin adalah "secret"
--- Hash bcrypt di bawah merupakan representasi standar untuk kata sandi "secret"
+-- Kata sandi awal admin: <isi_sendiri>
+-- Buat hash bcrypt untuk kata sandi pilihan Anda, lalu ganti nilai password_hash di bawah:
+--   cd backend && node -e "console.log(require('bcryptjs').hashSync('KATA_SANDI_ANDA', 10))"
+-- Jangan memakai hash contoh di bawah untuk server online; segera ganti kata sandi setelah login pertama.
 SET @admin_id = UUID();
 SET @prog_dm_id = UUID();
 SET @prog_adm_id = UUID();
