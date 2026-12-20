@@ -38,7 +38,7 @@ export default function ProgramsSection({ programSectionHeading, programSecCms, 
                       src={prog.cover_image_url}
                       fallback={PROGRAM_FLYER_POOL[idx % PROGRAM_FLYER_POOL.length]}
                       alt={prog.title}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-cover object-top"
                     />
                   </div>
 

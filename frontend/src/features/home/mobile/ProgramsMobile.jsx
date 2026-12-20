@@ -39,7 +39,7 @@ export default function ProgramsMobile({ programSecCms, loading, activePrograms,
                     src={prog.cover_image_url}
                     fallback={PROGRAM_FLYER_POOL[idx % PROGRAM_FLYER_POOL.length]}
                     alt=""
-                    className="h-[76px] w-[60px] shrink-0 rounded-xl bg-surface-muted object-cover"
+                    className="h-[76px] w-[60px] shrink-0 rounded-xl bg-surface-muted object-cover object-top"
                     loading="lazy"
                   />
                   <div className="min-w-0 flex-1">
