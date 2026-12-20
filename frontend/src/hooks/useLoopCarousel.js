@@ -61,14 +61,23 @@ export function useLoopCarousel(items) {
   // Ukuran layar berubah (mis. HP diputar): kartu tengah dipusatkan ulang
   useEffect(() => {
     if (count === 0) return undefined;
+    // Sekali per frame saja (resize bisa memicu puluhan event per detik)
+    let frame = 0;
     const recenter = () => {
-      const track = trackRef.current;
-      const card = cardRefs.current[centeredIdx];
-      if (!track || !card) return;
-      track.scrollLeft = card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const track = trackRef.current;
+        const card = cardRefs.current[centeredIdx];
+        if (!track || !card) return;
+        track.scrollLeft = card.offsetLeft - (track.clientWidth - card.offsetWidth) / 2;
+      });
     };
     window.addEventListener('resize', recenter);
-    return () => window.removeEventListener('resize', recenter);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('resize', recenter);
+    };
   }, [count, centeredIdx]);
 
   useEffect(

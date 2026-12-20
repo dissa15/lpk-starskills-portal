@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { useMediaUrl } from '../../hooks/useMediaUrl';
+import { useEffect, useRef, useState } from 'react';
+import { useMediaUrl } from '../../../hooks/useMediaUrl';
 
 const GAP = 14;
 const MAX_AREA = 1440; // lebar maksimal area marquee
@@ -14,14 +14,43 @@ function initials(name = '') {
     .join('');
 }
 
+// Lebar layar, diperbarui SEKALI setelah resize berhenti (bukan tiap piksel: render ulang
+// marquee yang berisi puluhan kartu saat jendela ditarik membuat halaman patah-patah)
 function useViewportWidth() {
   const [width, setWidth] = useState(() => (typeof window === 'undefined' ? 1280 : window.innerWidth));
   useEffect(() => {
-    const onResize = () => setWidth(window.innerWidth);
+    let timer = 0;
+    const onResize = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setWidth(window.innerWidth), 200);
+    };
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('resize', onResize);
+    };
   }, []);
   return width;
+}
+
+// Marquee hanya berjalan saat terlihat di layar; di luar layar dijeda (data-offscreen, lewat CSS).
+// Diubah langsung di DOM agar tidak memicu render React.
+function useRunWhenVisible() {
+  const observerRef = useRef(null);
+  // Callback ref: tetap bekerja walau marquee baru muncul setelah data testimoni dimuat
+  const [ref] = useState(() => (el) => {
+    observerRef.current?.disconnect();
+    observerRef.current = null;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    el.dataset.offscreen = '';
+    observerRef.current = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) delete el.dataset.offscreen;
+      else el.dataset.offscreen = '';
+    });
+    observerRef.current.observe(el);
+  });
+  useEffect(() => () => observerRef.current?.disconnect(), []);
+  return ref;
 }
 
 function Avatar({ item }) {
@@ -116,13 +145,15 @@ function MarqueeRow({ items, direction, styleOffset, secondsPerCard, label, hidd
   );
 }
 
-export default function TestimonialMarquee({ items }) {
+// compact = versi mobile: satu baris, kartu ringkas (.tm-compact)
+export default function TestimonialMarquee({ items, compact = false }) {
+  const wrapRef = useRunWhenVisible();
   if (!items.length) return null;
 
   // < 3 testimoni: kartu diam berjajar di tengah (tanpa animasi & tanpa duplikat)
   if (items.length < 3) {
     return (
-      <div className="tm-wrap mt-[22px]">
+      <div className={`tm-wrap mt-[22px] ${compact ? 'tm-compact' : ''}`}>
         <div className="tm-static" role="region" aria-label="Testimoni alumni">
           {items.map((item, idx) => (
             <TestimonialFigure key={item.id ?? idx} item={item} styleIndex={idx % STYLE_COUNT} clone={false} />
@@ -133,9 +164,9 @@ export default function TestimonialMarquee({ items }) {
   }
 
   // 3–5 testimoni: satu baris; 6+: dua baris (baris 2 urutan dibalik & mulai dari gaya ke-5)
-  const twoRows = items.length >= 6;
+  const twoRows = !compact && items.length >= 6;
   return (
-    <div className="tm-wrap mt-[22px]">
+    <div ref={wrapRef} className={`tm-wrap mt-[22px] ${compact ? 'tm-compact' : ''}`}>
       <MarqueeRow items={items} direction="left" styleOffset={0} secondsPerCard={7} label="Testimoni alumni" />
       {twoRows && (
         <MarqueeRow

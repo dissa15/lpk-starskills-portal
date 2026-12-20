@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Calendar, ExternalLink, X } from 'lucide-react';
-import { useMediaUrl } from '../../hooks/useMediaUrl';
-import { formatDateId } from '../../utils/formatters';
-import { sanitizeHtml } from '../../utils/sanitizeHtml';
+import { useMediaUrl } from '../../../hooks/useMediaUrl';
+import { formatDateId } from '../../../utils/formatters';
+import { sanitizeHtml } from '../../../utils/sanitizeHtml';
 
 /**
  * Pop-up berita acara lengkap untuk landing page.

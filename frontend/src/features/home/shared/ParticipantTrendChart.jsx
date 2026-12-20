@@ -12,15 +12,17 @@ const DS_SERIES = [
   { id: 'poa', label: 'Practical Office Advance', color: '#F472B6', values: [62, 48, 76, 65] },
 ];
 
-export default function ParticipantTrendChart() {
+// variant="mobile": viewBox sempit (teks tetap terbaca), legenda chip yang bisa digeser
+export default function ParticipantTrendChart({ variant = 'desktop' }) {
+  const compact = variant === 'mobile';
   const [activeSeries, setActiveSeries] = useState(null);
   const [hoveredYearIdx, setHoveredYearIdx] = useState(null);
   const [lastYearIdx, setLastYearIdx] = useState(null);
 
-  const width = 760;
-  const height = 310;
-  const padLeft = 58;
-  const padRight = 34;
+  const width = compact ? 360 : 760;
+  const height = compact ? 280 : 310;
+  const padLeft = compact ? 44 : 58;
+  const padRight = compact ? 14 : 34;
   const padTop = 24;
   const padBottom = 46;
   const plotW = width - padLeft - padRight;
@@ -45,14 +47,28 @@ export default function ParticipantTrendChart() {
     <div className="space-y-6">
       {/* Header Judul Sesuai Desain DS */}
       <div className="text-center">
-        <h2 className="text-2xl font-extrabold uppercase tracking-tight text-espresso sm:text-3xl">
+        <h2
+          className={
+            compact
+              ? 'text-[22px] leading-tight font-extrabold tracking-tight text-espresso uppercase'
+              : 'text-2xl font-extrabold uppercase tracking-tight text-espresso sm:text-3xl'
+          }
+        >
           TREN SISWA LPK STAR SKILLS INNOVATIONS
         </h2>
-        <p className="mt-1 text-lg font-bold text-[#BF8E63] sm:text-xl">Tahun 2023 - 2026</p>
+        <p className={compact ? 'mt-1 text-[15px] font-bold text-gold' : 'mt-1 text-lg font-bold text-[#BF8E63] sm:text-xl'}>
+          Tahun 2023 - 2026
+        </p>
       </div>
 
       {/* 6 Legend Pills di Atas Kartu Grafik */}
-      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-2.5">
+      <div
+        className={
+          compact
+            ? 'no-scrollbar -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-2 overflow-x-auto px-4 pb-1'
+            : 'mx-auto flex max-w-3xl flex-wrap items-center justify-center gap-2.5'
+        }
+      >
         {DS_SERIES.map((series) => {
           const isSelected = activeSeries === series.id;
           const isDimmed = activeSeries && !isSelected;
@@ -64,6 +80,8 @@ export default function ParticipantTrendChart() {
                 setActiveSeries((prev) => (prev === series.id ? null : series.id))
               }
               className={`inline-flex items-center gap-2 rounded-full border bg-white px-4 py-1.5 text-xs font-semibold text-espresso shadow-xs transition ${
+                compact ? 'min-h-11 shrink-0 snap-start whitespace-nowrap' : ''
+              } ${
                 isSelected
                   ? 'border-primary ring-2 ring-primary/25'
                   : 'border-border hover:border-primary/40'
@@ -80,7 +98,13 @@ export default function ParticipantTrendChart() {
       </div>
 
       {/* Kartu Grafik Beige */}
-      <div className="mx-auto max-w-4xl rounded-3xl border border-[#DFD2C0] bg-[#F4E9D8] p-5 shadow-sm sm:p-8">
+      <div
+        className={
+          compact
+            ? 'rounded-3xl border border-chart-border bg-chart-bg p-3 shadow-sm'
+            : 'mx-auto max-w-4xl rounded-3xl border border-[#DFD2C0] bg-[#F4E9D8] p-5 shadow-sm sm:p-8'
+        }
+      >
         <svg
           viewBox={`0 0 ${width} ${height}`}
           className="h-auto w-full overflow-visible"
@@ -90,10 +114,10 @@ export default function ParticipantTrendChart() {
         >
           {/* Y-axis label */}
           <text
-            x={16}
+            x={compact ? 12 : 16}
             y={padTop + plotH / 2}
             textAnchor="middle"
-            transform={`rotate(-90 16 ${padTop + plotH / 2})`}
+            transform={`rotate(-90 ${compact ? 12 : 16} ${padTop + plotH / 2})`}
             className="fill-ink-muted text-[12px] font-semibold"
           >
             Jumlah Siswa
@@ -194,6 +218,7 @@ export default function ParticipantTrendChart() {
                   fill="transparent"
                   className="cursor-pointer"
                   onMouseEnter={() => handleHoverYear(idx)}
+                  onClick={compact ? () => handleHoverYear(idx) : undefined}
                 />
               </g>
             );

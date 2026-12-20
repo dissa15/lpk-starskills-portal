@@ -20,6 +20,9 @@
   --color-chart-border: #dfd2c0;
   --color-chart-grid: #c9b9a3;
   --color-amber-soft: #fef3c6;
+  /* Footer website (sudah dipakai di versi desktop) */
+  --color-footer: #0d0d0d;
+  --color-footer-border: #c18e5f;
   --color-accent-warm: #bf8e63;
   --color-espresso: #1b130d;
   --color-cream: #f9f8f6;
@@ -129,19 +132,23 @@ html {
 }
 
 @layer utilities {
-  /* Warna 1: Cokelat logo (#845A24) */
-  .lpk-dot-brown {
-    background: radial-gradient(circle, rgba(132, 90, 36, 0.92) 0%, rgba(132, 90, 36, 0.42) 52%, rgba(132, 90, 36, 0) 76%);
-  }
-
-  /* Warna 2: Karamel Sedang (#BF8E63) */
-  .lpk-dot-gold {
-    background: radial-gradient(circle, rgba(191, 142, 99, 0.9) 0%, rgba(191, 142, 99, 0.4) 52%, rgba(191, 142, 99, 0) 76%);
-  }
-
-  /* Warna 3: Khaki bintang logo (#AE9672) */
-  .lpk-dot-amber {
-    background: radial-gradient(circle, rgba(174, 150, 114, 0.95) 0%, rgba(174, 150, 114, 0.45) 52%, rgba(174, 150, 114, 0) 76%);
+  /* Titik cahaya: gradient lunak yang meniru blur(16px) — tanpa filter: blur() yang berat.
+     Gradient dilebarkan 24px ke luar kotak (seperti sebaran blur) dan puncaknya diturunkan. */
+  .lpk-dot-brown { --dot: 132 90 36; }   /* Warna 1: Cokelat logo (#845A24) */
+  .lpk-dot-gold { --dot: 191 142 99; }   /* Warna 2: Karamel Sedang (#BF8E63) */
+  .lpk-dot-amber { --dot: 174 150 114; } /* Warna 3: Khaki bintang logo (#AE9672) */
+  :is(.lpk-dot-brown, .lpk-dot-gold, .lpk-dot-amber)::before {
+    content: '';
+    position: absolute;
+    inset: -24px;
+    border-radius: 9999px;
+    background: radial-gradient(
+      circle closest-side,
+      rgb(var(--dot) / 0.42) 0%,
+      rgb(var(--dot) / 0.26) 30%,
+      rgb(var(--dot) / 0.06) 62%,
+      rgb(var(--dot) / 0) 95%
+    );
   }
 
   .anim-move-a { animation: moveGlowA 5.5s ease-in-out infinite; }
@@ -252,14 +259,18 @@ html {
     display: flex;
     gap: var(--tm-gap);
     width: max-content;
-    will-change: transform;
     animation: tm-left var(--tm-duration, 55s) linear infinite;
   }
   .tm-track.tm-right { animation-name: tm-right; }
   .tm-row:hover .tm-track,
   .tm-row:focus-within .tm-track,
-  .tm-row[data-paused] .tm-track {
+  .tm-row[data-paused] .tm-track,
+  .tm-wrap[data-offscreen] .tm-track {
     animation-play-state: paused;
+  }
+  /* will-change hanya selama marquee benar-benar berjalan (terlihat di layar) */
+  .tm-wrap:not([data-offscreen]) .tm-row:not(:hover, [data-paused]) .tm-track {
+    will-change: transform;
   }
   /* Testimoni < 3: kartu diam berjajar di tengah, tanpa animasi & tanpa duplikat */
   .tm-static {
@@ -424,6 +435,297 @@ html {
     padding-inline: 8%;
   }
   .tm-card { scroll-snap-align: start; transition: none; }
+}
+
+/* =====================================================================
+   WEBSITE PUBLIK — VERSI MOBILE (< 768px)
+   ===================================================================== */
+@layer components {
+  /* Header kapsul kaca */
+  .m-header {
+    background: rgb(255 255 255 / 0.78);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    backdrop-filter: blur(12px) saturate(180%);
+    border: 1px solid rgb(255 255 255 / 0.9);
+    box-shadow: 0 6px 20px rgb(27 19 13 / 0.12);
+  }
+  /* Navbar bawah melayang */
+  /* Navbar bawah "homebar": kapsul espresso solid (tanpa backdrop-filter, ringan untuk HP) */
+  .m-bottom-nav {
+    box-sizing: border-box;
+    background: linear-gradient(135deg, #3d2614 0%, #2b1c10 55%, #26170b 100%);
+    border: 1px solid rgb(193 142 95 / 0.38);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08), 0 12px 28px rgb(27 19 13 / 0.35);
+    transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .m-bottom-nav.is-hidden {
+    transform: translateY(calc(100% + 40px));
+  }
+  .m-nav-item {
+    color: #c9b9a3;
+    background: none;
+    transition: color 300ms ease;
+  }
+  .m-nav-item[aria-current='page'] {
+    color: #fff;
+  }
+  .m-nav-icon {
+    transition: transform 150ms ease;
+  }
+  .m-nav-item:active .m-nav-icon {
+    transform: scale(0.88);
+  }
+  /* Slot lingkaran aktif = 1/6 lebar navbar; translateX(i * 100%) tepat ke slot menu ke-i */
+  .m-nav-slider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    justify-content: center;
+    width: calc(100% / 6);
+    height: 44px;
+    pointer-events: none;
+    transform: translateX(calc(var(--i, 0) * 100%));
+    transition: transform 450ms cubic-bezier(0.34, 1.3, 0.64, 1), opacity 200ms ease;
+  }
+  .m-nav-slider.is-idle {
+    opacity: 0; /* di luar beranda tidak ada menu aktif */
+  }
+  .m-nav-dot {
+    flex: none;
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 25%, #a87638 0%, #845a24 40%, #5c3a1d 100%);
+    border: 1px solid rgb(191 142 99 / 0.55);
+    box-shadow: inset 0 1.5px 2px rgb(255 255 255 / 0.35), 0 4px 12px rgb(0 0 0 / 0.35);
+  }
+  /* Tombol Daftar di header HP: muncul setelah hero lewat */
+  .m-daftar {
+    max-width: 90px;
+    padding-inline: 14px;
+    opacity: 1;
+    transform: scale(1);
+    transition: max-width 350ms cubic-bezier(0.4, 0, 0.2, 1), padding 350ms cubic-bezier(0.4, 0, 0.2, 1),
+      opacity 250ms ease, transform 350ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+  .m-daftar.is-hidden {
+    max-width: 0;
+    padding-inline: 0;
+    opacity: 0;
+    transform: scale(0.8);
+    pointer-events: none;
+  }
+  /* Navbar desktop: pill menu aktif bergradasi (sama dengan lingkaran navbar HP) */
+  .desk-nav-pill {
+    box-sizing: border-box;
+    background: radial-gradient(circle at 35% 25%, #a87638 0%, #845a24 40%, #5c3a1d 100%);
+    border: 1px solid rgb(191 142 99 / 0.55);
+    box-shadow: inset 0 1.5px 2px rgb(255 255 255 / 0.35), 0 4px 12px rgb(0 0 0 / 0.25);
+  }
+  .desk-nav-pill.is-animated {
+    transition: transform 450ms cubic-bezier(0.34, 1.3, 0.64, 1), width 450ms cubic-bezier(0.34, 1.3, 0.64, 1);
+  }
+
+  /* ===== Tombol kontak gabungan (speed dial): mobile & desktop ===== */
+  .cfab {
+    --cfab-main: 56px;
+    --cfab-child: 48px;
+    position: fixed;
+    z-index: 46;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    transition: opacity 250ms ease, transform 250ms ease;
+  }
+  .cfab-desktop { right: 24px; bottom: 24px; }
+  .cfab-mobile {
+    --cfab-main: 48px;
+    --cfab-child: 44px;
+    right: 16px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+  /* Mobile: tersembunyi selama hero terlihat */
+  .cfab.is-hidden {
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+  }
+  .cfab-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 250ms ease;
+  }
+  .cfab-backdrop.is-mobile { background: rgb(27 19 13 / 0.28); }
+  .cfab-backdrop.is-desktop { background: rgb(27 19 13 / 0.12); }
+  .cfab-backdrop.is-open { opacity: 1; pointer-events: auto; }
+
+  .cfab-main {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--cfab-main);
+    height: var(--cfab-main);
+    border-radius: 9999px;
+    color: #fff;
+    background: radial-gradient(circle at 35% 25%, #a87638 0%, #845a24 40%, #5c3a1d 100%);
+    border: 1px solid rgb(191 142 99 / 0.55);
+    box-shadow: inset 0 1.5px 2px rgb(255 255 255 / 0.35), 0 8px 18px rgb(27 19 13 / 0.35);
+    transition: transform 200ms ease, box-shadow 200ms ease;
+  }
+  .cfab-main-icon {
+    position: absolute;
+    width: 46%;
+    height: 46%;
+    transition: opacity 300ms ease, transform 300ms ease;
+  }
+  .cfab-icon-close { opacity: 0; transform: rotate(-90deg); }
+  .cfab.is-open .cfab-icon-chat { opacity: 0; transform: rotate(90deg); }
+  .cfab.is-open .cfab-icon-close { opacity: 1; transform: rotate(0deg); }
+
+  /* Tombol anak: muncul ke atas, ikon sejajar tengah tombol utama */
+  .cfab-list {
+    position: absolute;
+    right: calc((var(--cfab-main) - var(--cfab-child)) / 2);
+    bottom: calc(var(--cfab-main) + 12px);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+    pointer-events: none;
+  }
+  .cfab-item {
+    opacity: 0;
+    transform: translateY(16px) scale(0.6);
+    transform-origin: right center;
+    transition: opacity 300ms cubic-bezier(0.34, 1.4, 0.64, 1), transform 300ms cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+  .cfab.is-open .cfab-item {
+    opacity: 1;
+    transform: none;
+    transition-delay: var(--cfab-delay, 0ms);
+  }
+  .cfab.is-open .cfab-list { pointer-events: auto; }
+  .cfab-child {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: none;
+    transition: transform 200ms ease;
+  }
+  .cfab-label {
+    border-radius: 9999px;
+    background: #fff;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #1b130d;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgb(27 19 13 / 0.18);
+  }
+  .cfab-child-icon {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--cfab-child);
+    height: var(--cfab-child);
+    overflow: hidden;
+    border-radius: 9999px;
+    box-shadow: 0 6px 14px rgb(0 0 0 / 0.22);
+    transition: box-shadow 200ms ease;
+  }
+  .cfab-main:active { transform: scale(0.94); }
+  /* Desktop: hover naik 2px + bayangan sedikit lebih kuat */
+  @media (hover: hover) {
+    .cfab-desktop .cfab-main:hover {
+      transform: translateY(-2px);
+      box-shadow: inset 0 1.5px 2px rgb(255 255 255 / 0.35), 0 12px 24px rgb(27 19 13 / 0.42);
+    }
+    .cfab-desktop .cfab-child:hover { transform: translateY(-2px); }
+    .cfab-desktop .cfab-child:hover .cfab-child-icon { box-shadow: 0 10px 20px rgb(0 0 0 / 0.28); }
+  }
+
+  /* Cahaya coklat di footer mobile (warna sama dengan footer desktop) */
+  .m-footer-glow {
+    background: radial-gradient(ellipse 90% 60% at 50% 100%, rgb(105 63 15 / 0.85) 0%, rgb(72 44 12 / 0.5) 50%, transparent 85%);
+  }
+  /* Gradasi gelap vertikal di hero */
+  .m-hero-shade {
+    background: linear-gradient(180deg, rgb(38 23 11 / 0.55) 0%, rgb(38 23 11 / 0.95) 100%);
+  }
+  /* Bottom sheet */
+  .m-sheet-backdrop {
+    background: rgb(27 19 13 / 0.55);
+    animation: m-fade-in 220ms ease both;
+  }
+  .m-sheet {
+    animation: m-sheet-up 300ms cubic-bezier(0.4, 0, 0.2, 1) both;
+    box-shadow: 0 -12px 40px rgb(27 19 13 / 0.25);
+  }
+  /* Marquee testimoni ringkas (mobile) */
+  .tm-compact .tm-card {
+    padding: 16px;
+    gap: 10px;
+  }
+  .tm-compact .tm-label {
+    font-size: 12px;
+    line-height: 16px;
+  }
+  .tm-compact .tm-quote {
+    font-size: 13.5px;
+    -webkit-line-clamp: 4;
+  }
+  .tm-compact .tm-avatar {
+    width: 34px;
+    height: 34px;
+    font-size: 12px;
+  }
+  .tm-compact .tm-name {
+    font-size: 14px;
+    line-height: 19px;
+  }
+  .tm-compact .tm-role {
+    font-size: 12px;
+    line-height: 16px;
+  }
+}
+
+@keyframes m-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes m-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-bottom-nav,
+  .m-nav-item,
+  .m-nav-icon,
+  .m-nav-slider,
+  .m-daftar,
+  .desk-nav-pill,
+  .cfab,
+  .cfab-backdrop,
+  .cfab-item,
+  .cfab-main,
+  .cfab-main-icon,
+  .cfab-child-icon {
+    transition: none !important;
+  }
+  .m-sheet,
+  .m-sheet-backdrop {
+    animation: none !important;
+  }
 }
 
 /* =====================================================================
@@ -841,6 +1143,73 @@ html {
   .admin-root *::after {
     transition-delay: 0s !important;
     transition-duration: 0s !important;
+    animation: none !important;
+  }
+}
+
+/* ===== Pergantian versi desktop <-> mobile saat resize/rotasi =====
+   Ringan: View Transition HANYA untuk navbar & tombol melayang (halaman tidak dipotret:
+   root dikeluarkan dari transisi). Isi halaman cukup fade opacity 0 -> 1 selama 200ms. */
+html.lpk-vt { view-transition-name: none; }
+html.lpk-vt [data-vt='top-nav'] { view-transition-name: lpk-top-nav; }
+html.lpk-vt [data-vt='mobile-header'] { view-transition-name: lpk-mobile-header; }
+html.lpk-vt [data-vt='bottom-nav'] { view-transition-name: lpk-bottom-nav; }
+html.lpk-vt [data-vt='chat'] { view-transition-name: lpk-chat; }
+
+::view-transition-group(*) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Mobile -> desktop: navbar bawah turun keluar, header kapsul memudar, navbar desktop turun dari atas */
+::view-transition-old(lpk-bottom-nav) { animation: lpk-vt-down-out 320ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+::view-transition-old(lpk-mobile-header) { animation: lpk-vt-fade-out 200ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+::view-transition-new(lpk-top-nav) { animation: lpk-vt-from-top 320ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+
+/* Desktop -> mobile: kebalikannya */
+::view-transition-old(lpk-top-nav) { animation: lpk-vt-up-out 320ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+::view-transition-new(lpk-mobile-header) { animation: lpk-vt-fade-in 200ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+::view-transition-new(lpk-bottom-nav) { animation: lpk-vt-from-bottom 320ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+
+/* Tombol chatbot/WhatsApp: bergeser ke posisi baru (group), isinya cukup crossfade */
+::view-transition-old(lpk-chat),
+::view-transition-new(lpk-chat) { animation-duration: 320ms; }
+
+@keyframes lpk-vt-down-out { to { opacity: 0; transform: translateY(120%); } }
+@keyframes lpk-vt-from-bottom { from { opacity: 0; transform: translateY(120%); } }
+@keyframes lpk-vt-up-out { to { opacity: 0; transform: translateY(-100%); } }
+@keyframes lpk-vt-from-top { from { opacity: 0; transform: translateY(-100%); } }
+@keyframes lpk-vt-fade-out { to { opacity: 0; } }
+@keyframes lpk-vt-fade-in { from { opacity: 0; } }
+
+/* Isi halaman: fade opacity saja (tanpa skala) */
+html.lpk-content-in #root main { animation: lpk-vt-fade-in 200ms ease-out both; }
+/* Fallback tanpa View Transitions (mis. Firefox lama): seluruh tampilan fade 200ms */
+html.lpk-switch-in #root { animation: lpk-vt-fade-in 200ms ease-out both; }
+
+/* Selama jendela di-resize & selama transisi: matikan efek mahal sementara */
+html.is-resizing *,
+html.is-resizing *::before,
+html.is-resizing *::after {
+  transition: none !important;
+}
+html.is-resizing .m-header,
+html.is-resizing [class*='backdrop-blur'] {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.is-resizing .m-header { background: rgb(255 255 255 / 0.96); }
+html.is-resizing .tm-track,
+html.is-resizing [class*='anim-move-'] {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  html.lpk-content-in #root main,
+  html.lpk-switch-in #root {
     animation: none !important;
   }
 }
