@@ -23,12 +23,19 @@ const storage = multer.diskStorage({
   },
 });
 
+// Jenis file (dari browser) DAN ekstensi nama file harus gambar: file .html/.svg/.js yang
+// mengaku "gambar" ditolak, sehingga tidak bisa disajikan sebagai halaman dari server.
+const ALLOWED_MIME = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+const ALLOWED_EXT = ['.jpg', '.jpeg', '.png', '.webp'];
+
 function fileFilter(req, file, cb) {
-  const allowedMime = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-  if (allowedMime.includes(file.mimetype)) {
+  const ext = path.extname(file.originalname || '').toLowerCase();
+  if (ALLOWED_MIME.includes(file.mimetype) && ALLOWED_EXT.includes(ext)) {
     cb(null, true);
   } else {
-    cb(new Error('Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.'), false);
+    const error = new Error('Format file tidak didukung. Gunakan JPG, PNG, atau WEBP.');
+    error.status = 400;
+    cb(error, false);
   }
 }
 

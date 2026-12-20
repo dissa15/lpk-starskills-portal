@@ -1,23 +1,14 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Clock, CheckCircle2, ExternalLink } from 'lucide-react';
+import { useParams, Link, useOutletContext } from 'react-router-dom';
+import { ArrowLeft, Clock, ExternalLink } from 'lucide-react';
 import { publicApi } from '../../api/portalApi';
+import { EXTERNAL_LINK_PROPS, getRegistrationTarget } from '../../utils/registrationTarget';
 
 export default function ProgramDetailPage() {
   const { slug } = useParams();
   const [program, setProgram] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-  const [submittedMessage, setSubmittedMessage] = useState('');
-  const [errorMessage, setErrorMessage] = useState('');
-
-  const [form, setForm] = useState({
-    full_name: '',
-    email: '',
-    phone: '',
-    education_level: 'SMA / SMK Sederajat',
-    motivation: '',
-  });
+  const { settings } = useOutletContext() || {};
 
   useEffect(() => {
     publicApi
@@ -26,41 +17,6 @@ export default function ProgramDetailPage() {
       .catch(() => setProgram(null))
       .finally(() => setLoading(false));
   }, [slug]);
-
-  async function handleSubmit(e) {
-    e.preventDefault();
-    if (!program || !Boolean(program.is_open)) {
-      setErrorMessage('Pendaftaran untuk program ini belum dibuka.');
-      return;
-    }
-
-    setSubmitting(true);
-    setErrorMessage('');
-    setSubmittedMessage('');
-
-    try {
-      const res = await publicApi.submitRegistration({
-        training_program_id: program.id,
-        ...form,
-      });
-      setSubmittedMessage(
-        res.data?.message || 'Pendaftaran berhasil dikirim! Admin kami akan segera menghubungi Anda.'
-      );
-      setForm({
-        full_name: '',
-        email: '',
-        phone: '',
-        education_level: 'SMA / SMK Sederajat',
-        motivation: '',
-      });
-    } catch (error) {
-      setErrorMessage(
-        error.response?.data?.message || 'Gagal mengirim formulir pendaftaran.'
-      );
-    } finally {
-      setSubmitting(false);
-    }
-  }
 
   if (loading) {
     return (
@@ -85,6 +41,8 @@ export default function ProgramDetailPage() {
   }
 
   const isRegistrationOpen = Boolean(program.is_open);
+  // Google Form bila ada, cadangan WhatsApp admin (aturan bersama getRegistrationTarget)
+  const registration = getRegistrationTarget(program, settings);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
@@ -139,10 +97,7 @@ export default function ProgramDetailPage() {
 
         <div>
           <div className="rounded-2xl border border-stone-200 bg-white p-6 shadow-xs">
-            <h2 className="text-lg font-bold text-stone-900">Formulir Pendaftaran</h2>
-            <p className="mt-1 text-xs text-stone-500">
-              Isi data diri Anda untuk mendaftar pada program ini.
-            </p>
+            <h2 className="text-lg font-bold text-stone-900">Pendaftaran</h2>
 
             {!isRegistrationOpen ? (
               <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
@@ -152,106 +107,22 @@ export default function ProgramDetailPage() {
                   kembali secara berkala.
                 </p>
               </div>
-            ) : program.registration_type === 'gform' && program.gform_url ? (
-              <div className="mt-5">
+            ) : (
+              <div className="mt-3">
                 <p className="text-sm text-stone-600">
-                  Pendaftaran program ini dikelola melalui formulir resmi Google Form.
+                  {registration.kind === 'gform'
+                    ? 'Pendaftaran program ini dikelola melalui formulir resmi Google Form.'
+                    : 'Hubungi admin LPK lewat WhatsApp untuk mendaftar program ini.'}
                 </p>
                 <a
-                  href={program.gform_url}
-                  target="_blank"
-                  rel="noreferrer"
+                  href={registration.href}
+                  {...EXTERNAL_LINK_PROPS}
                   className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-bold text-white hover:bg-primary-dark"
                 >
-                  Daftar Sekarang! <ExternalLink className="h-4 w-4" />
+                  {registration.kind === 'gform' ? 'Daftar Sekarang!' : 'Daftar via WhatsApp'}
+                  <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
-            ) : submittedMessage ? (
-              <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800">
-                <div className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
-                  <p>{submittedMessage}</p>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="mt-5 space-y-3.5 text-sm">
-                {errorMessage && (
-                  <div className="rounded-xl bg-red-50 p-3 text-xs text-red-700">
-                    {errorMessage}
-                  </div>
-                )}
-
-                <div>
-                  <label className="mb-1 block font-medium text-stone-700">Nama Lengkap *</label>
-                  <input
-                    type="text"
-                    required
-                    value={form.full_name}
-                    onChange={(e) => setForm({ ...form, full_name: e.target.value })}
-                    className="w-full rounded-xl border border-stone-300 px-3 py-2 focus:border-primary focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block font-medium text-stone-700">Email Aktif *</label>
-                  <input
-                    type="email"
-                    required
-                    value={form.email}
-                    onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full rounded-xl border border-stone-300 px-3 py-2 focus:border-primary focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block font-medium text-stone-700">
-                    No. WhatsApp / HP *
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    value={form.phone}
-                    onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                    className="w-full rounded-xl border border-stone-300 px-3 py-2 focus:border-primary focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="mb-1 block font-medium text-stone-700">
-                    Pendidikan Terakhir
-                  </label>
-                  <select
-                    value={form.education_level}
-                    onChange={(e) => setForm({ ...form, education_level: e.target.value })}
-                    className="w-full rounded-xl border border-stone-300 px-3 py-2 focus:border-primary focus:outline-none"
-                  >
-                    <option value="SMA / SMK Sederajat">SMA / SMK Sederajat</option>
-                    <option value="D1 - D3">D1 - D3</option>
-                    <option value="S1 / D4">S1 / D4</option>
-                    <option value="Lainnya">Lainnya</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="mb-1 block font-medium text-stone-700">
-                    Motivasi Mengikuti Pelatihan
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={form.motivation}
-                    onChange={(e) => setForm({ ...form, motivation: e.target.value })}
-                    className="w-full rounded-xl border border-stone-300 px-3 py-2 focus:border-primary focus:outline-none"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full rounded-full bg-primary px-4 py-3 text-xs font-bold text-white hover:bg-primary-dark disabled:opacity-60"
-                >
-                  {submitting ? 'Mengirim Pendaftaran...' : 'Daftar Sekarang!'}
-                </button>
-              </form>
             )}
           </div>
         </div>

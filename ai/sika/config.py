@@ -19,7 +19,7 @@ KB_PATH = Path(os.getenv('SIKA_KB_PATH', BASE_DIR / 'data' / 'knowledge_base.csv
 CONF_THRESHOLD = float(os.getenv('SIKA_CONF_THRESHOLD', '0.25'))
 
 # Kontak resmi LPK (dari profil LPK).
-WHATSAPP_NUMBER = os.getenv('SIKA_WHATSAPP_NUMBER', '6281907035915')   # format internasional tanpa +
+WHATSAPP_NUMBER = os.getenv('SIKA_WHATSAPP_NUMBER', '6285551500993')   # format internasional tanpa +
 WHATSAPP_DRAFT = os.getenv('SIKA_WHATSAPP_DRAFT', 'Halo admin LPK Star Skills, saya ingin bertanya lebih lanjut.')
 ADDRESS = ('Jl. Kusuma No.7, RT.01/RW.04, Berbek, Kecamatan Waru, '
            'Kabupaten Sidoarjo, Jawa Timur 61256')

@@ -1,11 +1,18 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { pool } = require('../config/db');
+const { recordLoginFailure, resetLoginFailures } = require('../middlewares/loginRateLimit');
+
+// Hash pembanding saat email tidak terdaftar: waktu respons tetap sama, sehingga
+// orang tidak bisa menebak email mana yang terdaftar dari lamanya respons.
+const DUMMY_HASH = bcrypt.hashSync('dummy-password-tidak-dipakai', 10);
+const INVALID_LOGIN = { status: 'error', message: 'Email atau kata sandi salah.' };
 
 // Endpoint login admin CMS (POST /api/v1/auth/login)
 async function login(req, res) {
   try {
-    const { email, password } = req.body;
+    const email = typeof req.body?.email === 'string' ? req.body.email : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
 
     if (!email || !password) {
       return res.status(400).json({
@@ -19,15 +26,15 @@ async function login(req, res) {
       [email.trim()]
     );
 
-    if (rows.length === 0) {
-      return res.status(401).json({
-        status: 'error',
-        message: 'Email atau kata sandi salah.',
-      });
+    const user = rows[0];
+    // Kata sandi selalu dicek lebih dulu (juga saat email tidak terdaftar, memakai hash pembanding)
+    const isPasswordMatch = await bcrypt.compare(password, user ? user.password_hash : DUMMY_HASH);
+    if (!user || !isPasswordMatch) {
+      recordLoginFailure(req, email);
+      return res.status(401).json(INVALID_LOGIN);
     }
 
-    const user = rows[0];
-
+    // Status akun baru diberitahukan setelah kata sandi terbukti benar
     if (!user.is_active) {
       return res.status(403).json({
         status: 'error',
@@ -35,13 +42,7 @@ async function login(req, res) {
       });
     }
 
-    const isPasswordMatch = await bcrypt.compare(password, user.password_hash);
-    if (!isPasswordMatch) {
-      return res.status(401).json({
-        status: 'error',
-        message: 'Email atau kata sandi salah.',
-      });
-    }
+    resetLoginFailures(req, email);
 
     const payload = {
       id: user.id,
@@ -50,7 +51,7 @@ async function login(req, res) {
     };
 
     const token = jwt.sign(payload, process.env.JWT_SECRET, {
-      expiresIn: process.env.JWT_EXPIRES_IN || '1d',
+      expiresIn: process.env.JWT_EXPIRES_IN || '8h',
     });
 
     return res.json({

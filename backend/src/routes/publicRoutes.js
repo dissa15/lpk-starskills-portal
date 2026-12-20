@@ -11,7 +11,6 @@ const {
   getPublishedInstructors,
   getPublishedDocumentations,
   getPublishedPartners,
-  submitRegistration,
 } = require('../controllers/publicController');
 
 router.get('/settings', getSiteSettings);
@@ -24,6 +23,5 @@ router.get('/statistics', getYearlyStatistics);
 router.get('/instructors', getPublishedInstructors);
 router.get('/documentations', getPublishedDocumentations);
 router.get('/partners', getPublishedPartners);
-router.post('/registrations', submitRegistration);
 
 module.exports = router;

@@ -51,7 +51,7 @@ Buat database bernama lpk_starskills_db di MySQL/HeidiSQL.
 
 Impor file skema tabel dan seed.sql.
 
-Pastikan pada tabel site_settings terdapat kunci whatsapp_number dengan nilai nomor admin resmi (6281907035915).
+Pastikan pada tabel site_settings terdapat kunci whatsapp_number dengan nilai nomor admin resmi (6285551500993).
 
 Endpoint Utama Chatbot SIKA
 POST /api/v1/chat — Menerima pesan pengunjung, meneruskan ke layanan FastAPI, menyimpan pesan ke chat_sessions & chat_messages, serta mengembalikan balasan atau fallback WhatsApp jika layanan AI tidak aktif/timeout.

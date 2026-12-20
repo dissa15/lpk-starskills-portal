@@ -23,13 +23,20 @@ function UploadedPartnerLogo({ partner }) {
  * Menampilkan logo mitra kerja sama yang diunggah melalui Admin CMS.
  * Tidak menampilkan placeholder bawaan apabila daftar mitra masih kosong.
  */
-export default function PartnerLogos({ partners = [] }) {
+// layout="grid": 2 kolom (footer mobile)
+export default function PartnerLogos({ partners = [], layout = 'row' }) {
   if (!Array.isArray(partners) || partners.length === 0) {
     return null;
   }
 
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-4">
+    <div
+      className={
+        layout === 'grid'
+          ? 'mt-4 grid grid-cols-2 items-center gap-x-4 gap-y-4'
+          : 'mt-4 flex flex-wrap items-center gap-x-6 gap-y-4'
+      }
+    >
       {partners.map((partner) => (
         <a
           key={partner.id}

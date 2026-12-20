@@ -1,9 +1,19 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Lock, Mail } from '../../components/admin/DuoIcons';
+import { ShieldCheck } from '@phosphor-icons/react';
+import { ArrowLeft, Eye, EyeOff, Info, Lock, Mail } from '../../components/admin/DuoIcons';
 import { loginAdmin } from '../../services/adminAuthService';
 import logoSsi from '../../assets/lpk/logo-ssi-mark.png';
 import { isRequired } from '../../utils/validation';
+
+function FieldError({ id, children }) {
+  return (
+    <p id={id} role="alert" className="login-error mt-2 flex items-center gap-1.5">
+      <Info className="h-4 w-4 shrink-0" />
+      {children}
+    </p>
+  );
+}
 
 export default function AdminLoginPage() {
   const navigate = useNavigate();
@@ -12,17 +22,34 @@ export default function AdminLoginPage() {
 
   const [email, setEmail] = useState('admin@lpkstarskills.id');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  // Pesan di bawah field: validasi klien & pesan dari server tampil di tempat yang sama
+  const [emailError, setEmailError] = useState('');
+  const [passwordError, setPasswordError] = useState('');
+  const passwordRef = useRef(null);
+  const submitRef = useRef(null);
+
+  // HP/tablet: saat field difokus (keyboard muncul), pastikan tombol Masuk tetap terlihat
+  const keepSubmitVisible = () => {
+    if (window.innerWidth >= 1024) return;
+    window.setTimeout(() => {
+      const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      submitRef.current?.scrollIntoView({ block: 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+    }, 350);
+  };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
-    if (!isRequired(email) || !isRequired(password)) {
-      setError('Email dan kata sandi wajib diisi.');
-      return;
-    }
+    if (loading) return; // cegah submit ganda
+    setShowPassword(false); // kata sandi kembali tersembunyi setelah submit
 
-    setError('');
+    const nextEmailError = isRequired(email) ? '' : 'Email belum diisi.';
+    const nextPasswordError = isRequired(password) ? '' : 'Kata sandi belum diisi.';
+    setEmailError(nextEmailError);
+    setPasswordError(nextPasswordError);
+    if (nextEmailError || nextPasswordError) return;
+
     setLoading(true);
     try {
       await loginAdmin({ email: email.trim(), password });
@@ -32,109 +59,161 @@ export default function AdminLoginPage() {
       const msg = !err?.response
         ? 'Tidak dapat terhubung ke server. Pastikan backend sudah dinyalakan, lalu coba lagi.'
         : err.response.data?.message || 'Login gagal. Silakan coba lagi.';
-      setError(msg);
+      setPasswordError(msg);
     } finally {
       setLoading(false);
     }
   };
 
+  // Tampilkan/sembunyikan kata sandi tanpa kehilangan fokus & posisi kursor
+  const togglePassword = () => {
+    const input = passwordRef.current;
+    const start = input?.selectionStart;
+    const end = input?.selectionEnd;
+    setShowPassword((value) => !value);
+    window.requestAnimationFrame(() => {
+      if (!input || document.activeElement !== input || start == null) return;
+      input.setSelectionRange(start, end);
+    });
+  };
+  const toggleLabel = showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi';
+
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-cream px-4 py-10 text-ink">
-      <div className="mx-auto w-full max-w-md">
-        <Link
-          to="/"
-          className="mb-6 inline-flex items-center gap-2 text-xs font-semibold text-ink-muted transition hover:text-primary"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Kembali ke portal publik
-        </Link>
-
-        <div className="overflow-hidden rounded-3xl border border-border bg-surface shadow-xl">
-          <div className="bg-espresso px-7 py-6 text-white">
-            <div className="flex items-center gap-3">
-              <img
-                src={logoSsi}
-                alt="Logo LPK Star Skills Innovations"
-                className="h-11 w-11 shrink-0 rounded-full border border-gold/70 bg-white p-0.5 object-contain"
-              />
-              <div>
-                <p className="text-sm font-bold text-gold">Star Skills Innovations</p>
-                <p className="text-xs text-stone-300">Panel Admin CMS</p>
-              </div>
-            </div>
-            <h1 className="mt-5 text-2xl font-extrabold">
-              Masuk <span className="font-serif italic text-gold">Panel Admin</span>
-            </h1>
-            <p className="mt-1 text-xs text-stone-300">
-              Kelola konten website resmi LPK Star Skills Innovations.
-            </p>
-          </div>
-
-          <div className="p-7">
-            {isExpired && !error && (
-              <div
-                role="status"
-                className="mb-4 rounded-2xl border border-gold/40 bg-warning-bg px-4 py-3 text-xs font-medium text-primary-dark"
-              >
-                Sesi login admin sudah berakhir atau token tidak valid. Silakan masuk kembali.
-              </div>
-            )}
-
-            {error && (
-              <div
-                role="alert"
-                className="mb-4 rounded-2xl border border-danger/30 bg-danger-bg px-4 py-3 text-xs font-medium text-danger"
-              >
-                {error}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label htmlFor="admin-email" className="block text-xs font-semibold text-ink">
-                  Email Admin
-                </label>
-                <div className="relative mt-1.5">
-                  <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-                  <input
-                    id="admin-email"
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@lpkstarskills.id"
-                    className="w-full rounded-xl border border-border bg-surface py-2.5 pr-4 pl-10 text-sm text-ink outline-none focus:border-primary"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label htmlFor="admin-password" className="block text-xs font-semibold text-ink">
-                  Kata Sandi
-                </label>
-                <div className="relative mt-1.5">
-                  <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-ink-muted" />
-                  <input
-                    id="admin-password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="Masukkan kata sandi"
-                    className="w-full rounded-xl border border-border bg-surface py-2.5 pr-4 pl-10 text-sm text-ink outline-none focus:border-primary"
-                  />
-                </div>
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full rounded-full bg-primary py-2.5 text-sm font-semibold text-white transition hover:bg-primary-dark disabled:opacity-60"
-              >
-                {loading ? 'Memverifikasi...' : 'Masuk'}
-              </button>
-            </form>
-          </div>
+    <div className="login-b">
+      {/* ===== Sapaan (kiri di desktop, area foto di atas pada HP/tablet) ===== */}
+      <section className="login-b-hero">
+        <div className="flex items-center gap-3.5">
+          <span className="login-b-logo">
+            <img src={logoSsi} alt="Logo LPK Star Skills Innovations" className="h-full w-full object-contain" />
+          </span>
+          <p className="login-b-brand">
+            Star Skills <span className="text-[#BF8E63] italic">Innovations</span>
+          </p>
         </div>
-      </div>
+        <h1 className="login-b-title">Halo, Admin!</h1>
+        <p className="login-b-welcome">Selamat datang di Panel Admin CMS.</p>
+        <p className="login-b-desc">
+          Perbarui program, berita, artikel, galeri, dan testimoni alumni yang tampil di website resmi LPK Star Skills
+          Innovations.
+        </p>
+      </section>
+
+      {/* ===== Kartu menjulang (desktop) / sheet dari bawah (HP & tablet) ===== */}
+      <main className="login-b-card">
+        <span className="login-b-handle" aria-hidden="true" />
+        <div className="login-b-inner">
+          <h2 className="login-b-heading">Masuk Panel Admin</h2>
+          <p className="login-b-sub">Gunakan akun admin yang terdaftar.</p>
+
+          {isExpired && (
+            <div
+              role="status"
+              className="mt-5 rounded-2xl border border-[#E8C9A0] bg-[#FEF3C6] px-4 py-3 text-[13px] font-medium text-[#72480C]"
+            >
+              Sesi login admin sudah berakhir atau token tidak valid. Silakan masuk kembali.
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} noValidate className="mt-10 flex flex-col gap-[18px]">
+            <div>
+              <label htmlFor="admin-email" className="block text-[14px] font-bold text-[#1B130D]">
+                Email admin
+              </label>
+              <div className={`login-field mt-2 ${emailError ? 'is-invalid' : ''}`}>
+                <Mail className="login-field-icon" />
+                <input
+                  id="admin-email"
+                  type="email"
+                  autoComplete="username"
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setEmailError('');
+                  }}
+                  onFocus={keepSubmitVisible}
+                  placeholder="admin@lpkstarskills.id"
+                  aria-invalid={emailError ? 'true' : undefined}
+                  aria-describedby={emailError ? 'admin-email-error' : undefined}
+                  className="login-input"
+                />
+              </div>
+              {emailError && <FieldError id="admin-email-error">{emailError}</FieldError>}
+            </div>
+
+            <div>
+              <label htmlFor="admin-password" className="block text-[14px] font-bold text-[#1B130D]">
+                Kata sandi
+              </label>
+              <div className={`login-field login-field-password mt-2 ${passwordError ? 'is-invalid' : ''}`}>
+                <Lock className="login-field-icon" />
+                <input
+                  ref={passwordRef}
+                  id="admin-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setPasswordError('');
+                  }}
+                  onFocus={keepSubmitVisible}
+                  placeholder="Masukkan kata sandi"
+                  aria-invalid={passwordError ? 'true' : undefined}
+                  aria-describedby={passwordError ? 'admin-password-error' : undefined}
+                  className="login-input"
+                />
+                <button
+                  type="button"
+                  onMouseDown={(e) => e.preventDefault()}
+                  onClick={togglePassword}
+                  aria-label={toggleLabel}
+                  aria-pressed={showPassword}
+                  title={toggleLabel}
+                  className={`login-eye ${showPassword ? 'is-on' : ''}`}
+                >
+                  {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+              </div>
+              {passwordError && <FieldError id="admin-password-error">{passwordError}</FieldError>}
+            </div>
+
+            <button
+              ref={submitRef}
+              type="submit"
+              disabled={loading}
+              aria-busy={loading ? 'true' : undefined}
+              className="login-submit mt-[10px]"
+            >
+              {loading ? (
+                <>
+                  <span className="login-spinner" aria-hidden="true" />
+                  Memeriksa…
+                </>
+              ) : (
+                'Masuk'
+              )}
+            </button>
+          </form>
+
+          {/* Desktop: pemisah "KHUSUS ADMIN" + catatan */}
+          <div className="login-b-divider" aria-hidden="true">
+            <span>Khusus Admin</span>
+          </div>
+          <p className="login-b-note">
+            Jangan bagikan kata sandi, dan keluar setelah selesai jika memakai komputer bersama.
+          </p>
+          {/* HP & tablet: catatan ringkas dengan ikon perisai */}
+          <p className="login-b-note-mobile">
+            <ShieldCheck weight="duotone" aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-[#946436]" />
+            <span>Khusus admin LPK. Jangan bagikan kata sandi, dan keluar setelah selesai jika memakai HP bersama.</span>
+          </p>
+
+          <Link to="/" className="login-b-back">
+            <ArrowLeft className="h-4 w-4" />
+            Kembali ke portal publik
+          </Link>
+        </div>
+      </main>
     </div>
   );
 }

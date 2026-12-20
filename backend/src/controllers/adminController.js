@@ -24,11 +24,19 @@ function parseOpenStatus(value, fallback = 1) {
   return fallback ? 1 : 0;
 }
 
+// Tautan pendaftaran (Google Form) wajib diisi saat pendaftaran dibuka; bila diisi harus https.
+// Pendaftaran resmi LPK memakai Google Form — website tidak menyimpan data pendaftar.
+function registrationLinkError(link, isOpen) {
+  const value = String(link || '').trim();
+  if (!value) return isOpen ? 'Tautan pendaftaran wajib diisi jika pendaftaran program dibuka.' : null;
+  if (!/^https:\/\/[^\s]+$/i.test(value)) return 'Tautan pendaftaran harus diawali https:// (contoh: https://forms.gle/...).';
+  return null;
+}
+
 // Ringkasan jumlah data untuk kartu statistik di Dashboard Admin
 async function getDashboardSummary(req, res) {
   try {
     const [[programs]] = await pool.query('SELECT COUNT(*) AS total FROM training_programs');
-    const [[registrations]] = await pool.query('SELECT COUNT(*) AS total FROM registrations');
     const [[testimonials]] = await pool.query('SELECT COUNT(*) AS total FROM testimonials');
     const [[news]] = await pool.query('SELECT COUNT(*) AS total FROM news_articles');
 
@@ -36,7 +44,6 @@ async function getDashboardSummary(req, res) {
       status: 'success',
       data: {
         total_programs: programs.total,
-        total_registrations: registrations.total,
         total_testimonials: testimonials.total,
         total_news: news.total,
       },
@@ -109,6 +116,11 @@ async function createProgram(req, res) {
     }
 
     const openStatus = parseOpenStatus(is_open, 1);
+    const finalLink = typeof gform_url === 'string' ? gform_url.trim() : '';
+    const linkError = registrationLinkError(finalLink, openStatus === 1);
+    if (linkError) {
+      return res.status(400).json({ status: 'error', message: linkError });
+    }
 
     await pool.query(
       `INSERT INTO training_programs (
@@ -125,8 +137,8 @@ async function createProgram(req, res) {
         duration ? duration.trim() : null,
         price !== undefined && price !== '' ? Number(price) : 0,
         cover_image_url || null,
-        registration_type || 'internal',
-        gform_url || null,
+        'gform',
+        finalLink || null,
         openStatus,
         Boolean(is_recommended) ? 1 : 0,
         Number(recommendation_order) || 0,
@@ -183,6 +195,12 @@ async function updateProgram(req, res) {
     const updatedTitle = title ? title.trim() : current.title;
     const updatedSlug = slug ? generateSlug(slug) : current.slug;
     const updatedIsOpen = parseOpenStatus(is_open, current.is_open ? 1 : 0);
+    const finalLink =
+      gform_url !== undefined ? String(gform_url || '').trim() : String(current.gform_url || '').trim();
+    const linkError = registrationLinkError(finalLink, updatedIsOpen === 1);
+    if (linkError) {
+      return res.status(400).json({ status: 'error', message: linkError });
+    }
 
     const [result] = await pool.query(
       `UPDATE training_programs
@@ -198,8 +216,8 @@ async function updateProgram(req, res) {
         duration !== undefined ? duration : current.duration,
         price !== undefined && price !== '' ? Number(price) : current.price,
         cover_image_url !== undefined ? cover_image_url : current.cover_image_url,
-        registration_type || current.registration_type,
-        gform_url !== undefined ? gform_url : current.gform_url,
+        'gform',
+        finalLink || null,
         updatedIsOpen,
         is_recommended !== undefined ? (Boolean(is_recommended) ? 1 : 0) : current.is_recommended,
         recommendation_order !== undefined ? Number(recommendation_order) : current.recommendation_order,
@@ -314,63 +332,6 @@ async function updateSettingsAdmin(req, res) {
       status: 'error',
       message: 'Gagal menyimpan pengaturan website.',
     });
-  }
-}
-
-// ==========================================================
-// 1. MANAJEMEN PENDAFTAR PELATIHAN (REGISTRATIONS)
-// ==========================================================
-async function getAllRegistrations(req, res) {
-  try {
-    const { status } = req.query;
-    let query = `
-      SELECT r.*, p.title AS program_title
-      FROM registrations r
-      LEFT JOIN training_programs p ON r.training_program_id = p.id
-    `;
-    const params = [];
-
-    if (status) {
-      query += ' WHERE r.status = ?';
-      params.push(status);
-    }
-
-    query += ' ORDER BY r.created_at DESC';
-    const [rows] = await pool.query(query, params);
-
-    return res.json({ status: 'success', data: rows });
-  } catch (error) {
-    console.error('Error pada getAllRegistrations:', error);
-    return res.status(500).json({ status: 'error', message: 'Gagal memuat data pendaftar.' });
-  }
-}
-
-async function updateRegistrationStatus(req, res) {
-  try {
-    const { id } = req.params;
-    const { status, notes } = req.body;
-    const allowedStatus = ['pending', 'reviewed', 'accepted', 'rejected'];
-
-    if (!allowedStatus.includes(status)) {
-      return res.status(400).json({
-        status: 'error',
-        message: 'Status pendaftaran tidak valid.',
-      });
-    }
-
-    const [result] = await pool.query(
-      'UPDATE registrations SET status = ?, notes = ? WHERE id = ?',
-      [status, notes !== undefined ? notes : null, id]
-    );
-
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ status: 'error', message: 'Data pendaftar tidak ditemukan.' });
-    }
-
-    return res.json({ status: 'success', message: 'Status pendaftar berhasil diperbarui.' });
-  } catch (error) {
-    console.error('Error pada updateRegistrationStatus:', error);
-    return res.status(500).json({ status: 'error', message: 'Gagal memperbarui status pendaftar.' });
   }
 }
 
@@ -1040,8 +1001,6 @@ module.exports = {
   deleteProgram,
   getSettingsAdmin,
   updateSettingsAdmin,
-  getAllRegistrations,
-  updateRegistrationStatus,
   getAllNewsAdmin,
   createNews,
   updateNews,

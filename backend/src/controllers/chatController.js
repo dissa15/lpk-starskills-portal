@@ -2,7 +2,7 @@ const crypto = require('crypto');
 const axios = require('axios');
 const { pool } = require('../config/db');
 
-const DEFAULT_LPK_WHATSAPP = '6281907035915';
+const DEFAULT_LPK_WHATSAPP = '6285551500993';
 
 function buildWhatsappUrl(whatsappNumber, customText) {
   const cleanNumber = String(whatsappNumber || DEFAULT_LPK_WHATSAPP).replace(/\D/g, '') || DEFAULT_LPK_WHATSAPP;

@@ -11,63 +11,6 @@ function generateSlug(text) {
 }
 
 // ==========================================================
-// 1. MANAJEMEN PENDAFTAR PELATIHAN (REGISTRATIONS)
-// ==========================================================
-async function getAllRegistrations(req, res) {
-  try {
-    const { status } = req.query;
-    let query = `
-      SELECT r.*, p.title AS program_title
-      FROM registrations r
-      LEFT JOIN training_programs p ON r.training_program_id = p.id
-    `;
-    const params = [];
-
-    if (status) {
-      query += ' WHERE r.status = ?';
-      params.push(status);
-    }
-
-    query += ' ORDER BY r.created_at DESC';
-    const [rows] = await pool.query(query, params);
-
-    return res.json({ status: 'success', data: rows });
-  } catch (error) {
-    console.error('Error pada getAllRegistrations:', error);
-    return res.status(500).json({ status: 'error', message: 'Gagal memuat data pendaftar.' });
-  }
-}
-
-async function updateRegistrationStatus(req, res) {
-  try {
-    const { id } = req.params;
-    const { status, notes } = req.body;
-    const allowedStatus = ['pending', 'reviewed', 'accepted', 'rejected'];
-
-    if (!allowedStatus.includes(status)) {
-      return res.status(400).json({
-        status: 'error',
-        message: 'Status pendaftaran tidak valid.',
-      });
-    }
-
-    const [result] = await pool.query(
-      'UPDATE registrations SET status = ?, notes = ? WHERE id = ?',
-      [status, notes !== undefined ? notes : null, id]
-    );
-
-    if (result.affectedRows === 0) {
-      return res.status(404).json({ status: 'error', message: 'Data pendaftar tidak ditemukan.' });
-    }
-
-    return res.json({ status: 'success', message: 'Status pendaftar berhasil diperbarui.' });
-  } catch (error) {
-    console.error('Error pada updateRegistrationStatus:', error);
-    return res.status(500).json({ status: 'error', message: 'Gagal memperbarui status pendaftar.' });
-  }
-}
-
-// ==========================================================
 // 2. MANAJEMEN BERITA, ARTIKEL & TREN KARIR (NEWS_ARTICLES)
 // ==========================================================
 async function getAllNewsAdmin(req, res) {
@@ -732,8 +675,6 @@ async function toggleUserActiveAdmin(req, res) {
 }
 
 module.exports = {
-  getAllRegistrations,
-  updateRegistrationStatus,
   getAllNewsAdmin,
   createNews,
   updateNews,

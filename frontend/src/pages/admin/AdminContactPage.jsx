@@ -58,6 +58,12 @@ export default function AdminContactPage() {
     if (!isValidExternalUrl(form.instagram_url, { allowEmpty: true })) {
       next.instagram_url = 'Masukkan tautan Instagram valid diawali https://.';
     }
+    const telegram = String(form.telegram_bot_username || '').trim();
+    const telegramName = telegram.replace(/^https?:\/\/(www\.)?(t|telegram)\.me\//i, '').replace(/^@/, '').split(/[/?#]/)[0];
+    if (telegram && !/^[A-Za-z0-9_]{2,29}bot$/i.test(telegramName)) {
+      next.telegram_bot_username =
+        'Username bot Telegram selalu berakhiran "bot" (mis. @sika_lpk_bot). Lihat username bot di @BotFather.';
+    }
     setErrors(next);
     if (Object.keys(next).length > 0) return;
 
@@ -169,6 +175,28 @@ export default function AdminContactPage() {
                 className="mt-1.5 w-full rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-primary"
               />
             </div>
+          </div>
+
+          <div>
+            <label htmlFor="c-telegram" className="block text-xs font-semibold text-ink">
+              Username Bot Telegram SIKA
+            </label>
+            <input
+              id="c-telegram"
+              type="text"
+              placeholder="@nama_bot atau https://t.me/nama_bot"
+              value={form.telegram_bot_username || ''}
+              onChange={(e) => setForm((p) => ({ ...p, telegram_bot_username: e.target.value }))}
+              aria-describedby="c-telegram-help"
+              className="mt-1.5 w-full rounded-xl border border-border bg-surface px-4 py-2.5 text-sm text-ink outline-none focus:border-primary"
+            />
+            <p id="c-telegram-help" className="mt-1 text-xs text-ink-muted">
+              Username bot dari @BotFather (selalu berakhiran &quot;bot&quot;). Tombol Telegram di website membuka bot
+              ini. Kosongkan untuk menyembunyikan tombolnya.
+            </p>
+            {errors.telegram_bot_username && (
+              <p className="mt-1 text-xs text-danger">{errors.telegram_bot_username}</p>
+            )}
           </div>
         </div>
       </section>

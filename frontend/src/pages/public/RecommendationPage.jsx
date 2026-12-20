@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useOutletContext } from 'react-router-dom';
+import { isProgramRegistrationOpen } from '../../features/home/shared/constants';
+import { EXTERNAL_LINK_PROPS, getRegistrationTarget } from '../../utils/registrationTarget';
 import {
   AlertCircle,
   ArrowLeft,
@@ -51,7 +53,7 @@ const EDUCATION_OPTIONS = [
   { value: '1', label: 'Pascasarjana (S2 / S3)' },
 ];
 
-function findMatchedProgramSlug(dsProgramName, activePrograms) {
+function findMatchedProgram(dsProgramName, activePrograms) {
   if (!dsProgramName || !Array.isArray(activePrograms) || activePrograms.length === 0) {
     return null;
   }
@@ -63,7 +65,7 @@ function findMatchedProgramSlug(dsProgramName, activePrograms) {
     const hitCount = keywords.filter((w) => title.includes(w)).length;
     return hitCount >= 2;
   });
-  return match ? `/programs/${match.slug}` : null;
+  return match || null;
 }
 
 function formatFileSize(bytes) {
@@ -186,6 +188,7 @@ function Stepper({ steps, currentIdx, complete, onStepClick }) {
 export default function RecommendationPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { settings } = useOutletContext() || {};
   const [config] = useState(() => getDsRecommendationConfig());
   const [activePrograms, setActivePrograms] = useState([]);
   const [age, setAge] = useState('');
@@ -786,8 +789,10 @@ export default function RecommendationPage() {
 
           <div className="space-y-4">
             {(result.rekomendasi_teratas || []).map((item, idx) => {
-              const matchedHref =
-                findMatchedProgramSlug(item.program, activePrograms) || '/#program-unggulan';
+              const matchedProgram = findMatchedProgram(item.program, activePrograms);
+              // Program cocok & dibuka → langsung daftar (aturan bersama getRegistrationTarget)
+              const canRegister = matchedProgram && isProgramRegistrationOpen(matchedProgram);
+              const detailHref = matchedProgram ? `/programs/${matchedProgram.slug}` : '/#program-unggulan';
               const scorePct = Math.max(0, Math.min(100, Number(item.skor_akhir) || 0));
 
               return (
@@ -853,12 +858,27 @@ export default function RecommendationPage() {
                       )}
                     </div>
 
-                    <Link
-                      to={matchedHref}
-                      className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-xs font-bold text-white transition hover:bg-primary-dark"
-                    >
-                      Lihat Program <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
+                    <div className="flex shrink-0 flex-col items-start gap-2 sm:items-end">
+                      {canRegister ? (
+                        <a
+                          href={getRegistrationTarget(matchedProgram, settings).href}
+                          {...EXTERNAL_LINK_PROPS}
+                          className="inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-xs font-bold text-white transition hover:bg-primary-dark"
+                        >
+                          Daftar Sekarang <ArrowRight className="h-3.5 w-3.5" />
+                        </a>
+                      ) : null}
+                      <Link
+                        to={detailHref}
+                        className={
+                          canRegister
+                            ? 'text-xs font-semibold text-primary underline-offset-2 hover:underline'
+                            : 'inline-flex items-center gap-1.5 rounded-full bg-primary px-5 py-2.5 text-xs font-bold text-white transition hover:bg-primary-dark'
+                        }
+                      >
+                        Lihat Program {canRegister ? null : <ArrowRight className="h-3.5 w-3.5" />}
+                      </Link>
+                    </div>
                   </div>
                 </div>
               );

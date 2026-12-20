@@ -1,6 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { RouterProvider, createBrowserRouter, Navigate } from 'react-router-dom';
-import PublicLayout from './components/PublicLayout';
+import PublicLayout from './layouts/PublicLayout';
 import HomePage from './pages/public/HomePage';
 import ProgramDetailPage from './pages/public/ProgramDetailPage';
 import { hasBackendToken } from './services/adminAuthService';

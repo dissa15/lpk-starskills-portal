@@ -1,0 +1,13 @@
+-- ==========================================================
+-- Migrasi 2026-12-20: hapus tabel `registrations`
+-- ----------------------------------------------------------
+-- Alasan : pendaftaran resmi LPK memakai Google Form. Form pendaftaran internal
+--          di website (POST /api/v1/public/registrations) tidak dipakai dan sudah
+--          dihapus dari kode; datanya juga tidak pernah ditampilkan di admin.
+-- Backup : backend/database/backup/registrations-2026-12-20.sql
+--          (struktur + data; 0 baris saat backup dibuat, sudah diuji bisa dipulihkan)
+-- Catatan: jalankan SETELAH backup diverifikasi. Ikatan (foreign key) ke
+--          training_programs ikut terhapus bersama tabel ini.
+-- Pulihkan (bila perlu): mysql -u root lpk_starskills_db < backend/database/backup/registrations-2026-12-20.sql
+-- ==========================================================
+DROP TABLE IF EXISTS registrations;

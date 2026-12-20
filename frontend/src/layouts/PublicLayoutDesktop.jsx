@@ -1,12 +1,9 @@
 import { useState, useEffect, useLayoutEffect, useRef } from 'react';
-import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
-import { publicApi } from '../api/portalApi';
 import logoSsiMark from '../assets/lpk/logo-ssi-mark.png';
-import PartnerLogos from './public/PartnerLogos';
-import SikaChatWidget from './SikaChatWidget';
-
-const CURRENT_YEAR = 2026;
+import PartnerLogos from '../components/public/PartnerLogos';
+import { getSiteInfo } from './siteInfo';
 
 const NAV_ITEMS = [
   { id: 'tentang-kami', label: 'Profil' },
@@ -17,12 +14,9 @@ const NAV_ITEMS = [
   { id: 'kontak', label: 'Hubungi Kami' },
 ];
 
-export default function PublicLayout() {
-  const [settings, setSettings] = useState({});
-  const [partners, setPartners] = useState([]);
-  const [partnersLoaded, setPartnersLoaded] = useState(false);
-  // true hanya jika daftar mitra aktif berhasil diambil dari API (dipakai untuk angka otomatis)
-  const [partnersSynced, setPartnersSynced] = useState(false);
+/** Bagian atas layout desktop: navbar kapsul (dipindah apa adanya). */
+export function DesktopTop({ outletContext }) {
+  const { settings } = outletContext;
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('');
   const location = useLocation();
@@ -48,36 +42,37 @@ export default function PublicLayout() {
         setIndicator(null);
         return;
       }
-      setIndicator((prev) => ({
-        x: el.offsetLeft,
-        width: el.offsetWidth,
-        // Pengukuran pertama dan saat resize tidak dianimasikan
-        instant: instant || !prev,
-      }));
+      const x = el.offsetLeft;
+      const width = el.offsetWidth;
+      setIndicator((prev) =>
+        // Posisi sama → state tetap (tidak render ulang saat jendela ditarik)
+        prev && prev.x === x && prev.width === width
+          ? prev
+          : {
+              x,
+              width,
+              // Pengukuran pertama dan saat resize tidak dianimasikan
+              instant: instant || !prev,
+            }
+      );
     };
-    const onResize = () => measure(true);
+    // Saat resize cukup diukur sekali per frame
+    let frame = 0;
+    const onResize = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        measure(true);
+      });
+    };
     measure(false);
     document.fonts?.ready.then(() => measure(true));
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener('resize', onResize);
+    };
   }, [activeId]);
-
-  useEffect(() => {
-    Promise.all([publicApi.getSettings(), publicApi.getPartners()])
-      .then(([setRes, partRes]) => {
-        if (setRes.data?.data) setSettings(setRes.data.data);
-        if (Array.isArray(partRes.data?.data)) {
-          setPartners(partRes.data.data);
-          setPartnersSynced(true);
-        }
-      })
-      .catch(() => {
-        // Fallback otomatis memakai data default apabila backend lokal belum dijalankan
-      })
-      .finally(() => {
-        setPartnersLoaded(true);
-      });
-  }, []);
 
   // Scroll-spy berdasarkan posisi aktual section di layar (tidak tergantung urutan array NAV_ITEMS)
   useEffect(() => {
@@ -173,25 +168,20 @@ export default function PublicLayout() {
     scrollToSection(sectionId);
   };
 
-  const siteName = settings.company_name || settings.site_name || 'LPK Star Skills Innovations';
-  const cleanSiteName = siteName.replace(/^LPK\s+/i, '');
-  const whatsappNumber = settings.whatsapp_number || '6281907035915';
-  const cleanWa = String(whatsappNumber).replace(/[^\d]/g, '');
-  const waUrl = `https://wa.me/${cleanWa}?text=${encodeURIComponent(
-    'Halo Admin LPK Star Skills Innovations, saya ingin bertanya seputar pelatihan.'
-  )}`;
+  const { cleanSiteName } = getSiteInfo(settings);
 
   return (
-    <div className="flex min-h-screen flex-col bg-cream text-stone-800">
+    <>
       {/* Floating Pill Navbar */}
       <header
+        data-vt="top-nav"
         className={`${
           isHome ? 'fixed top-5 inset-x-0' : 'sticky top-0 pt-4 pb-2 bg-cream/90 backdrop-blur'
         } z-40 px-4 sm:px-6 lg:px-8`}
       >
         <div
           ref={navPillRef}
-          className="mx-auto flex max-w-7xl items-center justify-between rounded-full border border-khaki/30 bg-white/95 px-5 py-2 shadow-lg backdrop-blur"
+          className="mx-auto flex max-w-7xl items-center justify-between rounded-full border border-[rgba(193,142,95,0.38)] bg-white/95 px-5 py-2 shadow-lg backdrop-blur"
         >
           <Link
             to="/"
@@ -217,11 +207,7 @@ export default function PublicLayout() {
             {indicator && (
               <span
                 aria-hidden="true"
-                className={`absolute top-1 bottom-1 left-0 rounded-full bg-primary shadow-[0_4px_12px_-4px_rgba(132,90,36,0.7)] will-change-transform ${
-                  indicator.instant
-                    ? ''
-                    : 'transition-[transform,width] duration-[350ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
-                }`}
+                className={`desk-nav-pill absolute top-1 bottom-1 left-0 rounded-full ${indicator.instant ? '' : 'is-animated'}`}
                 style={{
                   transform: `translateX(${indicator.x}px)`,
                   width: indicator.width,
@@ -237,6 +223,7 @@ export default function PublicLayout() {
                     navItemRefs.current[item.id] = el;
                   }}
                   type="button"
+                  data-nav-id={item.id}
                   onClick={() => handleNavClick(item.id)}
                   aria-current={isActive ? 'true' : undefined}
                   className={`relative z-10 cursor-pointer rounded-full px-2.5 py-1.5 whitespace-nowrap transition-colors duration-300 lg:px-4 ${
@@ -282,12 +269,17 @@ export default function PublicLayout() {
           </div>
         )}
       </header>
+    </>
+  );
+}
 
-      {/* Konten Halaman */}
-      <main className="flex-1">
-        <Outlet context={{ settings, partners, partnersLoaded, partnersSynced }} />
-      </main>
+/** Bagian bawah layout desktop: footer + chatbot/WhatsApp (dipindah apa adanya). */
+export function DesktopBottom({ outletContext }) {
+  const { settings, partners } = outletContext;
+  const { cleanSiteName, whatsappNumber, waUrl, instagramUrl, operationalHours, CURRENT_YEAR } = getSiteInfo(settings);
 
+  return (
+    <>
       {/* Footer Sesuai Desain Referensi */}
       <footer
         id="kontak"
@@ -321,7 +313,7 @@ export default function PublicLayout() {
 
                   <div className="mt-3 flex items-center gap-2.5">
                     <a
-                      href="https://instagram.com/starskillsinnovation"
+                      href={instagramUrl}
                       target="_blank"
                       rel="noreferrer"
                       aria-label="Instagram LPK Star Skills"
@@ -395,6 +387,13 @@ export default function PublicLayout() {
                 </p>
                 <p className="mt-1 text-xs text-stone-300">+{whatsappNumber}</p>
               </div>
+
+              {operationalHours && (
+                <div>
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-white">JAM OPERASIONAL</h4>
+                  <p className="mt-2 text-xs text-stone-300">{operationalHours}</p>
+                </div>
+              )}
             </div>
 
             {/* Kolom 3: TENTANG KAMI */}
@@ -420,7 +419,6 @@ export default function PublicLayout() {
         </div>
       </footer>
 
-      <SikaChatWidget whatsappNumber={whatsappNumber} />
-    </div>
+    </>
   );
 }

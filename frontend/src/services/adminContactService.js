@@ -19,6 +19,9 @@ export async function getContactSettings() {
         company_address: map.company_address || demoContact.company_address,
         whatsapp_number: map.whatsapp_number || demoContact.whatsapp_number,
         company_email: map.company_email || demoContact.company_email,
+        instagram_url: map.instagram_url || demoContact.instagram_url,
+        operational_hours: map.operational_hours || demoContact.operational_hours,
+        telegram_bot_username: map.telegram_bot_username || '',
       },
     };
   }
@@ -38,6 +41,9 @@ export async function saveContactSettings(payload) {
         company_address: payload.company_address.trim(),
         whatsapp_number: payload.whatsapp_number.trim(),
         company_email: payload.company_email.trim(),
+        instagram_url: String(payload.instagram_url || '').trim(),
+        operational_hours: String(payload.operational_hours || '').trim(),
+        telegram_bot_username: String(payload.telegram_bot_username || '').trim(),
       },
     });
     updateDemoSection('contact', updated);
