@@ -11,9 +11,9 @@ export default function ArticlesSection({ activeArticles }) {
         id="informasi-terkini"
         className="relative mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8"
       >
-        <div className="relative grid items-center gap-8 lg:grid-cols-12">
+        <div className="relative grid items-center gap-8 md:grid-cols-12">
           {/* Kolom kiri: Teks + 3 bola blur aktif sedikit lebih besar & 20% lebih jelas */}
-          <div className="relative lg:col-span-4">
+          <div className="relative md:col-span-4">
             {/* Bola 1: Karamel (#BF8E63) */}
             <div
               aria-hidden="true"
@@ -45,7 +45,7 @@ export default function ArticlesSection({ activeArticles }) {
           </div>
 
           {/* Kolom kanan: Daftar artikel */}
-          <div className="relative z-10 lg:col-span-8">
+          <div className="relative z-10 md:col-span-8">
             {activeArticles.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-border bg-surface p-10 text-center text-sm text-ink-muted">
                 Belum ada artikel terkini yang ditambahkan.

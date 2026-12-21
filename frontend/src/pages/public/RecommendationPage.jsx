@@ -8,12 +8,20 @@ import {
   ArrowRight,
   Check,
   ChevronDown,
+  Heart,
+  Lightbulb,
+  LineChart,
+  ListTodo,
   Loader2,
   RefreshCw,
   RotateCcw,
   Sparkles,
   Trash2,
   Upload,
+  User,
+  Users,
+  Waves,
+  Wrench,
 } from 'lucide-react';
 import { publicApi } from '../../api/portalApi';
 import {
@@ -36,12 +44,12 @@ const STEPS = [
   { id: 'langkah-cv', label: 'Unggah CV' },
 ];
 
-// Emoji kecil di kedua ujung tiap slider (kunci = dimension.key)
-const SLIDER_EMOJI = {
-  introversionScore: ['🗣️', '🎧'],
-  sensingScore: ['💡', '🔧'],
-  thinkingScore: ['🤝', '🧠'],
-  judgingScore: ['🌊', '📋'],
+// Ikon outline di kedua ujung tiap slider sesuai desain UI/UX (kunci = dimension.key)
+const SLIDER_ICONS = {
+  introversionScore: [Users, User],
+  sensingScore: [Lightbulb, Wrench],
+  thinkingScore: [Heart, LineChart],
+  judgingScore: [Waves, ListTodo],
 };
 
 const GENDER_OPTIONS = [
@@ -538,7 +546,7 @@ export default function RecommendationPage() {
                 {dims.map((dim, idx) => {
                   const val = scores[dim.key] ?? 5;
                   const touched = Boolean(touchedScores[dim.key]);
-                  const [leftEmoji, rightEmoji] = SLIDER_EMOJI[dim.key] || ['◀', '▶'];
+                  const [LeftIcon, RightIcon] = SLIDER_ICONS[dim.key] || [ArrowLeft, ArrowRight];
                   const invalid = fieldErr(dim.key);
                   return (
                     <div key={dim.key} data-field className="py-5 last:pb-1">
@@ -566,39 +574,43 @@ export default function RecommendationPage() {
                         )}
                       </div>
 
-                      <input
-                        ref={(el) => {
-                          fieldRefs.current[dim.key] = el;
-                        }}
-                        type="range"
-                        min={0}
-                        max={10}
-                        step={0.5}
-                        value={val}
-                        aria-label={dim.title}
-                        aria-valuetext={touched ? `${val} dari 10` : 'Belum diisi'}
-                        data-touched={touched}
-                        style={{ '--fill': touched ? `${val * 10}%` : '0%' }}
-                        onChange={(e) => {
-                          setScores((prev) => ({ ...prev, [dim.key]: Number(e.target.value) }));
-                          setTouchedScores((prev) => ({ ...prev, [dim.key]: true }));
-                        }}
-                        className="range-lpk mt-3"
-                      />
+                      <div className="mt-3 flex items-center gap-3">
+                        <span
+                          aria-hidden="true"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border/70 bg-surface-subtle text-primary/75"
+                        >
+                          <LeftIcon className="h-4 w-4" strokeWidth={1.9} />
+                        </span>
+                        <input
+                          ref={(el) => {
+                            fieldRefs.current[dim.key] = el;
+                          }}
+                          type="range"
+                          min={0}
+                          max={10}
+                          step={0.5}
+                          value={val}
+                          aria-label={dim.title}
+                          aria-valuetext={touched ? `${val} dari 10` : 'Belum diisi'}
+                          data-touched={touched}
+                          style={{ '--fill': touched ? `${val * 10}%` : '0%' }}
+                          onChange={(e) => {
+                            setScores((prev) => ({ ...prev, [dim.key]: Number(e.target.value) }));
+                            setTouchedScores((prev) => ({ ...prev, [dim.key]: true }));
+                          }}
+                          className="range-lpk min-w-0 flex-1"
+                        />
+                        <span
+                          aria-hidden="true"
+                          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border/70 bg-surface-subtle text-primary/75"
+                        >
+                          <RightIcon className="h-4 w-4" strokeWidth={1.9} />
+                        </span>
+                      </div>
 
-                      <div className="mt-1 flex items-start justify-between gap-4 text-[11px] leading-snug text-ink-muted">
-                        <span>
-                          <span aria-hidden="true" className="mr-1 text-sm">
-                            {leftEmoji}
-                          </span>
-                          {dim.leftLabel}
-                        </span>
-                        <span className="text-right">
-                          {dim.rightLabel}
-                          <span aria-hidden="true" className="ml-1 text-sm">
-                            {rightEmoji}
-                          </span>
-                        </span>
+                      <div className="mt-1.5 flex items-start justify-between gap-4 text-[11px] leading-snug text-ink-muted">
+                        <span>{dim.leftLabel}</span>
+                        <span className="text-right">{dim.rightLabel}</span>
                       </div>
                       {invalid && <FieldError>Geser skala ini sesuai kebiasaanmu.</FieldError>}
                     </div>

@@ -31,7 +31,7 @@ export default function ProgramsSection({ programSectionHeading, programSecCms, 
               return (
                 <div
                   key={prog.id}
-                  className="flex w-[82%] shrink-0 snap-start flex-col rounded-2xl border border-border bg-surface p-4 shadow-xs transition hover:-translate-y-1 hover:shadow-md sm:w-[46%] lg:w-[calc((100%-2.5rem)/3)]"
+                  className="flex w-[82%] shrink-0 snap-start flex-col rounded-2xl border border-border bg-surface p-4 shadow-xs transition hover:-translate-y-1 hover:shadow-md sm:w-[46%] md:w-[calc((100%-2.5rem)/3)]"
                 >
                   <div className="aspect-[4/3] overflow-hidden rounded-xl bg-surface-muted">
                     <LpkImage

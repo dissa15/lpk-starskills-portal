@@ -9,8 +9,8 @@ export default function AboutSection({ settings, profileCms, collagePhotos, gall
         id="tentang-kami"
         className="relative mx-auto max-w-7xl scroll-mt-24 px-4 py-16 sm:px-6 lg:px-8"
       >
-        <div className="grid items-center gap-12 lg:grid-cols-12">
-          <div className="group relative mx-auto h-[410px] w-full max-w-lg lg:col-span-5">
+        <div className="grid items-center gap-8 md:grid-cols-12 lg:gap-12">
+          <div className="group relative mx-auto h-[350px] w-full max-w-lg md:col-span-5 lg:h-[410px]">
             <div
               aria-hidden="true"
               className="lpk-dot-gold anim-move-a pointer-events-none absolute -top-5 right-3 z-0 h-24 w-24 rounded-full"
@@ -44,35 +44,35 @@ export default function AboutSection({ settings, profileCms, collagePhotos, gall
               className="lpk-dot-amber anim-move-d pointer-events-none absolute top-52 left-2 z-0 h-20 w-20 rounded-full"
             />
 
-            <div className="absolute top-2 left-0 z-10 w-60 -rotate-6 overflow-hidden rounded-2xl border-4 border-white shadow-lg transition-all duration-300 ease-out hover:z-30 hover:-translate-y-1.5 hover:rotate-0 hover:scale-[1.03] hover:border-khaki-soft hover:shadow-[0_14px_30px_rgba(191,142,99,0.35)] sm:w-64">
+            <div className="absolute top-2 left-0 z-10 w-52 -rotate-6 overflow-hidden rounded-2xl border-4 border-white shadow-lg transition-all duration-300 ease-out hover:z-30 hover:-translate-y-1.5 hover:rotate-0 hover:scale-[1.03] hover:border-khaki-soft hover:shadow-[0_14px_30px_rgba(191,142,99,0.35)] md:w-48 lg:w-64">
               <LpkImage
                 src={collagePhotos[0].src}
                 fallback={collagePhotos[0].fallback}
                 alt="Peserta pelatihan LPK Star Skills"
-                className="h-40 w-full object-cover transition-transform duration-500 hover:scale-105"
+                className="h-36 w-full object-cover transition-transform duration-500 hover:scale-105 lg:h-40"
               />
             </div>
 
-            <div className="absolute top-28 right-0 z-20 w-60 rotate-3 overflow-hidden rounded-2xl border-4 border-white shadow-xl transition-all duration-300 ease-out hover:z-30 hover:-translate-y-1.5 hover:rotate-0 hover:scale-[1.03] hover:border-khaki-soft hover:shadow-[0_14px_30px_rgba(191,142,99,0.35)] sm:w-68">
+            <div className="absolute top-24 right-0 z-20 w-52 rotate-3 overflow-hidden rounded-2xl border-4 border-white shadow-xl transition-all duration-300 ease-out hover:z-30 hover:-translate-y-1.5 hover:rotate-0 hover:scale-[1.03] hover:border-khaki-soft hover:shadow-[0_14px_30px_rgba(191,142,99,0.35)] md:w-52 lg:top-28 lg:w-68">
               <LpkImage
                 src={collagePhotos[1].src}
                 fallback={collagePhotos[1].fallback}
                 alt="Peserta ujian sertifikasi"
-                className="h-44 w-full object-cover transition-transform duration-500 hover:scale-105"
+                className="h-36 w-full object-cover transition-transform duration-500 hover:scale-105 lg:h-44"
               />
             </div>
 
-            <div className="absolute bottom-2 left-8 z-20 w-60 -rotate-3 overflow-hidden rounded-2xl border-4 border-white shadow-lg transition-all duration-300 ease-out hover:z-30 hover:-translate-y-1.5 hover:rotate-0 hover:scale-[1.03] hover:border-khaki-soft hover:shadow-[0_14px_30px_rgba(191,142,99,0.35)] sm:w-64">
+            <div className="absolute bottom-2 left-6 z-20 w-52 -rotate-3 overflow-hidden rounded-2xl border-4 border-white shadow-lg transition-all duration-300 ease-out hover:z-30 hover:-translate-y-1.5 hover:rotate-0 hover:scale-[1.03] hover:border-khaki-soft hover:shadow-[0_14px_30px_rgba(191,142,99,0.35)] md:w-48 lg:left-8 lg:w-64">
               <LpkImage
                 src={collagePhotos[2].src}
                 fallback={collagePhotos[2].fallback}
                 alt="Praktik pemasangan CVT otomotif"
-                className="h-40 w-full object-cover transition-transform duration-500 hover:scale-105"
+                className="h-36 w-full object-cover transition-transform duration-500 hover:scale-105 lg:h-40"
               />
             </div>
           </div>
 
-          <div className="lg:col-span-7">
+          <div className="md:col-span-7">
             <h2 className="text-2xl font-extrabold text-ink sm:text-3xl">
               {profileCms.judul || 'Apa itu'}
               <span className="mt-0.5 block font-bold italic text-[#BF8E63]">
