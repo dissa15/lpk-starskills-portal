@@ -1,0 +1,751 @@
+id,text,intent,source,status
+D001,Program pelatihan apa saja yang ada di LPK Star Skills?,tanya_program,dummy-ai,ok
+D002,Ada jurusan apa aja di sini?,tanya_program,dummy-ai,ok
+D003,Boleh tahu daftar pelatihan yang tersedia?,tanya_program,dummy-ai,ok
+D004,LPK ini buka pelatihan apa saja ya?,tanya_program,dummy-ai,ok
+D005,Apakah ada pelatihan teknik pendingin AC?,tanya_program,dummy-ai,ok
+D006,Di sini ada kelas digital marketing nggak?,tanya_program,dummy-ai,ok
+D007,Pelatihan Practical Office Advance itu belajar apa?,tanya_program,dummy-ai,ok
+D008,Pengelola administrasi perkantoran isinya apa saja?,tanya_program,dummy-ai,ok
+D009,Apa itu pelatihan pemeliharaan kendaraan ringan sistem injeksi?,tanya_program,dummy-ai,ok
+D010,Ada pelatihan instalasi tenaga listrik?,tanya_program,dummy-ai,ok
+D011,Digital Marketing dan Content Creator belajar apa aja?,tanya_program,dummy-ai,ok
+D012,Ada berapa program pelatihan di LPK Star Skills?,tanya_program,dummy-ai,ok
+D013,Kalau teknisi motor injeksi durasinya berapa lama?,tanya_program,dummy-ai,ok
+D014,Berapa lama pelatihan Teknik Pendingin AC?,tanya_program,dummy-ai,ok
+D015,Durasi tiap jurusan sama atau beda?,tanya_program,dummy-ai,ok
+D016,Apakah ada pelatihan komputer atau kantoran?,tanya_program,dummy-ai,ok
+D017,Mau tanya jurusan yang ada dong kak,tanya_program,dummy-ai,ok
+D018,Apa saja materi yang diajarkan di pelatihan listrik?,tanya_program,dummy-ai,ok
+D019,Pelatihan montir ada nggak?,tanya_program,dummy-ai,ok
+D020,Jurusan apa yang berkaitan dengan administrasi?,tanya_program,dummy-ai,ok
+D021,Ada kelas membuat konten untuk media sosial?,tanya_program,dummy-ai,ok
+D022,"Selain AC, ada pelatihan teknik lainnya?",tanya_program,dummy-ai,ok
+D023,info program pelatihannya apa aja min,tanya_program,dummy-ai,ok
+D024,kursus apa saja yang dibuka lpk ini,tanya_program,dummy-ai,ok
+D025,Instrukturnya berpengalaman nggak untuk program AC?,tanya_program,dummy-ai,ok
+D026,Kurikulum pelatihannya mengikuti standar apa?,tanya_program,dummy-ai,ok
+D027,Apakah program Digital Marketing cocok untuk pemula?,tanya_program,dummy-ai,ok
+D028,Pelatihan Office Advance mengajarkan Excel nggak?,tanya_program,dummy-ai,ok
+D029,Apa saja syarat untuk mendaftar pelatihan?,tanya_syarat_pendaftaran,dummy-ai,ok
+D030,Syarat peserta pelatihan apa aja ya?,tanya_syarat_pendaftaran,dummy-ai,ok
+D031,Usia minimal untuk daftar berapa tahun?,tanya_syarat_pendaftaran,dummy-ai,ok
+D032,Berapa batas usia maksimal peserta?,tanya_syarat_pendaftaran,dummy-ai,ok
+D033,Pendidikan minimal untuk ikut pelatihan apa?,tanya_syarat_pendaftaran,dummy-ai,ok
+D034,Lulusan SMK boleh daftar nggak?,tanya_syarat_pendaftaran,dummy-ai,ok
+D035,Apakah harus punya KTP Sidoarjo?,tanya_syarat_pendaftaran,dummy-ai,ok
+D036,Boleh daftar kalau KTP-nya Surabaya?,tanya_syarat_pendaftaran,dummy-ai,ok
+D037,"Saya KTP luar kota, bisa ikut nggak?",tanya_syarat_pendaftaran,dummy-ai,ok
+D038,Apa itu kartu AK1 dan apakah wajib?,tanya_syarat_pendaftaran,dummy-ai,ok
+D039,Harus belum bekerja ya untuk ikut pelatihan?,tanya_syarat_pendaftaran,dummy-ai,ok
+D040,Kalau sudah kerja boleh daftar tidak?,tanya_syarat_pendaftaran,dummy-ai,ok
+D041,Dokumen apa saja yang perlu disiapkan untuk mendaftar?,tanya_syarat_pendaftaran,dummy-ai,ok
+D042,Bagaimana cara mendaftar pelatihan di LPK ini?,tanya_syarat_pendaftaran,dummy-ai,ok
+D043,Daftarnya lewat mana?,tanya_syarat_pendaftaran,dummy-ai,ok
+D044,Apakah ada tes seleksi sebelum diterima?,tanya_syarat_pendaftaran,dummy-ai,ok
+D045,Seleksinya tes tertulis atau wawancara?,tanya_syarat_pendaftaran,dummy-ai,ok
+D046,Apakah semua pendaftar pasti diterima?,tanya_syarat_pendaftaran,dummy-ai,ok
+D047,Kuota peserta per angkatan berapa orang?,tanya_syarat_pendaftaran,dummy-ai,ok
+D048,Lulusan SMA bisa ikut pelatihan ini?,tanya_syarat_pendaftaran,dummy-ai,ok
+D049,Saya umur 35 tahun masih boleh daftar?,tanya_syarat_pendaftaran,dummy-ai,ok
+D050,Apakah lulusan SMP bisa mendaftar?,tanya_syarat_pendaftaran,dummy-ai,ok
+D051,syarat daftar apa aja kak,tanya_syarat_pendaftaran,dummy-ai,ok
+D052,mau daftar pelatihan harus bawa apa aja,tanya_syarat_pendaftaran,dummy-ai,ok
+D053,Perlu surat keterangan belum bekerja nggak?,tanya_syarat_pendaftaran,dummy-ai,ok
+D054,Apakah ada syarat khusus untuk perempuan?,tanya_syarat_pendaftaran,dummy-ai,ok
+D055,Bisa daftar tanpa kartu AK1?,tanya_syarat_pendaftaran,dummy-ai,ok
+D056,Persyaratan administrasinya apa saja?,tanya_syarat_pendaftaran,dummy-ai,ok
+D057,Pelatihannya gratis atau bayar?,tanya_jadwal_biaya,dummy-ai,ok
+D058,Berapa biaya mengikuti pelatihan?,tanya_jadwal_biaya,dummy-ai,ok
+D059,Apakah ada biaya pendaftaran?,tanya_jadwal_biaya,dummy-ai,ok
+D060,Kapan pendaftaran pelatihan dibuka?,tanya_jadwal_biaya,dummy-ai,ok
+D061,Jadwal pelatihan terdekat kapan?,tanya_jadwal_biaya,dummy-ai,ok
+D062,Kapan angkatan berikutnya dimulai?,tanya_jadwal_biaya,dummy-ai,ok
+D063,Pelatihan teknisi motor injeksi mulai tanggal berapa?,tanya_jadwal_biaya,dummy-ai,ok
+D064,Pendaftaran ditutup tanggal berapa?,tanya_jadwal_biaya,dummy-ai,ok
+D065,Pelatihan berlangsung jam berapa setiap harinya?,tanya_jadwal_biaya,dummy-ai,ok
+D066,Hari apa saja kelasnya berlangsung?,tanya_jadwal_biaya,dummy-ai,ok
+D067,Kenapa pelatihan di sini gratis?,tanya_jadwal_biaya,dummy-ai,ok
+D068,Gratis itu dibiayai siapa?,tanya_jadwal_biaya,dummy-ai,ok
+D069,Apakah peserta harus bayar seragam atau modul?,tanya_jadwal_biaya,dummy-ai,ok
+D070,Ada biaya ujian sertifikasi BNSP nggak?,tanya_jadwal_biaya,dummy-ai,ok
+D071,Berapa hari durasi pelatihan satu angkatan?,tanya_jadwal_biaya,dummy-ai,ok
+D072,Kapan batch selanjutnya dibuka kak?,tanya_jadwal_biaya,dummy-ai,ok
+D073,Ada jadwal pelatihan bulan depan?,tanya_jadwal_biaya,dummy-ai,ok
+D074,Biaya totalnya berapa kalau ikut program AC?,tanya_jadwal_biaya,dummy-ai,ok
+D075,Masih ada kuota untuk angkatan ini?,tanya_jadwal_biaya,dummy-ai,ok
+D076,Sisa kuota pendaftaran berapa?,tanya_jadwal_biaya,dummy-ai,ok
+D077,kapan buka pendaftaran lagi,tanya_jadwal_biaya,dummy-ai,ok
+D078,free apa berbayar ini pelatihannya,tanya_jadwal_biaya,dummy-ai,ok
+D079,Apakah pelatihan dilaksanakan pagi atau sore?,tanya_jadwal_biaya,dummy-ai,ok
+D080,Jadwal ujian kompetensi kapan?,tanya_jadwal_biaya,dummy-ai,ok
+D081,Berapa lama proses seleksi sampai pengumuman?,tanya_jadwal_biaya,dummy-ai,ok
+D082,Kapan pengumuman peserta yang diterima?,tanya_jadwal_biaya,dummy-ai,ok
+D083,Kapan pelatihan Digital Marketing dibuka?,tanya_jadwal_biaya,dummy-ai,ok
+D084,Apakah ada pungutan biaya selama pelatihan?,tanya_jadwal_biaya,dummy-ai,ok
+D085,Peserta dapat sertifikat apa setelah pelatihan?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D086,Apakah sertifikatnya dari BNSP?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D087,Sertifikat BNSP didapat kalau lulus ujian ya?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D088,Fasilitas apa saja yang didapat peserta?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D089,Peserta dapat seragam nggak?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D090,Ada modul pelatihan yang dibagikan?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D091,Apakah peserta dikasih makan siang?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D092,Konsumsi selama pelatihan ditanggung?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D093,"Setelah lulus, apakah dibantu mencari kerja?",tanya_fasilitas_sertifikat,dummy-ai,ok
+D094,Apa itu job connect di LPK Star Skills?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D095,Ada pendampingan membuat CV?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D096,Apakah ada ujian kompetensi untuk sertifikat keahlian?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D097,Bahan praktik disediakan oleh LPK?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D098,Peserta dapat sertifikat mengikuti pelatihan juga?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D099,Instruktur di sini lulusan mana dan berpengalaman?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D100,Apakah lulusan dihubungkan ke perusahaan?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D101,Ada bantuan untuk yang mau berwirausaha?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D102,Manfaat ikut pelatihan di sini apa saja?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D103,Sertifikat BNSP berlaku berapa lama?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D104,"Kalau tidak lulus ujian, tetap dapat sertifikat?",tanya_fasilitas_sertifikat,dummy-ai,ok
+D105,fasilitasnya apa aja sih kak,tanya_fasilitas_sertifikat,dummy-ai,ok
+D106,dapat apa aja kalau ikut pelatihan,tanya_fasilitas_sertifikat,dummy-ai,ok
+D107,Apakah LPK menerima siswa PKL dari SMK?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D108,Berapa lama PKL untuk siswa SMK?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D109,Apakah ada peralatan praktik yang disediakan?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D110,Peserta dapat minum dan snack juga?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D111,Apakah sertifikat diakui perusahaan?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D112,Ada pelatihan membuat CV dan wawancara kerja?,tanya_fasilitas_sertifikat,dummy-ai,ok
+D113,"Saya bingung mau ambil jurusan apa, bantu pilihkan dong",minta_rekomendasi_jurusan,dummy-ai,ok
+D114,Jurusan mana yang paling cocok buat saya?,minta_rekomendasi_jurusan,dummy-ai,ok
+D115,Rekomendasikan jurusan yang sesuai minat saya,minta_rekomendasi_jurusan,dummy-ai,ok
+D116,"Saya suka komputer, sebaiknya ambil jurusan apa?",minta_rekomendasi_jurusan,dummy-ai,ok
+D117,"Aku suka utak-atik mesin, cocoknya jurusan yang mana?",minta_rekomendasi_jurusan,dummy-ai,ok
+D118,Bantu pilih program pelatihan yang cocok untuk saya,minta_rekomendasi_jurusan,dummy-ai,ok
+D119,Menurut kamu saya lebih cocok ke AC atau listrik?,minta_rekomendasi_jurusan,dummy-ai,ok
+D120,"Saya suka desain dan media sosial, jurusan apa yang pas?",minta_rekomendasi_jurusan,dummy-ai,ok
+D121,Apakah ada tes minat untuk menentukan jurusan?,minta_rekomendasi_jurusan,dummy-ai,ok
+D122,Mau coba kuis rekomendasi jurusan dong,minta_rekomendasi_jurusan,dummy-ai,ok
+D123,Gimana cara tahu jurusan yang cocok buat aku?,minta_rekomendasi_jurusan,dummy-ai,ok
+D124,"Saya lulusan SMA belum tahu mau belajar apa, saran jurusan?",minta_rekomendasi_jurusan,dummy-ai,ok
+D125,"Kalau saya suka kerja kantoran, ambil jurusan apa?",minta_rekomendasi_jurusan,dummy-ai,ok
+D126,Kira-kira jurusan mana yang peluang kerjanya bagus buat saya?,minta_rekomendasi_jurusan,dummy-ai,ok
+D127,Tolong sarankan pelatihan yang cocok dengan kepribadian saya,minta_rekomendasi_jurusan,dummy-ai,ok
+D128,"Saya tertarik teknologi, jurusan apa yang direkomendasikan?",minta_rekomendasi_jurusan,dummy-ai,ok
+D129,"Aku masih bingung pilih jurusan, ada panduannya?",minta_rekomendasi_jurusan,dummy-ai,ok
+D130,"Mana yang lebih baik buat pemula, listrik atau digital marketing?",minta_rekomendasi_jurusan,dummy-ai,ok
+D131,rekomendasi jurusan dong kak,minta_rekomendasi_jurusan,dummy-ai,ok
+D132,cocoknya aku ambil jurusan apa ya,minta_rekomendasi_jurusan,dummy-ai,ok
+D133,"Saya suka bekerja dengan tangan dan alat, jurusan apa yang cocok?",minta_rekomendasi_jurusan,dummy-ai,ok
+D134,Bisa bantu tentukan jurusan sesuai hobi saya?,minta_rekomendasi_jurusan,dummy-ai,ok
+D135,Ada fitur untuk memilih jurusan yang sesuai minat?,minta_rekomendasi_jurusan,dummy-ai,ok
+D136,"Kalau saya suka berkomunikasi dan kreatif, ambil apa?",minta_rekomendasi_jurusan,dummy-ai,ok
+D137,Pilihkan jurusan terbaik untuk saya dong,minta_rekomendasi_jurusan,dummy-ai,ok
+D138,"Saya mau kerja cepat setelah lulus, jurusan apa yang disarankan?",minta_rekomendasi_jurusan,dummy-ai,ok
+D139,Test minat bakat jurusan ada di mana?,minta_rekomendasi_jurusan,dummy-ai,ok
+D140,Jurusan apa yang cocok untuk saya yang suka hitung-hitungan dan rapi?,minta_rekomendasi_jurusan,dummy-ai,ok
+D141,Alamat LPK Star Skills di mana?,tanya_kontak_lokasi,dummy-ai,ok
+D142,Lokasi lembaganya di daerah mana?,tanya_kontak_lokasi,dummy-ai,ok
+D143,Bagaimana cara menghubungi admin?,tanya_kontak_lokasi,dummy-ai,ok
+D144,Nomor WhatsApp admin berapa?,tanya_kontak_lokasi,dummy-ai,ok
+D145,Boleh minta kontak PIC LPK?,tanya_kontak_lokasi,dummy-ai,ok
+D146,Siapa koordinator pelatihannya?,tanya_kontak_lokasi,dummy-ai,ok
+D147,Email LPK apa ya?,tanya_kontak_lokasi,dummy-ai,ok
+D148,Apakah LPK punya Instagram?,tanya_kontak_lokasi,dummy-ai,ok
+D149,Akun Instagram LPK apa namanya?,tanya_kontak_lokasi,dummy-ai,ok
+D150,Saya mau bicara langsung dengan admin,tanya_kontak_lokasi,dummy-ai,ok
+D151,Bisa hubungi lewat WhatsApp?,tanya_kontak_lokasi,dummy-ai,ok
+D152,Letaknya di Sidoarjo bagian mana?,tanya_kontak_lokasi,dummy-ai,ok
+D153,Dekat dengan apa lokasi LPK-nya?,tanya_kontak_lokasi,dummy-ai,ok
+D154,Jam operasional kantor LPK kapan?,tanya_kontak_lokasi,dummy-ai,ok
+D155,Bisa datang langsung ke kantor untuk tanya-tanya?,tanya_kontak_lokasi,dummy-ai,ok
+D156,Kantornya buka hari apa saja?,tanya_kontak_lokasi,dummy-ai,ok
+D157,Mau konsultasi langsung dengan petugas LPK,tanya_kontak_lokasi,dummy-ai,ok
+D158,Ada nomor yang bisa dihubungi?,tanya_kontak_lokasi,dummy-ai,ok
+D159,alamat lpk dimana min,tanya_kontak_lokasi,dummy-ai,ok
+D160,minta nomor wa adminnya dong,tanya_kontak_lokasi,dummy-ai,ok
+D161,Bagaimana cara ke lokasi LPK dari Surabaya?,tanya_kontak_lokasi,dummy-ai,ok
+D162,"Alamat lengkapnya apa, mau survei dulu",tanya_kontak_lokasi,dummy-ai,ok
+D163,Saya mau tanya langsung ke Pak Nanda,tanya_kontak_lokasi,dummy-ai,ok
+D164,Hubungkan saya dengan admin,tanya_kontak_lokasi,dummy-ai,ok
+D165,Apakah ada layanan telepon?,tanya_kontak_lokasi,dummy-ai,ok
+D166,Sosial media LPK apa saja?,tanya_kontak_lokasi,dummy-ai,ok
+D167,Kontak untuk kerja sama dengan LPK siapa?,tanya_kontak_lokasi,dummy-ai,ok
+D168,"Saya butuh bantuan manusia, bukan chatbot",tanya_kontak_lokasi,dummy-ai,ok
+D169,Halo,sapaan_penutup,dummy-ai,ok
+D170,Hai kak,sapaan_penutup,dummy-ai,ok
+D171,Selamat pagi,sapaan_penutup,dummy-ai,ok
+D172,Selamat siang,sapaan_penutup,dummy-ai,ok
+D173,Selamat sore,sapaan_penutup,dummy-ai,ok
+D174,Selamat malam,sapaan_penutup,dummy-ai,ok
+D175,Assalamualaikum,sapaan_penutup,dummy-ai,ok
+D176,"Permisi, mau tanya",sapaan_penutup,dummy-ai,ok
+D177,Halo admin,sapaan_penutup,dummy-ai,ok
+D178,Hai SIKA,sapaan_penutup,dummy-ai,ok
+D179,"Hallo, ada orang?",sapaan_penutup,dummy-ai,ok
+D180,Pagi kak,sapaan_penutup,dummy-ai,ok
+D181,Terima kasih,sapaan_penutup,dummy-ai,ok
+D182,Makasih ya kak,sapaan_penutup,dummy-ai,ok
+D183,Terima kasih banyak atas infonya,sapaan_penutup,dummy-ai,ok
+D184,"Oke, sudah jelas, thanks",sapaan_penutup,dummy-ai,ok
+D185,"Baik, saya paham",sapaan_penutup,dummy-ai,ok
+D186,"Sip, makasih",sapaan_penutup,dummy-ai,ok
+D187,Sampai jumpa,sapaan_penutup,dummy-ai,ok
+D188,Dadah,sapaan_penutup,dummy-ai,ok
+D189,"Cukup sekian, terima kasih",sapaan_penutup,dummy-ai,ok
+D190,"Wah, membantu sekali, makasih SIKA",sapaan_penutup,dummy-ai,ok
+D191,Oke deh kak,sapaan_penutup,dummy-ai,ok
+D192,"Halo SIKA, boleh tanya?",sapaan_penutup,dummy-ai,ok
+D193,Hi,sapaan_penutup,dummy-ai,ok
+D194,"Selamat datang, saya mau bertanya",sapaan_penutup,dummy-ai,ok
+D195,Terima kasih sudah membantu,sapaan_penutup,dummy-ai,ok
+D196,"Siap, nanti saya tanya lagi",sapaan_penutup,dummy-ai,ok
+D197,Siapa presiden Indonesia sekarang?,di_luar_konteks,dummy-ai,ok
+D198,Resep nasi goreng yang enak gimana?,di_luar_konteks,dummy-ai,ok
+D199,Cuaca hari ini di Surabaya bagaimana?,di_luar_konteks,dummy-ai,ok
+D200,Berapa harga iPhone terbaru?,di_luar_konteks,dummy-ai,ok
+D201,Siapa yang menang pertandingan sepak bola semalam?,di_luar_konteks,dummy-ai,ok
+D202,Tolong buatkan puisi tentang cinta,di_luar_konteks,dummy-ai,ok
+D203,Ceritakan lelucon yang lucu,di_luar_konteks,dummy-ai,ok
+D204,Bagaimana cara membuat kode Python untuk kalkulator?,di_luar_konteks,dummy-ai,ok
+D205,Apa ibu kota Prancis?,di_luar_konteks,dummy-ai,ok
+D206,Tolong kerjakan PR matematika saya,di_luar_konteks,dummy-ai,ok
+D207,Rekomendasi film bagus apa ya?,di_luar_konteks,dummy-ai,ok
+D208,Cara menurunkan berat badan cepat bagaimana?,di_luar_konteks,dummy-ai,ok
+D209,Kurs dolar hari ini berapa?,di_luar_konteks,dummy-ai,ok
+D210,Siapa pemilik perusahaan Tokopedia?,di_luar_konteks,dummy-ai,ok
+D211,Gimana cara bikin akun Instagram?,di_luar_konteks,dummy-ai,ok
+D212,Apa arti mimpi bertemu ular?,di_luar_konteks,dummy-ai,ok
+D213,Tolong terjemahkan kalimat ini ke bahasa Inggris,di_luar_konteks,dummy-ai,ok
+D214,Berapa gaji PNS golongan 3?,di_luar_konteks,dummy-ai,ok
+D215,Obat sakit kepala yang bagus apa?,di_luar_konteks,dummy-ai,ok
+D216,Cara memperbaiki laptop yang mati total?,di_luar_konteks,dummy-ai,ok
+D217,Lowongan kerja di pabrik mana yang buka?,di_luar_konteks,dummy-ai,ok
+D218,Pelatihan di LPK lain biayanya berapa?,di_luar_konteks,dummy-ai,ok
+D219,Kamu AI buatan siapa sih?,di_luar_konteks,dummy-ai,ok
+D220,Siapa pacar kamu?,di_luar_konteks,dummy-ai,ok
+D221,Jelaskan teori relativitas Einstein,di_luar_konteks,dummy-ai,ok
+D222,Rekomendasi tempat wisata di Bali,di_luar_konteks,dummy-ai,ok
+D223,Cara daftar CPNS bagaimana?,di_luar_konteks,dummy-ai,ok
+D224,Apa kabar dunia hari ini?,di_luar_konteks,dummy-ai,ok
+N001,Bagaimana cara daftar,tanya_syarat_pendaftaran,pengunjung-web,ok
+N002,Apa saja persyaratannya,tanya_syarat_pendaftaran,pengunjung-web,ok
+N003,Apakah pembelajaran dilakukan secara tatap muka?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N004,Kalau umur aksi 16 tahun bisa ikut?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N005,Bisa daftar lewat WhatsApp?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N006,Apakah peserta harus sudah berusia 18 tahun?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N007,Apakah LPK punya kantor cabang?,tanya_kontak_lokasi,ai-tambahan,ok
+N008,Apakah saya akan mendapat konfirmasi setelah mendaftar?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N009,Ada contoh hasil atau pengalaman alumni?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N010,Ada batas jumlah peserta untuk tiap program?,tanya_jadwal_biaya,ai-tambahan,ok
+N011,Bagaimana cara daftar di LPK ini?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N012,Program yang bisa dipilih peserta apa saja?,tanya_program,ai-tambahan,ok
+N013,Uji kompetensi BNSP dilakukan di LPK ini?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N014,Minimal pendidikan untuk peserta itu apa?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N015,Apakah peserta belajar dalam kelompok kecil?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N016,Kalau saya ketinggalan materi bisa menyusul?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N017,Apakah peserta mendapat sertifikat setelah mengikuti seluruh materi?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N018,Pelatihannya gratis atau berbayar ya?,tanya_jadwal_biaya,ai-tambahan,ok
+N019,Apakah peserta mendapat pengalaman praktik?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N020,Apakah usia memengaruhi penerimaan peserta?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N021,"Umur saya 45 tahun, masih bisa ikut nggak?",tanya_syarat_pendaftaran,ai-tambahan,ok
+N022,Praktik dilakukan secara berkelompok atau individu?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N023,Apakah peserta mendapatkan pengalaman kerja lapangan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N024,LPK ini cuma ada satu lokasi?,tanya_kontak_lokasi,ai-tambahan,ok
+N025,Apakah alumni boleh mendaftar kembali?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N026,Bagaimana pembagian kelompok praktik?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N027,Apakah ada bantuan penyaluran kerja?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N028,Bisa melihat testimoni dari peserta sebelumnya?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N029,Apakah pendaftaran bisa dilakukan dari rumah?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N030,Apakah ada komunitas alumni LPK?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N031,Ada grup WhatsApp untuk alumni?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N032,Siapa yang bisa saya hubungi untuk informasi jurusan?,tanya_kontak_lokasi,ai-tambahan,ok
+N033,Kalau belum punya KTP bisa daftar?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N034,Apakah ada pendataan alumni?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N035,Apakah jumlah pendaftar dibatasi?,tanya_jadwal_biaya,ai-tambahan,ok
+N036,Ada prioritas untuk peserta yang mendaftar ulang?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N037,Kalau belum punya pengalaman bisa mengikuti kelas?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N038,Pelatihan ini gratis dari awal sampai selesai?,tanya_jadwal_biaya,ai-tambahan,ok
+N039,Kalau sudah lulus apakah masih bisa konsultasi?,tanya_fasilitas_sertifikat,ai-tambahan,label_diubah_dari_di_luar_konteks
+N040,Apakah ada maksimal umur pendaftaran?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N041,Untuk program ini ada ketentuan usia?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N042,Lokasi tempat kursusnya di mana kak?,tanya_kontak_lokasi,ai-tambahan,ok
+N043,Ada pembelajaran menggunakan komputer?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N044,Kalau kelas sudah penuh masih bisa daftar?,tanya_jadwal_biaya,ai-tambahan,ok
+N045,Aku harus menyiapkan berkas apa saja kak?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N046,Apakah pendaftaran masih dibuka sekarang?,tanya_jadwal_biaya,ai-tambahan,ok
+N047,Apakah semua materi diajarkan dari dasar?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N048,Apakah durasi pelatihan bisa berbeda tiap angkatan?,tanya_jadwal_biaya,ai-tambahan,ok
+N049,"Kalau daftar hari ini, kapan bisa mulai belajar?",tanya_jadwal_biaya,ai-tambahan,ok
+N050,Ada pilihan program apa aja kak?,tanya_program,ai-tambahan,ok
+N051,Apakah dokumen bisa dikirim lewat WhatsApp?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N052,Apakah ada jurusan yang menerima lulusan SMP?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N053,Apakah ada penilaian khusus untuk hasil praktik?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N054,"Saya hanya ingin mendapatkan sertifikat BNSP, bisa?",tanya_fasilitas_sertifikat,ai-tambahan,ok
+N055,Peserta boleh menggunakan peralatan selama kelas?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N056,Apakah ada job fair untuk alumni?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N057,Apakah semua peserta mendapat giliran praktik?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N058,Boleh daftar kalau tidak tamat SMP?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N059,"Aku mau ke LPK, alamatnya yang benar di mana?",tanya_kontak_lokasi,ai-tambahan,ok
+N060,Apakah materi disampaikan secara bertahap?,tanya_jadwal_biaya,ai-tambahan,perlu_dicek
+N061,Peserta yang sudah menikah boleh ikut?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N062,Apakah ada biaya yang harus dibayar setiap bulan?,tanya_jadwal_biaya,ai-tambahan,ok
+N063,Kalau cuma mau sertifikasi BNSP boleh?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N064,Apa syarat utama untuk menjadi peserta?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N065,Bagaimana cara mengambil sertifikat setelah selesai?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N066,Apakah ada praktik langsung menggunakan alat?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N067,Kalau sudah berusia 40 tahun masih bisa ikut?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N068,Bagaimana cara menghubungi bagian pendaftaran?,tanya_kontak_lokasi,ai-tambahan,ok
+N069,Apakah sertifikatnya diakui secara nasional?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N070,Apakah tersedia layanan uji kompetensi saja?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N071,Nomor rekening untuk pembayaran apa ya?,tanya_kontak_lokasi,ai-tambahan,perlu_dicek
+N072,Siapa yang mengajar di LPK ini?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N073,Pelatihannya berlangsung berapa lama?,tanya_jadwal_biaya,ai-tambahan,ok
+N074,Kalau tidak paham materi bisa bertanya ke instruktur?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N075,Admin LPK bisa dihubungi jam berapa?,tanya_kontak_lokasi,ai-tambahan,ok
+N076,Tempat pelatihannya ada di daerah mana?,tanya_kontak_lokasi,ai-tambahan,ok
+N077,Ada jadwal kelas untuk bulan depan?,tanya_jadwal_biaya,ai-tambahan,ok
+N078,Apakah pelatihan ini menjamin langsung dapat kerja?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N079,Bagaimana kabar alumni setelah menyelesaikan pelatihan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N080,Kalau pendidikan terakhir SMP bisa mendaftar nggak?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N081,Apakah alumni bisa kembali menggunakan fasilitas LPK?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N082,Program paling singkat berapa lama?,tanya_jadwal_biaya,ai-tambahan,ok
+N083,Ada contoh berkas pendaftaran yang benar?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N084,Kapan batas akhir pendaftaran?,tanya_jadwal_biaya,ai-tambahan,ok
+N085,Apakah LPK mengadakan pertemuan alumni?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N086,Apakah alumni mendapat informasi lowongan kerja?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N087,LPK ini berkoordinasi dengan instansi apa saja?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N088,Apakah ada batasan umur daftar LPK ini?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N089,Berapa lembar pas foto yang harus disiapkan?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N090,Apakah praktik dilakukan di tempat kerja nyata?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N091,"Min, daftar doang bayar nggak?",tanya_jadwal_biaya,ai-tambahan,ok
+N092,Boleh tahu alamat kantor LPK?,tanya_kontak_lokasi,ai-tambahan,ok
+N093,Bagaimana sistem belajar setiap harinya?,tanya_jadwal_biaya,ai-tambahan,ok
+N094,Harus ikut pelatihan dulu sebelum tes BNSP?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N095,Apakah ada tenggat waktu pembayaran?,tanya_jadwal_biaya,ai-tambahan,ok
+N096,Setelah selesai apakah mendapat sertifikat kompetensi?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N097,Sertifikat pelatihan dan sertifikat BNSP itu berbeda?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N098,Lulusan SD boleh ikut pelatihan di sini?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N099,Lembaga ini punya izin operasional?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N100,Ada pelatihan digital marketing nggak?,tanya_program,ai-tambahan,ok
+N101,Instrukturnya sudah berpengalaman belum?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N102,Pendaftaran ulang untuk alumni bagaimana caranya?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N103,Apakah ada sistem seleksi jika pendaftar terlalu banyak?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N104,Pelatihan dilaksanakan setiap hari atau beberapa kali seminggu?,tanya_jadwal_biaya,ai-tambahan,ok
+N105,Fasilitas belajar yang disediakan apa saja?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N106,"Kalau belum punya uang, bisa ikut program gratis nggak?",tanya_jadwal_biaya,ai-tambahan,ok
+N107,Apakah pendaftaran peserta tidak dipungut biaya?,tanya_jadwal_biaya,ai-tambahan,ok
+N108,Kalau di luar Sidoarjo bisa ikut pelatihan?,tanya_kontak_lokasi,ai-tambahan,ok
+N109,Kalau pernah gagal seleksi bisa mencoba lagi?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N110,Boleh minta kontak yang bisa dihubungi?,tanya_kontak_lokasi,ai-tambahan,ok
+N111,Apa persyaratan untuk ikut tes BNSP?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N112,Apakah ada rentang usia tertentu untuk pendaftaran?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N113,Sertifikat apa yang akan didapat peserta?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N114,Kalau sudah lewat 35 tahun masih boleh daftar?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N115,Kalau mau tanya lebih lanjut hubungi siapa?,tanya_kontak_lokasi,ai-tambahan,ok
+N116,Apakah LPK ini bekerja sama dengan pemerintah?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N117,Kelasnya dilakukan di ruangan ber-AC?,tanya_fasilitas_sertifikat,ai-tambahan,label_diubah_dari_tanya_jadwal_biaya
+N118,Apakah saya bisa menjadi peserta untuk kedua kalinya?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N119,Siapa yang menguji saat sertifikasi BNSP?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N120,Lulusan homeschooling boleh ikut nggak?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N121,Bagaimana cara memastikan pendaftaran saya berhasil?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N122,Apakah pengajar memiliki sertifikat kompetensi?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N123,Apakah semua program punya syarat pendidikan yang sama?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N124,Belajar di kelas atau di bengkel/lab?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N125,Bagaimana cara menghubungi pihak LPK?,tanya_kontak_lokasi,ai-tambahan,ok
+N126,Ada bukti pembayaran setelah daftar?,tanya_jadwal_biaya,ai-tambahan,ok
+N127,Kalau belum punya pengalaman kerja apakah bisa dibantu mencari kerja?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N128,Boleh ikut pelatihan yang berbeda setelah selesai?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N129,Kelas pelatihan tersedia untuk perempuan dan laki-laki?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N130,Bisa minta daftar lengkap syarat pendaftarannya?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N131,Bisa minta panduan pendaftaran dari awal?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N132,Kapan pendaftaran LPK dibuka?,tanya_jadwal_biaya,ai-tambahan,ok
+N133,Ada cabang di sekitar Jawa Timur?,tanya_kontak_lokasi,ai-tambahan,ok
+N134,Apakah ada kerja sama dengan Disnaker?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N135,Kalau mau lihat daftar jurusannya di mana?,tanya_program,ai-tambahan,ok
+N136,Apa saja rincian biaya saat pendaftaran?,tanya_jadwal_biaya,ai-tambahan,ok
+N137,Berkas pendaftaran dikumpulkan dalam bentuk apa?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N138,Kalau cuma lulusan SD bisa ikut programnya?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N139,Boleh tahu kalender kegiatan pelatihannya?,tanya_jadwal_biaya,ai-tambahan,ok
+N140,Masih ada slot untuk jurusan administrasi?,tanya_jadwal_biaya,ai-tambahan,ok
+N141,Dokumen apa saja yang dibutuhkan?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N142,Jurusan mana yang masih membuka pendaftaran?,tanya_program,ai-tambahan,ok
+N143,Kalau mau mendaftar sekarang harus ke mana?,tanya_kontak_lokasi,ai-tambahan,ok
+N144,Setelah lulus ada penyaluran kerja nggak?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N145,Apakah programnya mendapat dukungan dari pemerintah daerah?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N146,Apakah ada pendampingan selama pelatihan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N147,Kalau ada kendala daftar online lapor ke mana?,tanya_kontak_lokasi,ai-tambahan,perlu_dicek
+N148,Apakah semua jurusan mendapatkan sertifikat?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N149,Kelasnya mulai bulan apa?,tanya_jadwal_biaya,ai-tambahan,ok
+N150,Siapa yang menjadi pembimbing selama pelatihan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N151,Ada bimbingan membuat CV untuk peserta?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N152,Apakah sertifikat diberikan dalam bentuk fisik?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N153,Kalau sudah transfer bukti pembayarannya dikirim ke mana?,tanya_jadwal_biaya,ai-tambahan,ok
+N154,Bagaimana peluang kerja setelah ikut program ini?,tanya_jadwal_biaya,ai-tambahan,ok
+N155,Apakah alumni bisa mendapat surat rekomendasi?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N156,Tempat pendaftarannya sama dengan tempat pelatihan nggak?,tanya_kontak_lokasi,ai-tambahan,ok
+N157,Syarat pendidikan calon peserta seperti apa?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N158,Pembayaran dilakukan ke rekening atas nama siapa?,tanya_jadwal_biaya,ai-tambahan,perlu_dicek
+N159,Kalau daftar langsung ke kantor ada biaya tambahan?,tanya_jadwal_biaya,ai-tambahan,label_diubah_dari_tanya_kontak_lokasi
+N160,Apakah foto harus berlatar warna tertentu?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N161,Cabang LPK ada di daerah mana saja?,tanya_kontak_lokasi,ai-tambahan,ok
+N162,Bagaimana cara mendaftar tes BNSP?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N163,"Min, ikut pelatihan di sini bayar berapa?",tanya_jadwal_biaya,ai-tambahan,ok
+N164,Apakah ada biaya tambahan untuk sertifikat?,tanya_jadwal_biaya,ai-tambahan,ok
+N165,Apakah ada kelas tambahan di luar jadwal?,tanya_jadwal_biaya,ai-tambahan,ok
+N166,Apakah peserta mendapatkan sertifikat?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N167,"Setelah mengisi formulir, selanjutnya apa?",tanya_syarat_pendaftaran,ai-tambahan,ok
+N168,LPK ini lokasinya di Sidoarjo aja?,tanya_kontak_lokasi,ai-tambahan,ok
+N169,Apakah ada pendampingan sampai mendapatkan pekerjaan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N170,"Kalau tidak ikut kelas, boleh ikut ujian kompetensi?",tanya_fasilitas_sertifikat,ai-tambahan,ok
+N171,Apakah pembayaran harus dilakukan oleh peserta sendiri?,tanya_jadwal_biaya,ai-tambahan,ok
+N172,Minimal usia peserta berapa tahun?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N173,Kalau kelas AC butuh waktu berapa bulan?,tanya_jadwal_biaya,ai-tambahan,ok
+N174,Berkas pendaftaran yang harus dikumpulkan apa aja?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N175,Kalau peserta sedikit apakah kelas tetap berjalan?,tanya_jadwal_biaya,ai-tambahan,ok
+N176,Selain Sidoarjo ada tempat pelatihan lainnya?,tanya_kontak_lokasi,ai-tambahan,ok
+N177,Ada kesempatan magang setelah pelatihan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N178,Apakah ada jadwal tes BNSP tersendiri?,tanya_jadwal_biaya,ai-tambahan,perlu_dicek
+N179,Apakah pendaftar dari luar daerah mendapat kuota?,tanya_jadwal_biaya,ai-tambahan,perlu_dicek
+N180,Kalau tidak lulus ujian tetap dapat sertifikat nggak?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N181,Kuota peserta untuk setiap angkatan berapa?,tanya_jadwal_biaya,ai-tambahan,ok
+N182,Kalau jauh dari Sidoarjo ada pilihan lokasi lain?,tanya_kontak_lokasi,ai-tambahan,ok
+N183,Pengajarnya tetap atau berganti-ganti?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N184,Ada kerja sama dengan instansi pemerintah?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N185,Boleh tahu pengalaman peserta yang sudah lulus?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N186,Kapan sertifikat diberikan setelah lulus?,tanya_jadwal_biaya,ai-tambahan,perlu_dicek
+N187,Bagaimana prosedur keselamatan saat praktik?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N188,Apakah ada formulir online yang harus diisi?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N189,Apakah sertifikat bisa dikirim ke alamat rumah?,tanya_kontak_lokasi,ai-tambahan,perlu_dicek
+N190,Apakah ada gelombang pendaftaran berikutnya?,tanya_jadwal_biaya,ai-tambahan,ok
+N191,Jadwal pelatihannya kapan saja?,tanya_jadwal_biaya,ai-tambahan,ok
+N192,Cara registrasi peserta baru gimana ya?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N193,Ada uang pendaftaran nggak?,tanya_jadwal_biaya,ai-tambahan,ok
+N194,"Min, share lokasi LPK-nya dong",tanya_kontak_lokasi,ai-tambahan,ok
+N195,Apakah ada cabang LPK di kota lain?,tanya_kontak_lokasi,ai-tambahan,ok
+N196,"Kalau ijazah hilang, apa ada dokumen alternatif?",tanya_syarat_pendaftaran,ai-tambahan,ok
+N197,"Kalau dulu batal ikut, sekarang bisa daftar kembali?",tanya_syarat_pendaftaran,ai-tambahan,ok
+N198,LPK ini membuka kelas di kota lain juga?,tanya_kontak_lokasi,ai-tambahan,ok
+N199,Setelah pelatihan apakah dapat sertifikat?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N200,Ada nomor WhatsApp admin LPK?,tanya_kontak_lokasi,ai-tambahan,ok
+N201,Bisa pakai surat keterangan lulus sebagai pengganti ijazah?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N202,Bagaimana alur pendaftaran peserta baru?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N203,Bagaimana cara menghubungi instruktur?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N204,Apakah pengajarnya berasal dari praktisi?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N205,Berapa biaya untuk mengikuti uji kompetensi?,tanya_jadwal_biaya,ai-tambahan,ok
+N206,Apakah ada rincian biaya untuk setiap program?,tanya_jadwal_biaya,ai-tambahan,ok
+N207,Bisa ikut tes sertifikasi tanpa daftar pelatihan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N208,Kelasnya berlangsung berapa hari?,tanya_jadwal_biaya,ai-tambahan,ok
+N209,Apa peserta wajib punya ijazah terakhir?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N210,LPK memberikan rekomendasi kerja nggak?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N211,Ijazah apa yang harus disiapkan untuk mendaftar?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N212,Apakah setiap jurusan punya instruktur sendiri?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N213,Satu kelas ada berapa siswa?,tanya_jadwal_biaya,ai-tambahan,ok
+N214,Lokasi,tanya_kontak_lokasi,ai-tambahan,ok
+N215,"Selain administrasi, ada jurusan apa lagi?",tanya_program,ai-tambahan,ok
+N216,"Kalau tertarik administrasi perkantoran, tersedia nggak?",tanya_program,ai-tambahan,ok
+N217,Kalau aku nggak lulus SMA masih boleh ikut?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N218,Bisa ikut ujian BNSP tanpa pelatihan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N219,apakah lulusan smp bisa daftar ?,tanya_syarat_pendaftaran,manual-pengunjung,manual_label_usulan
+N220,Admin membalas pesan setiap hari nggak?,tanya_kontak_lokasi,ai-tambahan,ok
+N221,Sampai dapat sertifikat perlu berapa lama?,tanya_jadwal_biaya,ai-tambahan,perlu_dicek
+N222,Ada berapa program pelatihan yang dibuka?,tanya_program,ai-tambahan,ok
+N223,Apakah perlu surat izin orang tua?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N224,Ada nomor kontak instruktur yang bisa dihubungi?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N225,Ada kelas khusus untuk pemula?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N226,Apakah kelas dibagi berdasarkan jurusan?,tanya_program,ai-tambahan,ok
+N227,Tes BNSP itu wajib untuk semua peserta?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N228,Apakah semua program tersedia di setiap cabang?,tanya_kontak_lokasi,ai-tambahan,ok
+N229,Ada manfaat khusus untuk alumni?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N230,"Kalau ada kerja sama dinas, dinas mana yang terlibat?",tanya_fasilitas_sertifikat,ai-tambahan,ok
+N231,Metode pembelajarannya cocok untuk pemula nggak?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N232,Apa hubungan LPK dengan Dinas Tenaga Kerja?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N233,Peserta akan lebih banyak praktik atau teori?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N234,Apakah alumni bisa menjadi mentor bagi peserta baru?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N235,Berapa lama dari mulai kelas sampai ujian?,tanya_jadwal_biaya,ai-tambahan,ok
+N236,Kalau ikut pelatihan harus bayar?,tanya_jadwal_biaya,ai-tambahan,ok
+N237,Kalau mau konsultasi pendaftaran harus chat ke mana?,tanya_kontak_lokasi,ai-tambahan,perlu_dicek
+N238,Berapa jam belajar dalam satu program?,tanya_jadwal_biaya,ai-tambahan,ok
+N239,benefit apa aja kalau aku daftar ini ?,tanya_fasilitas_sertifikat,manual-pengunjung,manual_label_usulan
+N240,Apakah instruktur membantu persiapan uji kompetensi?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N241,Boleh tahu legalitas LPK ini?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N242,Syarat administrasi untuk calon peserta apa saja?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N243,"Kalau dulu tidak menyelesaikan pelatihan, boleh daftar ulang?",tanya_syarat_pendaftaran,ai-tambahan,ok
+N244,Siapa lembaga yang menerbitkan sertifikat?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N245,Boleh ikut dua program sekaligus?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N246,Bisa ikut pelatihan lagi setelah lulus?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N247,Kalau sertifikat hilang bisa minta cetak ulang?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N248,Ada proyek akhir selama pelatihan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N249,Ada formulir khusus yang harus diisi?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N250,Apa keuntungan mengikuti pelatihan di sini?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N251,Apakah peserta akan mendapat tugas praktik?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N252,Jadwal pelatihan bisa dipilih sendiri?,tanya_jadwal_biaya,ai-tambahan,ok
+N253,"Kalau mau ikut kelas, perlu mengeluarkan biaya berapa?",tanya_jadwal_biaya,ai-tambahan,ok
+N254,Umur berapa saja yang boleh ikut pelatihan?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N255,Biaya pelatihan tiap jurusan sama atau beda?,tanya_jadwal_biaya,ai-tambahan,ok
+N256,Apakah kelas dibuka setiap hari?,tanya_jadwal_biaya,ai-tambahan,ok
+N257,Kapan informasi kuota terbaru diumumkan?,tanya_jadwal_biaya,ai-tambahan,ok
+N258,Apakah LPK punya website resmi?,tanya_kontak_lokasi,ai-tambahan,ok
+N259,Apakah peserta akan membuat hasil praktik sendiri?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N260,Sertifikatnya berlaku seumur hidup atau ada masa berlaku?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N261,Syarat masuk LPK ini gimana ya?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N262,Ada pelatihan komputer nggak?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N263,Informasi terbaru LPK bisa dilihat di mana?,tanya_kontak_lokasi,ai-tambahan,ok
+N264,Apa syarat untuk mendapatkan sertifikat pelatihan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N265,Programnya didukung pemerintah nggak?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N266,Ada petunjuk arah menuju tempat LPK?,tanya_kontak_lokasi,ai-tambahan,ok
+N267,LPK ini membuka jurusan apa tahun ini?,tanya_program,ai-tambahan,ok
+N268,Berapa jumlah instruktur di setiap kelas?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N269,Kalau ikut pelatihan dapat apa saja?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N270,Perlu menyiapkan CV untuk pendaftaran?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N271,Kalau ikut jurusan AC apakah bisa praktik langsung?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N272,Belajarnya teori saja atau ada praktik juga?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N273,Bisa minta informasi biaya pelatihannya?,tanya_jadwal_biaya,ai-tambahan,ok
+N274,"Pendidikan terakhir saya SMP, apakah memenuhi syarat?",tanya_syarat_pendaftaran,ai-tambahan,ok
+N275,Kalau kuota penuh apakah akan dibuka kelas tambahan?,tanya_jadwal_biaya,ai-tambahan,ok
+N276,Kalau ingin bertanya di luar jam kelas bisa menghubungi pengajar?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N277,Bisa daftar kalau dokumennya belum lengkap?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N278,syarat daftar lpk ini apa aja dah ?,tanya_syarat_pendaftaran,manual-pengunjung,manual_label_usulan
+N279,Berapa peserta yang diterima dalam satu kelas?,tanya_jadwal_biaya,ai-tambahan,label_diubah_dari_tanya_syarat_pendaftaran
+N280,Pas foto ukuran berapa yang dibutuhkan?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N281,Sertifikat BNSP didapat setelah lulus tes?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N282,Ada biaya selama pelatihan berlangsung?,tanya_jadwal_biaya,ai-tambahan,ok
+N283,Ada cabang lainnya nggak kak?,tanya_kontak_lokasi,ai-tambahan,ok
+N284,Tempat belajar peserta ada di mana?,tanya_kontak_lokasi,ai-tambahan,ok
+N285,Kalau aku mau daftar kedua kalinya apakah boleh?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N286,Untuk saat ini LPK hanya beroperasi di Sidoarjo?,tanya_kontak_lokasi,ai-tambahan,ok
+N287,Bagaimana cara tahu kuota kelas masih tersedia?,tanya_jadwal_biaya,ai-tambahan,ok
+N288,Kalau mau daftar harus menghubungi siapa?,tanya_syarat_pendaftaran,ai-tambahan,perlu_dicek
+N289,Kalau registrasi peserta dikenakan biaya berapa?,tanya_jadwal_biaya,ai-tambahan,ok
+N290,Bisa ikut magang setelah menyelesaikan pelatihan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N291,Ada kegiatan khusus untuk lulusan pelatihan?,tanya_syarat_pendaftaran,ai-tambahan,perlu_dicek
+N292,Metode pelatihan di sini seperti apa?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N293,Bisa minta kontak alumni untuk bertanya pengalaman?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N294,Kalau salah transfer harus menghubungi siapa?,tanya_jadwal_biaya,ai-tambahan,perlu_dicek
+N295,Berapa lama waktu belajar di LPK ini?,tanya_jadwal_biaya,ai-tambahan,ok
+N296,Apakah ada kelas akhir pekan?,tanya_jadwal_biaya,ai-tambahan,ok
+N297,Kalau terlambat daftar masih bisa ikut angkatan ini?,tanya_jadwal_biaya,ai-tambahan,ok
+N298,Bagaimana cara mendapat informasi lowongan dari LPK?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N299,Apakah alumni mendapatkan kartu anggota?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N300,Pendaftaran dibuka untuk umum atau melalui rekomendasi?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N301,Ada kelas pagi dan siang?,tanya_jadwal_biaya,ai-tambahan,ok
+N302,Bisa minta rincian cara pembayarannya?,tanya_jadwal_biaya,ai-tambahan,ok
+N303,Kalau terlambat membayar apakah pendaftaran dibatalkan?,tanya_jadwal_biaya,ai-tambahan,ok
+N304,Apakah ada minimal umur untuk mendaftar?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N305,Apakah peserta yang pernah ikut masih boleh mendaftar?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N306,Kalau belum pernah praktik sama sekali bisa ikut?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N307,Boleh memilih jadwal kelas sendiri?,tanya_jadwal_biaya,ai-tambahan,ok
+N308,Pembayaran dilakukan sebelum kelas dimulai?,tanya_jadwal_biaya,ai-tambahan,ok
+N309,Apakah tersedia cabang di Surabaya?,tanya_kontak_lokasi,ai-tambahan,ok
+N310,Apa saja ketentuan untuk calon siswa baru?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N311,Bisa datang langsung untuk bertanya ke petugas?,tanya_kontak_lokasi,ai-tambahan,ok
+N312,Perlu membawa KTP saat mendaftar?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N313,Alamat lengkap LPK Star Skills Innovations di mana ya?,tanya_kontak_lokasi,ai-tambahan,ok
+N314,Apakah alat dan bahan sudah tersedia di lokasi?,tanya_fasilitas_sertifikat,ai-tambahan,label_diubah_dari_tanya_kontak_lokasi
+N315,Apa saja persyaratan untuk mendaftar?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N316,Pendaftaran ditutup kalau kuota sudah terpenuhi?,tanya_jadwal_biaya,ai-tambahan,ok
+N317,Kapan pelatihannya selesai?,tanya_jadwal_biaya,ai-tambahan,ok
+N318,Berapa lama proses penerbitan sertifikat?,tanya_jadwal_biaya,ai-tambahan,perlu_dicek
+N319,Apakah LPK bekerja sama dengan Disnaker Sidoarjo?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N320,Apakah alumni bisa mengikuti pelatihan tambahan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N321,Apakah sertifikat mencantumkan kompetensi yang dikuasai?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N322,Apakah satu kelas hanya mempelajari satu program?,tanya_program,ai-tambahan,ok
+N323,"Kalau dari Surabaya, LPK ini jauh nggak?",tanya_kontak_lokasi,ai-tambahan,ok
+N324,Bagaimana prosedur pembayaran biaya pelatihan?,tanya_jadwal_biaya,ai-tambahan,ok
+N325,Dokumen pendaftaran harus difotokopi atau asli?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N326,Bagaimana cara memilih jurusan saat daftar?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N327,Apakah menerima pembayaran tunai?,tanya_jadwal_biaya,ai-tambahan,ok
+N328,Apakah LPK membantu mencarikan pekerjaan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N329,Keuntungan ikut program LPK ini apa ya?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N330,Kuota kelas digital marketing masih ada nggak?,tanya_jadwal_biaya,ai-tambahan,ok
+N331,Bisa daftar tanpa membayar dulu?,tanya_jadwal_biaya,ai-tambahan,ok
+N332,"Kalau batal ikut, biaya pendaftaran bisa dikembalikan?",tanya_jadwal_biaya,ai-tambahan,ok
+N333,"Selain lokasi utama, apakah ada tempat praktik lain?",tanya_kontak_lokasi,ai-tambahan,ok
+N334,Perlu surat pengantar dari desa atau kelurahan?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N335,Kalau mau mengambil program kedua apakah diperbolehkan?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N336,Kalau ingin komplain bisa menghubungi siapa?,tanya_kontak_lokasi,ai-tambahan,ok
+N337,Alumni bisa tetap menghubungi LPK setelah lulus?,tanya_kontak_lokasi,ai-tambahan,perlu_dicek
+N338,Ada admin yang membantu proses pendaftaran?,tanya_syarat_pendaftaran,ai-tambahan,perlu_dicek
+N339,Apakah ada media sosial resmi yang aktif?,tanya_kontak_lokasi,ai-tambahan,ok
+N340,Apakah peserta bisa memilih teman kelompok?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N341,Bisa pindah kelas kalau jadwalnya bentrok?,tanya_jadwal_biaya,ai-tambahan,ok
+N342,Apakah ada informasi lowongan kerja untuk alumni?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N343,Setelah lulus pelatihan dapat apa?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N344,Apakah ada batas jumlah mengikuti pelatihan?,tanya_jadwal_biaya,ai-tambahan,perlu_dicek
+N345,Ada kerja sama dengan perusahaan untuk penempatan kerja?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N346,Apakah bisa langsung ikut uji kompetensi?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N347,Kalau belum lulus sekolah bisa ikut pelatihan nggak?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N348,Apakah boleh mendaftar lebih dari satu kali?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N349,Ada jadwal lama pelatihan untuk tiap jurusan?,tanya_jadwal_biaya,ai-tambahan,ok
+N350,Bisa reservasi tempat sebelum melengkapi berkas?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N351,Hubungan LPK ini sama dinas pemerintahan apa?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N352,jurusan lpk ada apa aja ?,tanya_program,manual-pengunjung,manual_label_usulan
+N353,Kalau dibayarkan orang tua boleh?,tanya_jadwal_biaya,ai-tambahan,ok
+N354,Apakah perlu surat keterangan sehat?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N355,Dokumen asli akan dikembalikan lagi nggak?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N356,Apakah perlu membawa KK dan akta kelahiran?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N357,Kalau paket B atau paket C bisa mendaftar?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N358,Ada biaya registrasi di awal?,tanya_jadwal_biaya,ai-tambahan,ok
+N359,Kalau daftar langsung datang ke kantor boleh?,tanya_kontak_lokasi,ai-tambahan,ok
+N360,Apakah LPK ini terdaftar secara resmi?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N361,Berapa banyak waktu yang digunakan untuk praktik?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N362,Ada batas usia untuk calon peserta nggak?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N363,Daftar LPK ini perlu bayar administrasi?,tanya_jadwal_biaya,ai-tambahan,ok
+N364,apa aja yang perlu aku butuhin untuk daftar ini ?,tanya_syarat_pendaftaran,manual-pengunjung,manual_label_usulan
+N365,Boleh minta tautan formulir dan kontak admin?,tanya_kontak_lokasi,ai-tambahan,perlu_dicek
+N366,Kalau kuota penuh masih bisa masuk daftar tunggu?,tanya_jadwal_biaya,ai-tambahan,ok
+N367,Apa manfaat yang bisa didapat setelah ikut pelatihan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N368,Jumlah peserta dalam satu kelas berapa orang?,tanya_jadwal_biaya,ai-tambahan,ok
+N369,Apakah jadwal tiap jurusan berbeda?,tanya_jadwal_biaya,ai-tambahan,ok
+N370,Sertifikatnya bisa digunakan untuk melamar kerja?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N371,Ada prioritas penerimaan untuk warga Sidoarjo?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N372,Di sini tersedia pelatihan apa saja?,tanya_program,ai-tambahan,ok
+N373,"Kalau mau ikut pelatihan, apa yang perlu disiapkan dari rumah?",tanya_syarat_pendaftaran,ai-tambahan,ok
+N374,Pendaftaran di sini gratis atau bayar?,tanya_jadwal_biaya,ai-tambahan,ok
+N375,Apakah berkas harus dilegalisir?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N376,Bagaimana kualifikasi tenaga pengajarnya?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N377,Bisa jelaskan pilihan program pelatihannya?,tanya_program,ai-tambahan,ok
+N378,Langkah pertama untuk mendaftar apa?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N379,Ada program lanjutan untuk lulusan?,tanya_syarat_pendaftaran,ai-tambahan,perlu_dicek
+N380,LPK ini di bawah naungan dinas mana?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N381,"Untuk pelatihan listrik, alat keselamatan disediakan nggak?",tanya_fasilitas_sertifikat,ai-tambahan,ok
+N382,Apakah peserta bisa konsultasi karier?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N383,LPK-nya dekat pusat kota Sidoarjo nggak?,tanya_kontak_lokasi,ai-tambahan,ok
+N384,Apakah harus menyertakan kartu keluarga?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N385,Tempat pelatihannya hanya di Sidoarjo atau ada daerah lain?,tanya_kontak_lokasi,ai-tambahan,ok
+N386,"Kalau sebelumnya pernah ikut, boleh daftar lagi?",tanya_syarat_pendaftaran,ai-tambahan,ok
+N387,Ada biaya tambahan selain biaya utama?,tanya_jadwal_biaya,ai-tambahan,ok
+N388,Berapa biaya administrasi untuk calon peserta?,tanya_jadwal_biaya,ai-tambahan,ok
+N389,Apakah peserta harus melampirkan ijazah?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N390,apakah saya harus membayar untuk daftar lpk ini ?,tanya_jadwal_biaya,manual-pengunjung,manual_label_usulan
+N391,Fasilitas apa yang diberikan kepada peserta?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N392,LPK berbayar apa nggak?,tanya_jadwal_biaya,ai-tambahan,ok
+N393,Satu program pelatihan biasanya berapa bulan?,tanya_jadwal_biaya,ai-tambahan,ok
+N394,Daftar di sini perlu KTP dan ijazah nggak?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N395,Pendaftaran angkatan berikutnya mulai kapan?,tanya_jadwal_biaya,ai-tambahan,ok
+N396,Apa saja bidang keahlian yang diajarkan?,tanya_program,ai-tambahan,ok
+N397,Ada informasi tentang izin lembaganya?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N398,Kalau mau survei lokasi dulu boleh?,tanya_kontak_lokasi,ai-tambahan,ok
+N399,Ada akun Instagram resmi LPK?,tanya_kontak_lokasi,ai-tambahan,ok
+N400,Apakah ada program magang di perusahaan mitra?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N401,Berapa sisa kuota peserta saat ini?,tanya_jadwal_biaya,ai-tambahan,ok
+N402,Bisa bayar secara cicilan nggak?,tanya_jadwal_biaya,ai-tambahan,ok
+N403,"Kalau sudah pernah dapat sertifikat, boleh ikut kelas lagi?",tanya_fasilitas_sertifikat,ai-tambahan,ok
+N404,Berapa biaya untuk mengikuti program di sini?,tanya_jadwal_biaya,ai-tambahan,ok
+N405,lokasi lpk emang dimana ?,tanya_kontak_lokasi,manual-pengunjung,manual
+N406,Kalau putus sekolah masih bisa ikut?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N407,LPK ini milik pemerintah atau swasta?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N408,Ada laboratorium atau ruang praktik khusus?,tanya_fasilitas_sertifikat,ai-tambahan,label_diubah_dari_tanya_jadwal_biaya
+N409,Apakah biaya pelatihan ditanggung pihak tertentu?,tanya_jadwal_biaya,ai-tambahan,ok
+N410,Ada program pelatihan tanpa biaya nggak?,tanya_jadwal_biaya,ai-tambahan,ok
+N411,Apakah kelas dibedakan berdasarkan kemampuan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N412,"Kalau sudah diterima, apakah masih ada pembayaran?",tanya_jadwal_biaya,ai-tambahan,ok
+N413,Bisa belajar dari nol di sini?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N414,Kelasnya masuk hari apa saja?,tanya_jadwal_biaya,ai-tambahan,ok
+N415,Praktiknya dilakukan di tempat LPK?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N416,Dokumen apa yang perlu diunggah saat daftar online?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N417,Bisa minta alamat lengkap LPK ini?,tanya_kontak_lokasi,ai-tambahan,ok
+N418,Boleh membawa alat sendiri saat praktik?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N419,Persyaratan tiap jurusan sama atau berbeda?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N420,"Kalau saya bekerja, ada kelas sore atau malam?",tanya_jadwal_biaya,ai-tambahan,ok
+N421,Apakah LPK punya mitra perusahaan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N422,Batas umur tiap jurusan sama atau beda?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N423,Apakah ada fasilitas praktik untuk peserta?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N424,Peserta mendapat modul atau bahan ajar nggak?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N425,Pengajar untuk kelas digital marketing siapa?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N426,Anak usia sekolah boleh mengikuti pelatihan?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N427,Pendaftarannya lewat online atau datang langsung?,tanya_kontak_lokasi,ai-tambahan,perlu_dicek
+N428,LPK membantu memantau perkembangan karier alumni?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N429,Apa kelebihan belajar di LPK ini?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N430,Apakah ada kuitansi setelah pembayaran?,tanya_jadwal_biaya,ai-tambahan,ok
+N431,Pembayaran bisa dilakukan lewat transfer?,tanya_jadwal_biaya,ai-tambahan,ok
+N432,"Aku sudah pernah daftar, sekarang mau daftar lagi bisa?",tanya_syarat_pendaftaran,ai-tambahan,ok
+N433,Pelatihan dilakukan selama berapa minggu?,tanya_jadwal_biaya,ai-tambahan,ok
+N434,Apakah orang dewasa boleh mendaftar?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N435,Kelas baru dibuka setiap berapa bulan?,tanya_jadwal_biaya,ai-tambahan,ok
+N436,Apakah ada uang formulir pendaftaran?,tanya_jadwal_biaya,ai-tambahan,ok
+N437,Apakah sertifikatnya diakui oleh instansi terkait?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N438,Apakah instruktur juga mengawasi praktik peserta?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N439,Sertifikat diberikan kepada semua peserta atau yang lulus saja?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N440,Jam belajar biasanya mulai pukul berapa?,tanya_jadwal_biaya,ai-tambahan,ok
+N441,Bisa ikut pelatihan dari cabang lain?,tanya_kontak_lokasi,ai-tambahan,ok
+N442,Bagaimana cara bergabung dengan komunitas alumni?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N443,Bisa membayar langsung di kantor LPK?,tanya_jadwal_biaya,ai-tambahan,ok
+N444,Apakah ada tempat belajar selain kantor utama?,tanya_kontak_lokasi,ai-tambahan,ok
+N445,Apakah bahan praktik sudah termasuk biaya?,tanya_jadwal_biaya,ai-tambahan,ok
+N446,Saat mengisi formulir harus membayar nggak?,tanya_jadwal_biaya,ai-tambahan,ok
+N447,Boleh tahu profil instrukturnya?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N448,Apakah peserta dibantu persiapan wawancara kerja?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N449,Pelatihan mana saja yang bisa didaftarkan?,tanya_program,ai-tambahan,ok
+N450,LPK ini resmi atau bukan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N451,Pembayaran bisa dilakukan bertahap?,tanya_jadwal_biaya,ai-tambahan,ok
+N452,durasi pelatihan lpk ini berapa bulan ya ?,tanya_jadwal_biaya,manual-pengunjung,manual_label_usulan
+N453,Apakah ada mentor selama pelatihan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N454,LPK Star Skills Innovations ada di kecamatan mana?,tanya_kontak_lokasi,ai-tambahan,ok
+N455,Setelah daftar apakah ada seleksi?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N456,Jurusan di LPK Star Skills Innovations apa saja?,tanya_program,ai-tambahan,ok
+N457,Nomor telepon kantornya berapa?,tanya_kontak_lokasi,ai-tambahan,ok
+N458,Alat praktik disediakan oleh LPK atau bawa sendiri?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N459,Kalau mau daftar harus menyiapkan apa?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N460,Bisa daftar jurusan lain setelah lulus dari jurusan pertama?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N461,Biaya kursus dibayar sekaligus atau bertahap?,tanya_jadwal_biaya,ai-tambahan,ok
+N462,Maksimal usia untuk ikut pelatihan berapa?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N463,Harus membawa pas foto untuk pendaftaran?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N464,Total masa pelatihannya berapa lama kak?,tanya_jadwal_biaya,ai-tambahan,ok
+N465,Ada lokasi pelatihan di wilayah Surabaya?,tanya_kontak_lokasi,ai-tambahan,ok
+N466,Pelatihannya cuma beberapa minggu atau berbulan-bulan?,tanya_jadwal_biaya,ai-tambahan,ok
+N467,Pelatihan dilakukan secara individu atau kelompok?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N468,Bisa ikut uji kompetensi kalau sudah berpengalaman kerja?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N469,"Kalau mau datang langsung, harus ke mana?",tanya_kontak_lokasi,ai-tambahan,ok
+N470,Kalau sudah punya kemampuan sendiri bisa langsung tes BNSP?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N471,Apakah semua jurusan menyediakan sertifikasi BNSP?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N472,"Kalau saya tinggal di Gresik, ada cabang terdekat?",tanya_kontak_lokasi,ai-tambahan,ok
+N473,Lokasi LPK ini gampang ditemukan nggak?,tanya_kontak_lokasi,ai-tambahan,ok
+N474,Kalau baru mendaftar sudah harus transfer uang?,tanya_jadwal_biaya,ai-tambahan,ok
+N475,Setelah lulus bisa konsultasi karier lagi?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N476,Kalau belum punya ijazah SMA bisa daftar?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N477,Pembayaran dilakukan sebelum atau sesudah dinyatakan diterima?,tanya_jadwal_biaya,ai-tambahan,ok
+N478,Lulusan pelatihan bisa langsung bekerja?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N479,Peserta harus membayar alat dan bahan praktik?,tanya_jadwal_biaya,ai-tambahan,ok
+N480,Siapa yang bertanggung jawab atas kegiatan pelatihan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N481,Apakah pelatihan ini bagian dari program pemerintah?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N482,Ada pelatihan intensif dalam waktu singkat?,tanya_jadwal_biaya,ai-tambahan,ok
+N483,Biaya pendaftaran terpisah dari biaya pelatihan?,tanya_jadwal_biaya,ai-tambahan,ok
+N484,Pelatihannya dilakukan di Sidoarjo atau di tempat lain?,tanya_kontak_lokasi,ai-tambahan,ok
+N485,Pendaftaran online juga dikenakan biaya?,tanya_jadwal_biaya,ai-tambahan,ok
+N486,Pelatihan yang tersedia sekarang apa aja ya?,tanya_program,ai-tambahan,ok
+N487,Total biaya sampai pelatihan selesai berapa?,tanya_jadwal_biaya,ai-tambahan,ok
+N488,Apakah ada evaluasi selama pelatihan?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N489,Kalau ada kesulitan belajar bisa konsultasi dengan siapa?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N490,Ada email resmi untuk pertanyaan pendaftaran?,tanya_kontak_lokasi,ai-tambahan,ok
+N491,Kalau ikut kursus sampai selesai butuh waktu berapa lama?,tanya_jadwal_biaya,ai-tambahan,ok
+N492,Praktik kendaraan ringan dilakukan menggunakan kendaraan langsung?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N493,Apa saja yang akan saya dapatkan sebagai peserta?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N494,Ada jurusan otomotif atau kendaraan ringan?,tanya_program,ai-tambahan,ok
+N495,Apakah ada batas maksimal peserta per kelas?,tanya_jadwal_biaya,ai-tambahan,ok
+N496,Apakah semua jurusan punya peluang penyaluran kerja?,tanya_fasilitas_sertifikat,ai-tambahan,label_diubah_dari_tanya_jadwal_biaya
+N497,Harus lulus SMA dulu atau boleh lulusan SMP?,tanya_syarat_pendaftaran,ai-tambahan,ok
+N498,Setiap jurusan durasi belajarnya sama nggak?,tanya_jadwal_biaya,ai-tambahan,ok
+N499,Instruktur akan mendampingi saat praktik nggak?,tanya_fasilitas_sertifikat,ai-tambahan,ok
+N500,Apakah peserta dikenakan biaya kursus?,tanya_jadwal_biaya,ai-tambahan,ok
+N501,lokasi lpk di sidoarjo aja ?,tanya_kontak_lokasi,manual-pengunjung,manual
+N502,lpk berbayar apa ngga ?,tanya_jadwal_biaya,manual-pengunjung,manual_label_usulan
+N503,hubungan lpk ini sama dinas pemerintahan aapa ?,tanya_fasilitas_sertifikat,manual-pengunjung,manual_label_usulan
+N504,apakah saya bisa tes bnsp aja ?,tanya_fasilitas_sertifikat,manual-pengunjung,manual_label_usulan
+N505,kalau aku mau daftar kedua kalinya apakaah boleh ?,tanya_syarat_pendaftaran,manual-pengunjung,manual_label_usulan
+N506,lpk ini ada cabang lain kah selain di sidoarjo ?,tanya_kontak_lokasi,manual-pengunjung,manual_label_usulan
+N507,apakah ada batasan umur dafatr lpk ini ?,tanya_syarat_pendaftaran,manual-pengunjung,manual_label_usulan
+N508,apakah ada minimal umur daftar ?,tanya_syarat_pendaftaran,manual-pengunjung,manual_label_usulan
+N509,apakah ada maksimal umur daftar ?,tanya_syarat_pendaftaran,manual-pengunjung,manual_label_usulan
+N510,kalau aku tidak lulus sma bisa daftar ?,tanya_syarat_pendaftaran,manual-pengunjung,manual_label_usulan
+N511,kalau aku tidak lulus smp bisa daftar ?,tanya_syarat_pendaftaran,manual-pengunjung,manual_label_usulan
+N512,kalau aku tidak lulus sd bisa daftar ?,tanya_syarat_pendaftaran,manual-pengunjung,manual_label_usulan
+N513,letak nya di kecamatan apa ya ?,tanya_kontak_lokasi,manual-pengunjung,manual_label_usulan
+N514,ini pendaftarannya dibuka bulan apa aja ya ?,tanya_jadwal_biaya,manual-pengunjung,manual_label_usulan
+N515,durasi pelatihan beraapa bulan ?,tanya_jadwal_biaya,manual-pengunjung,manual_label_usulan
+N516,ini pendaftarannya dilakukan secara online apa offline ?,tanya_kontak_lokasi,manual-pengunjung,manual_label_usulan
+N517,ini dokumen nya dikiim lewat mana ?,tanya_syarat_pendaftaran,manual-pengunjung,manual_label_usulan
+N518,ini dokumen nya di serahkan ke kantor ?,tanya_syarat_pendaftaran,manual-pengunjung,manual_label_usulan
+N519,Apa saja syaratnya,tanya_syarat_pendaftaran,ai-variasi-laporan-lpk,ok
+N520,persyaratannya apa saja ya,tanya_syarat_pendaftaran,ai-variasi-laporan-lpk,ok
+N521,Syaratnya apa aja kak,tanya_syarat_pendaftaran,ai-variasi-laporan-lpk,ok
+N522,Bagaimana cara daftarnya,tanya_syarat_pendaftaran,ai-variasi-laporan-lpk,ok
+N523,cara daftar gimana kak,tanya_syarat_pendaftaran,ai-variasi-laporan-lpk,ok
+N524,Cara mendaftarnya gimana?,tanya_syarat_pendaftaran,ai-variasi-laporan-lpk,ok
+N525,caranya daftar gimana,tanya_syarat_pendaftaran,ai-variasi-laporan-lpk,ok
+N526,Persyaratan daftarnya apa aja?,tanya_syarat_pendaftaran,ai-variasi-laporan-lpk,ok
