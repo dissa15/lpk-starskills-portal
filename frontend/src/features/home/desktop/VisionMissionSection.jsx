@@ -9,8 +9,8 @@ export default function VisionMissionSection({ profileCms }) {
     <>
       {/* 3. VISI DAN MISI */}
       <section id="visi-misi" className="relative py-16">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
-          <div className="relative mx-auto w-full max-w-xs lg:col-span-5">
+        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 sm:px-6 md:grid-cols-12 lg:gap-12 lg:px-8">
+          <div className="relative mx-auto w-full max-w-xs md:col-span-5">
             <img
               src={gear3d}
               alt=""
@@ -27,7 +27,7 @@ export default function VisionMissionSection({ profileCms }) {
             </div>
           </div>
 
-          <div className="relative z-10 lg:col-span-7">
+          <div className="relative z-10 md:col-span-7">
             <span className="text-xs font-semibold text-ink-muted">Visi Dan Misi</span>
             <h2 className="mt-1 text-2xl font-extrabold leading-tight text-ink sm:text-3xl">
               {profileCms.visi_kalimat || 'Menjadi perusahaan pengembangan'}
@@ -57,7 +57,7 @@ export default function VisionMissionSection({ profileCms }) {
           src={star3d}
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute -right-4 -bottom-14 z-20 hidden h-40 w-auto object-contain drop-shadow-lg lg:block lg:h-44 xl:h-52"
+          className="pointer-events-none absolute -right-4 -bottom-14 z-20 hidden h-36 w-auto object-contain drop-shadow-lg md:block lg:h-44 xl:h-52"
         />
       </section>
     </>

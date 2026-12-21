@@ -197,7 +197,7 @@ export function DesktopTop({ outletContext }) {
               alt="Logo Star Skills Innovations"
               className="h-9 w-9 shrink-0 object-contain"
             />
-            <span className="text-sm font-bold whitespace-nowrap italic tracking-tight text-gold-deep sm:text-base md:hidden lg:inline">
+            <span className="text-sm font-bold whitespace-nowrap italic tracking-tight text-gold-deep lg:text-base">
               {cleanSiteName}
             </span>
           </Link>
