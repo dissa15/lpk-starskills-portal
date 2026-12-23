@@ -9,9 +9,8 @@ import argparse
 import json
 
 from . import config
-from .chat import ChatService
+from .chat import build_chat_service
 from .intent import IntentRouter
-from .rag import RagAnswerer, build_retriever
 
 
 class DryRunLLM:
@@ -33,8 +32,8 @@ def main() -> None:
         from .llm import GeminiClient
         llm = GeminiClient()
 
-    service = ChatService(IntentRouter(), RagAnswerer(build_retriever(), llm))
-    print(f'SIKA siap (retriever: {config.RETRIEVER}). Ketik pertanyaan, atau "keluar" untuk berhenti.\n')
+    service = build_chat_service(IntentRouter(), llm)
+    print(f'SIKA siap (mode: {config.MODE}, retriever: {config.RETRIEVER}). Ketik pertanyaan, atau "keluar" untuk berhenti.\n')
     history = []
     while True:
         try:

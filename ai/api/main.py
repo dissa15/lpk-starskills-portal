@@ -23,7 +23,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from sika import ChatService, IntentRouter, config
 from sika.llm import GeminiClient, LLMUnavailable
-from sika.rag import RagAnswerer, build_retriever
+from sika.chat import build_chat_service
 
 from .schemas import (ChatRequest, ChatResponse, ClassifyRequest, ClassifyResponse,
                       ErrorResponse, HealthResponse, MAKS_PESAN, RiwayatItem)
@@ -62,7 +62,7 @@ def bangun_service():
     except ValueError as e:
         info["detail"].append(str(e))
         llm = GeminiBelumDiatur()
-    service = ChatService(router, RagAnswerer(build_retriever(), llm))
+    service = build_chat_service(router, llm)
     return service, info
 
 
