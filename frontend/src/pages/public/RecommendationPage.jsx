@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { Link, useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 import { isProgramRegistrationOpen } from '../../features/home/shared/constants';
 import { EXTERNAL_LINK_PROPS, getRegistrationTarget } from '../../utils/registrationTarget';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import {
   AlertCircle,
   ArrowLeft,
@@ -199,6 +200,7 @@ export default function RecommendationPage() {
   const { settings } = useOutletContext() || {};
   // Teks kuis dari server (pengaturan publik), cadangan teks bawaan
   const config = parseDsConfig(settings?.ds_quiz_config);
+  usePageTitle('Rekomendasi Jurusan');
   const [activePrograms, setActivePrograms] = useState([]);
   const [age, setAge] = useState('');
   const [ageTouched, setAgeTouched] = useState(false);
