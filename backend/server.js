@@ -20,6 +20,9 @@ app.use((req, res, next) => {
     'X-Content-Type-Options': 'nosniff', // browser tidak boleh menebak jenis file
     'X-Frame-Options': 'DENY', // tidak boleh dimuat di dalam frame situs lain
     'Referrer-Policy': 'strict-origin-when-cross-origin',
+    // API hanya mengirim JSON & gambar, jadi tidak perlu memuat skrip/gaya apa pun
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   });
   next();
 });
