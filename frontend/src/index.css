@@ -1319,6 +1319,16 @@ html.is-resizing [class*='anim-move-'] {
   font-size: 15px;
   color: #6e6256;
 }
+.login-forgot {
+  display: block;
+  width: fit-content;
+  margin: 10px 4px 0 auto;
+  font-size: 13px;
+  font-weight: 700;
+  color: #845a24;
+}
+.login-forgot:hover { color: #5c3a1d; text-decoration: underline; }
+.login-forgot:focus-visible { outline: 2px solid #845a24; outline-offset: 4px; border-radius: 6px; }
 .login-b-divider { display: none; }
 .login-b-note { display: none; }
 .login-b-note-mobile {
@@ -1349,8 +1359,9 @@ html.is-resizing [class*='anim-move-'] {
   to { opacity: 1; transform: none; }
 }
 
-/* Desktop ≥ 1024px: foto penuh layar, sapaan kiri, kartu menjulang di kanan */
-@media (min-width: 1024px) {
+/* Desktop ≥ 800px (sama dengan halaman publik, jadi "Situs desktop" di HP ±980px ikut):
+   foto penuh layar, sapaan kiri, kartu menjulang di kanan */
+@media (min-width: 800px) {
   .login-b {
     display: flex;
     align-items: center;
@@ -1393,10 +1404,12 @@ html.is-resizing [class*='anim-move-'] {
     min-height: 0;
     margin-top: 0;
     padding: 48px 40px 32px;
-    overflow-y: auto; /* layar pendek: isi kartu bisa digulir, tidak terpotong */
+    overflow-y: auto; /* layar pendek: isi kartu tetap bisa digulir, scroll bar disembunyikan */
+    scrollbar-width: none;
     border-radius: 32px 32px 0 0;
     box-shadow: 0 -10px 60px rgb(27 19 13 / 0.35);
   }
+  .login-b-card::-webkit-scrollbar { display: none; }
   .login-b-handle { display: none; }
   .login-b-inner { max-width: none; }
   .login-b-heading { text-align: center; font-size: 30px; }
@@ -1429,9 +1442,36 @@ html.is-resizing [class*='anim-move-'] {
   }
   .login-b-note-mobile { display: none; }
 }
+/* Desktop sempit: sapaan & kartu dikecilkan agar tidak bertumpuk */
+@media (min-width: 800px) and (max-width: 1023.98px) {
+  .login-b-hero {
+    max-width: calc(100% - 432px); /* 400px kartu + 32px jarak kanan */
+    padding: 0 28px 0 40px;
+  }
+  .login-b-brand { font-size: 22px; }
+  .login-b-title { font-size: clamp(40px, 5.2vw, 52px); }
+  .login-b-card { right: 32px; width: 400px; padding: 48px 36px 32px; }
+}
 @media (min-width: 1280px) {
   .login-b-title { font-size: 64px; }
   .login-b-card { width: 500px; padding: 64px 56px 40px; }
+}
+/* Layar tegak ("Situs desktop" di HP): kartu setinggi isinya & di tengah, bukan memanjang kosong */
+@media (min-width: 800px) and (orientation: portrait) {
+  .login-b-card {
+    top: 50%;
+    bottom: auto;
+    max-height: calc(100% - 64px);
+    translate: 0 -50%;
+    border-radius: 32px;
+  }
+}
+/* Layar laptop pendek: jarak dirapatkan agar isi kartu muat tanpa digulir */
+@media (min-width: 800px) and (max-height: 960px) {
+  .login-b-card { top: 56px; padding-top: 36px; padding-bottom: 24px; }
+  .login-b-inner form { margin-top: 24px; }
+  .login-b-divider { margin-top: 22px; }
+  .login-b-back { padding-top: 20px; }
 }
 
 /* Field kapsul */

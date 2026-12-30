@@ -9,6 +9,8 @@ const RecommendationPage = lazy(() => import('./pages/public/RecommendationPage'
 
 const AdminLayout = lazy(() => import('./components/admin/AdminLayout'));
 const AdminLoginPage = lazy(() => import('./pages/admin/AdminLoginPage'));
+const AdminForgotPasswordPage = lazy(() => import('./pages/admin/AdminForgotPasswordPage'));
+const AdminResetPasswordPage = lazy(() => import('./pages/admin/AdminResetPasswordPage'));
 const AdminDashboardPage = lazy(() => import('./pages/admin/AdminDashboardPage'));
 const AdminHomePage = lazy(() => import('./pages/admin/AdminHomePage'));
 const AdminProfilePage = lazy(() => import('./pages/admin/AdminProfilePage'));
@@ -54,6 +56,8 @@ const router = createBrowserRouter([
     path: '/admin/login',
     element: withSuspense(<AdminLoginPage />),
   },
+  { path: '/admin/lupa-password', element: withSuspense(<AdminForgotPasswordPage />) },
+  { path: '/admin/reset-password', element: withSuspense(<AdminResetPasswordPage />) },
   {
     path: '/admin',
     element: <RequireAdmin>{withSuspense(<AdminLayout />)}</RequireAdmin>,

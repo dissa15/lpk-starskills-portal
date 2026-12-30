@@ -1,5 +1,5 @@
 import api from '../api/axiosInstance';
-import { clearAdminSession, getAdminToken, saveAdminSession } from './adminSession';
+import { adminStore, clearAdminSession, getAdminToken, saveAdminSession } from './adminSession';
 
 const TOKEN_KEY = 'lpk_admin_token';
 const USER_KEY = 'lpk_admin_user';
@@ -18,12 +18,12 @@ export function hasBackendToken() {
 
 export function getAdminMode() {
   if (hasBackendToken()) return 'api';
-  return localStorage.getItem(MODE_KEY) || 'demo';
+  return adminStore.getItem(MODE_KEY) || 'demo';
 }
 
 export function getCurrentAdminUser() {
   try {
-    const raw = localStorage.getItem(USER_KEY);
+    const raw = adminStore.getItem(USER_KEY);
     if (raw) return JSON.parse(raw);
   } catch {
     // Abaikan parse error
@@ -32,7 +32,7 @@ export function getCurrentAdminUser() {
 }
 
 export function isAdminLoggedOut() {
-  return localStorage.getItem(MODE_KEY) === 'logged_out' && !hasBackendToken();
+  return adminStore.getItem(MODE_KEY) === 'logged_out' && !hasBackendToken();
 }
 
 export async function loginAdmin({ email, password }) {
@@ -45,6 +45,18 @@ export async function loginAdmin({ email, password }) {
   return data;
 }
 
+/** Pesan untuk pengguna dari error permintaan akun admin. */
+export function authErrorMessage(err, fallback) {
+  // Tanpa err.response berarti server tidak bisa dihubungi (backend belum dinyalakan/jaringan putus)
+  if (!err?.response) return 'Tidak dapat terhubung ke server. Pastikan backend sudah dinyalakan, lalu coba lagi.';
+  return err.response.data?.message || fallback;
+}
+
+export const requestPasswordReset = (email) => api.post('/auth/forgot-password', { email });
+
+export const resetPassword = ({ token, newPassword }) =>
+  api.post('/auth/reset-password', { token, new_password: newPassword });
+
 export async function fetchCurrentAdmin() {
   if (!hasBackendToken()) {
     return getCurrentAdminUser();
@@ -52,15 +64,15 @@ export async function fetchCurrentAdmin() {
   const response = await api.get('/auth/me');
   const user = response.data?.data;
   if (user) {
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    adminStore.setItem(USER_KEY, JSON.stringify(user));
   }
   return user || getCurrentAdminUser();
 }
 
 export function enterDemoMode() {
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.setItem(USER_KEY, JSON.stringify(DEFAULT_DEMO_USER));
-  localStorage.setItem(MODE_KEY, 'demo');
+  adminStore.removeItem(TOKEN_KEY);
+  adminStore.setItem(USER_KEY, JSON.stringify(DEFAULT_DEMO_USER));
+  adminStore.setItem(MODE_KEY, 'demo');
   return DEFAULT_DEMO_USER;
 }
 
@@ -77,11 +89,11 @@ export async function logoutAdmin() {
 }
 
 // Perbarui akun admin. Mode API: PUT /auth/me (wajib kata sandi saat ini).
-// Mode demo: hanya nama & email yang disimpan di localStorage.
+// Mode demo: hanya nama & email yang disimpan di adminStore.
 export async function updateAdminAccount({ name, email, currentPassword, newPassword }) {
   if (!hasBackendToken()) {
     const user = { ...getCurrentAdminUser(), name, email };
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    adminStore.setItem(USER_KEY, JSON.stringify(user));
     return user;
   }
   const response = await api.put('/auth/me', {
@@ -95,7 +107,7 @@ export async function updateAdminAccount({ name, email, currentPassword, newPass
   if (response.data?.token) {
     saveAdminSession(response.data.token, user || getCurrentAdminUser());
   } else if (user) {
-    localStorage.setItem(USER_KEY, JSON.stringify(user));
+    adminStore.setItem(USER_KEY, JSON.stringify(user));
   }
   return user || getCurrentAdminUser();
 }
