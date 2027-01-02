@@ -13,7 +13,7 @@ export function getSiteInfo(settings = {}) {
   // Username bot Telegram wajib berakhiran "bot"; selain itu (mis. akun pribadi) tombol tidak ditampilkan
   const telegramUrl = /^[A-Za-z0-9_]{2,29}bot$/i.test(telegramName) ? `https://t.me/${telegramName}` : '';
   return {
-    CURRENT_YEAR: 2026,
+    CURRENT_YEAR: new Date().getFullYear(),
     telegramUrl,
     siteName,
     cleanSiteName,
