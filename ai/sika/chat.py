@@ -3,8 +3,9 @@ from __future__ import annotations
 
 from typing import List, Optional
 
+from . import config
 from .intent import IntentRouter
-from .rag import RagAnswerer
+from .rag import RagAnswerer, build_retriever
 from .responses import static_reply, whatsapp_url
 
 WHATSAPP_ACTIONS = {'handoff_admin', 'show_contact_whatsapp'}
@@ -39,3 +40,13 @@ class ChatService:
             out['whatsapp_url'] = whatsapp_url()
         out['handoff'] = action == 'handoff_admin'
         return out
+
+
+def build_chat_service(router: IntentRouter, llm) -> ChatService:
+    """Memilih alur sesuai SIKA_MODE. Bawaannya alur classic, sama persis dengan versi capstone."""
+    if config.MODE == 'hybrid':
+        from .hybrid import HybridChatService
+        return HybridChatService(router, llm)
+    if config.MODE != 'classic':
+        raise ValueError(f'SIKA_MODE tidak dikenal: {config.MODE} (pilih classic atau hybrid)')
+    return ChatService(router, RagAnswerer(build_retriever(), llm))

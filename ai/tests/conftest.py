@@ -1,5 +1,8 @@
+import os
 import sys
 from pathlib import Path
+
+os.environ['SIKA_MODE'] = 'classic'   # uji tidak bergantung pada SIKA_MODE di .env
 
 import pytest
 

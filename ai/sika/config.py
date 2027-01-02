@@ -14,6 +14,11 @@ MODEL_PATH = Path(os.getenv('SIKA_MODEL_PATH', BASE_DIR / 'models' / 'intent_cla
 DATA_PATH = Path(os.getenv('SIKA_DATA_PATH', BASE_DIR / 'data' / 'intent_dataset.csv'))
 KB_PATH = Path(os.getenv('SIKA_KB_PATH', BASE_DIR / 'data' / 'knowledge_base.csv'))
 
+TEMPLATE_PATH = Path(os.getenv('SIKA_TEMPLATE_PATH', BASE_DIR / 'data' / 'jawaban_template.csv'))
+
+# Alur chat: 'classic' (bawaan, versi capstone) atau 'hybrid' (template, lalu Gemini dengan seluruh KB).
+MODE = os.getenv('SIKA_MODE', 'classic').strip().lower()
+
 # Ambang confidence: di bawah ini pertanyaan dialihkan ke admin.
 # Nilai 0.25 dipilih dari tabel di notebook intent (bagian 7). Sesuaikan jika data bertambah.
 CONF_THRESHOLD = float(os.getenv('SIKA_CONF_THRESHOLD', '0.25'))
