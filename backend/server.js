@@ -13,6 +13,8 @@ const PORT = process.env.PORT || 5000;
 
 // Jangan umumkan teknologi server
 app.disable('x-powered-by');
+// Hosting memakai satu proxy di depan aplikasi: baca IP pengunjung asli untuk pembatas percobaan
+app.set('trust proxy', 1);
 
 // Header keamanan standar untuk setiap respons
 app.use((req, res, next) => {
@@ -28,7 +30,10 @@ app.use((req, res, next) => {
 });
 
 // Middleware global
-app.use(cors());
+// CORS_ORIGIN = daftar alamat website yang boleh memakai API (pisahkan dengan koma). Kosong = semua,
+// hanya untuk pengembangan di laptop.
+const allowedOrigins = (process.env.CORS_ORIGIN || '').split(',').map((s) => s.trim()).filter(Boolean);
+app.use(cors(allowedOrigins.length ? { origin: allowedOrigins, credentials: true } : undefined));
 app.use(express.json());
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
