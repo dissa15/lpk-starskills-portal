@@ -3,6 +3,7 @@ import { useParams, Link, useOutletContext } from 'react-router-dom';
 import { ArrowLeft, Clock, ExternalLink } from 'lucide-react';
 import { publicApi } from '../../api/portalApi';
 import { EXTERNAL_LINK_PROPS, getRegistrationTarget } from '../../utils/registrationTarget';
+import { usePageTitle } from '../../hooks/usePageTitle';
 
 export default function ProgramDetailPage() {
   const { slug } = useParams();
@@ -17,6 +18,8 @@ export default function ProgramDetailPage() {
       .catch(() => setProgram(null))
       .finally(() => setLoading(false));
   }, [slug]);
+
+  usePageTitle(program?.title || 'Program Pelatihan');
 
   if (loading) {
     return (

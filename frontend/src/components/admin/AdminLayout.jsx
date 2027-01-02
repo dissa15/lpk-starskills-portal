@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useIdleLogout } from '../../hooks/useIdleLogout';
-import { clearAdminSession } from '../../services/adminSession';
 import IdleWarningDialog from './IdleWarningDialog';
 import { useAdminTheme } from '../../hooks/useAdminTheme';
+import { usePageTitle } from '../../hooks/usePageTitle';
 import {
   fetchCurrentAdmin,
   getAdminMode,
@@ -305,6 +305,10 @@ export default function AdminLayout() {
   }, [measureCapsule]);
 
   const meta = getRouteMeta(location.pathname);
+  // Judul tab, mis. "Kelola Beranda · Admin — LPK Star Skills Innovations"
+  usePageTitle(
+    location.pathname === '/admin' ? 'Dashboard · Admin' : `${meta.titleStart} ${meta.titleAccent} · Admin`
+  );
   const [todayLabel] = useState(() =>
     new Date().toLocaleDateString('id-ID', {
       weekday: 'long',
@@ -369,9 +373,8 @@ export default function AdminLayout() {
   };
 
   // Keluar otomatis setelah 30 menit tidak aktif (dihitung lintas tab admin)
-  const { secondsLeft: idleSecondsLeft, stayLoggedIn } = useIdleLogout(async ({ fromOtherTab }) => {
-    if (fromOtherTab) clearAdminSession();
-    else await logoutAdmin();
+  const { secondsLeft: idleSecondsLeft, stayLoggedIn } = useIdleLogout(async () => {
+    await logoutAdmin();
     navigate('/admin/login?reason=idle', { replace: true });
   });
 

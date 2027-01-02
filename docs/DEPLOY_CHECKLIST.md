@@ -24,6 +24,18 @@ Centang semua butir sebelum website dipasang di hosting.
 - [ ] `JWT_SECRET` di backend hosting panjang & acak (bukan nilai yang dipakai saat pengembangan).
 - [ ] File `.env` tidak ikut ter-upload ke repo maupun ke hosting publik.
 
+## Lupa kata sandi admin (email)
+Link reset dikirim otomatis oleh backend ke **email akun admin**. Tidak ada migrasi database.
+- [ ] Email akun admin adalah kotak masuk yang aktif dan dipegang pemilik LPK (Admin → menu akun).
+- [ ] Buat akun email pengirim di cPanel → **Email Accounts**, mis. `noreply@` domain website.
+- [ ] Isi di pengaturan backend hosting: `FRONTEND_URL` (alamat website dengan `https://`),
+      `SMTP_HOST`, `SMTP_PORT` (465), `SMTP_USER` (alamat pengirim lengkap), `SMTP_PASS`.
+      Nilai host dan port ada di cPanel → Email Accounts → **Connect Devices**.
+- [ ] Jalankan `npm install` di backend (paket baru: `nodemailer`), lalu restart aplikasi.
+- [ ] Uji dari `/admin/lupa-password`. Bila email tidak masuk: periksa folder Spam, lalu log backend
+      ("Gagal mengirim email reset kata sandi").
+- [ ] Bila kata sandi akun pengirim diganti, `SMTP_PASS` ikut diganti.
+
 ## Layanan AI (SIKA)
 - [ ] Isi `INTERNAL_API_KEY` (acak, panjang) di layanan AI dan nilai **yang sama** di
       `AI_INTERNAL_KEY` pada backend.
